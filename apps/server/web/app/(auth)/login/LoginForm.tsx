@@ -1,0 +1,74 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { loginSchema, type LoginInput } from '@lets-celebrate/shared';
+import { ApiError } from '@/lib/api';
+import { safeReturnTo, useLogin } from '@/lib/auth';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+
+export function LoginForm({ returnTo }: { returnTo?: string }) {
+  const router = useRouter();
+  const login = useLogin();
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
+
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      await login.mutateAsync(values);
+      router.replace(safeReturnTo(returnTo) as never);
+    } catch (err) {
+      setError('root', {
+        message: err instanceof ApiError ? err.message : 'Unable to sign in. Try again.',
+      });
+    }
+  });
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
+      {errors.root && (
+        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {errors.root.message}
+        </p>
+      )}
+      <Input
+        label="Email"
+        type="email"
+        autoComplete="email"
+        error={errors.email?.message}
+        {...register('email')}
+      />
+      <Input
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        error={errors.password?.message}
+        {...register('password')}
+      />
+      <Button type="submit" loading={login.isPending} className="w-full">
+        Log in
+      </Button>
+      <p className="text-center text-sm text-gray-500">
+        New here?{' '}
+        <Link
+          href={
+            (returnTo
+              ? `/register?returnTo=${encodeURIComponent(returnTo)}`
+              : '/register') as never
+          }
+          className="font-medium text-purple-700 hover:underline"
+        >
+          Create an account
+        </Link>
+      </p>
+    </form>
+  );
+}

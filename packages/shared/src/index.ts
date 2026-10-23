@@ -8,3 +8,4 @@ export * from './metadata';
 export * from './manifest';
 export * from './layout';
 export * from './utils';
+export * from './auth';

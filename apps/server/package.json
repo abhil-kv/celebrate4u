@@ -28,7 +28,10 @@
     "zod": "^3.23.8",
     "jsonwebtoken": "^9.0.2",
     "bcrypt": "^6.0.0",
-    "dotenv": "^16.4.5"
+    "dotenv": "^16.4.5",
+    "@tanstack/react-query": "^5.104.5",
+    "react-hook-form": "^7.90.0",
+    "@hookform/resolvers": "^6.0.0"
   },
   "devDependencies": {
     "typescript": "^5.6.3",
@@ -51,6 +54,9 @@
     "tailwindcss": "^4.1.8",
     "@tailwindcss/postcss": "^4.1.8",
     "vitest": "^4.1.12",
-    "@vitejs/plugin-react": "^4.5.2"
+    "@vitejs/plugin-react": "^4.5.2",
+    "supertest": "^7.3.1",
+    "@types/supertest": "^7.2.1",
+    "mongodb-memory-server": "^11.3.0"
   }
 }

@@ -97,7 +97,22 @@ Both are served by the **same process** on port 3000:
 | http://localhost:3000/           | Next.js home page    |
 | http://localhost:3000/api/health | JSON health response |
 
-### 5. Lint
+### 5. Authentication
+
+| URL / endpoint                                          | Purpose                                   |
+| ------------------------------------------------------- | ----------------------------------------- |
+| `/register`, `/login`                                   | Sign up / log in pages                    |
+| `/dashboard`, `/create`, `/editor/*`                    | Protected; redirect to `/login?returnTo=` |
+| `POST /api/auth/register \| login \| refresh \| logout` | Auth API                                  |
+| `GET /api/me`                                           | Current user                              |
+
+- Access (15 min) and refresh (7 d) JWTs live in HTTP-only, SameSite=Lax cookies (`Secure` in production).
+- Refresh tokens are rotated on every use and stored in MongoDB; reusing an old one revokes the session family.
+- State-changing `/api` requests need the `x-csrf-token` header to match the `csrf_token` cookie (double-submit).
+- Auth routes are rate limited (20 attempts / 15 min / IP). Passwords: bcrypt cost 12.
+- Google OAuth is not part of this step (the Step 3 prompt covers email + password only).
+
+### 6. Lint
 
 ```bash
 npm run lint
@@ -124,7 +139,7 @@ npm run lint
 | ------------- | ---------------------------------------------------------- |
 | **Step 1** ✅ | Monorepo scaffold, Express + Next custom server            |
 | Step 2        | Shared Zod schemas, event-type registry, metadata schema   |
-| Step 3        | Auth (register/login/logout, JWT, Google OAuth)            |
+| **Step 3** ✅ | Auth (register/login/logout/refresh, JWT cookies, CSRF)    |
 | Step 4        | Template engine, Wedding templates × 2                     |
 | Step 5        | Remaining 14 event × 2 templates                           |
 | Step 6        | Event selection page, template gallery with live previews  |

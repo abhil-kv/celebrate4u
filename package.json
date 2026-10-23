@@ -11,7 +11,7 @@
     "build": "npm run build --workspace=packages/shared && npm run build --workspace=apps/server",
     "start": "npm run start --workspace=apps/server",
     "lint": "npm run lint --workspace=apps/server && npm run lint --workspace=packages/shared",
-    "test": "npm run test --workspace=packages/shared",
+    "test": "npm run test --workspace=packages/shared && npm run test --workspace=apps/server",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\"",
     "prepare": "husky"
   },

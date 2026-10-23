@@ -1,0 +1,95 @@
+// apps/server/src/app.ts
+// Builds the Express API app. Kept separate from server.ts so tests can
+// mount it with Supertest without booting Next.js.
+
+import express, { type Express } from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import compression from 'compression';
+import cookieParser from 'cookie-parser';
+import rateLimit from 'express-rate-limit';
+import pinoHttp from 'pino-http';
+
+import { env } from './lib/env.js';
+import { logger } from './lib/logger.js';
+import { requestIdMiddleware } from './middleware/requestId.js';
+import { ensureCsrfCookie, verifyCsrf } from './middleware/csrf.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { healthRouter } from './api/health.js';
+import { createAuthRouter, type AuthRouterOptions } from './api/auth.js';
+
+export interface CreateAppOptions {
+  dev: boolean;
+  auth?: AuthRouterOptions;
+  /** Registered after the API routes and before the error handler (Next.js in prod). */
+  fallback?: express.RequestHandler;
+}
+
+export function createApp({ dev, auth, fallback }: CreateAppOptions): Express {
+  const app = express();
+
+  // Trust the first proxy hop (rate limiting + real client IPs).
+  app.set('trust proxy', 1);
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: dev ? false : undefined,
+    }),
+  );
+
+  const allowedOrigins = [env.APP_BASE_URL];
+  app.use(
+    cors({
+      origin: (origin, cb) => {
+        if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+        cb(new Error(`CORS: origin ${origin} not allowed`));
+      },
+      credentials: true,
+    }),
+  );
+
+  app.use(requestIdMiddleware);
+  app.use(
+    pinoHttp({
+      logger,
+      genReqId: (req) => (req as express.Request).requestId,
+      autoLogging: { ignore: (req) => /^\/_next\//.test(req.url ?? '') },
+      // Never log credentials.
+      redact: [
+        'req.headers.cookie',
+        'req.headers.authorization',
+        'res.headers["set-cookie"]',
+      ],
+    }),
+  );
+  app.use(compression());
+  app.use(express.json({ limit: '2mb' }));
+  app.use(express.urlencoded({ extended: true }));
+  app.use(cookieParser());
+
+  app.use(
+    rateLimit({
+      windowMs: 60_000,
+      max: 300,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      skip: (req) => /^\/_next\//.test(req.url ?? ''),
+    }),
+  );
+
+  // CSRF: issue the token cookie on every response; require it on unsafe /api requests.
+  app.use(ensureCsrfCookie);
+
+  app.use('/api/health', healthRouter);
+  app.use('/api', verifyCsrf, createAuthRouter(auth));
+
+  // Unknown /api routes get JSON 404 instead of falling through to Next.
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'Not found' });
+  });
+
+  if (fallback) app.all('*', fallback);
+
+  app.use(errorHandler);
+  return app;
+}
