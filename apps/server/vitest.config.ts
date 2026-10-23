@@ -5,6 +5,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@lets-celebrate/shared': path.resolve(__dirname, '../../packages/shared/src'),
+      // Mirror the Next.js "@/*" alias so web/templates/* can be imported in tests
+      '@': path.resolve(__dirname, 'web'),
     },
   },
   test: {
