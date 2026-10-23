@@ -101,7 +101,7 @@ export const manifest: TemplateManifest = {
     text: { minW: 5, minH: 2, maxW: 100, maxH: 50 },
     image: { minW: 10, minH: 10, maxW: 100, maxH: 100 },
     button: { minW: 10, minH: 4, maxW: 60, maxH: 15 },
-    divider: { minW: 10, minH: 1, maxW: 100, maxH: 4 },
+    divider: { minW: 1, minH: 1, maxW: 100, maxH: 100 },
     icon: { minW: 5, minH: 5, maxW: 40, maxH: 40 },
     map: { minW: 30, minH: 20, maxW: 100, maxH: 60 },
     countdown: { minW: 40, minH: 10, maxW: 100, maxH: 30 },

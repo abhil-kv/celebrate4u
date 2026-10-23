@@ -20,8 +20,39 @@ export default function DevTemplatesPage() {
     redirect('/');
   }
 
-  // Only the registered template IDs (Step 4: Wedding only)
-  const templateIds = ['wedding-01', 'wedding-02'];
+  // All 30 registered template IDs (Step 4: Wedding + Step 5: all 14 remaining event types)
+  const templateIds = [
+    'wedding-01',
+    'wedding-02',
+    'engagement-01',
+    'engagement-02',
+    'birthday-01',
+    'birthday-02',
+    'anniversary-01',
+    'anniversary-02',
+    'bride-to-be-01',
+    'bride-to-be-02',
+    'groom-to-be-01',
+    'groom-to-be-02',
+    'baby-shower-01',
+    'baby-shower-02',
+    'gender-reveal-01',
+    'gender-reveal-02',
+    'naming-ceremony-01',
+    'naming-ceremony-02',
+    'housewarming-01',
+    'housewarming-02',
+    'religious-ceremony-01',
+    'religious-ceremony-02',
+    'graduation-01',
+    'graduation-02',
+    'retirement-01',
+    'retirement-02',
+    'corporate-event-01',
+    'corporate-event-02',
+    'party-get-together-01',
+    'party-get-together-02',
+  ];
 
   return (
     <main
