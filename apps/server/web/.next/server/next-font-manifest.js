@@ -1,0 +1,2 @@
+self.__NEXT_FONT_MANIFEST =
+  '{"pages":{},"app":{"/Users/abhil_ibm/Documents/Learning/lets-celebrate/apps/server/web/app/layout":["static/media/e4af272ccee01ff0-s.p.woff2"]},"appUsingSizeAdjust":true,"pagesUsingSizeAdjust":false}';

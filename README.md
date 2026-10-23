@@ -1,137 +1,166 @@
-# Let's Celebrate
+# 🎉 Let's Celebrate
 
-Memory-based invitation site builder — Next.js (App Router) + Firebase.
+> A production-quality **multi-event online invitation website platform**.
+> Pick a celebration, choose a template, customise it, and share a URL that rebuilds
+> the invitation from JSON metadata — on any device, in seconds.
 
-## Stack
+---
+
+## Architecture at a glance
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  ONE Node.js process (apps/server/src/server.ts)                │
+│                                                                 │
+│  Express  ──► /api/*        REST API (auth, drafts, uploads…)  │
+│            └► everything    Next.js request handler (SSR/ISR)  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**Why Express hosts Next.js?**
+A single process means one Dockerfile, one port, one health check, and zero
+cross-origin friction between the UI and the API. Next's custom-server API
+(`next({ dev })` + `app.getRequestHandler()`) is the officially supported way
+to do this.
+
+### Monorepo layout
+
+```
+/
+├── apps/
+│   └── server/
+│       ├── src/            Express server (TypeScript)
+│       │   ├── server.ts   ← entry point
+│       │   ├── api/        route handlers
+│       │   ├── middleware/
+│       │   └── lib/        env, logger, db, s3, hash…
+│       └── web/            Next.js 14 App Router (TypeScript + Tailwind)
+│           └── app/
+├── packages/
+│   └── shared/             Zod schemas, TS types, constants
+│                           used by both server and web
+├── docker-compose.yml      app + MongoDB + MinIO
+├── Dockerfile              multi-stage (dev / builder / production)
+└── .env.example
+```
+
+---
+
+## Local setup
+
+### Prerequisites
+
+- **Node.js ≥ 20** and **npm ≥ 10**
+- **Docker + Docker Compose** (for MongoDB and MinIO)
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/your-org/lets-celebrate.git
+cd lets-celebrate
+npm install
+```
+
+### 2. Environment variables
+
+```bash
+cp .env.example apps/server/.env
+# Edit apps/server/.env — at minimum update JWT_SECRET and HASH_SECRET
+# with long random strings (see comments in .env.example)
+```
+
+> **Security note:** `JWT_SECRET` and `HASH_SECRET` must each be at least 32
+> characters of random entropy. Generate them with:
+> ```bash
+> node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+> ```
+
+### 3. Start backing services
+
+```bash
+docker-compose up -d mongo minio minio-init
+```
+
+MinIO admin console → http://localhost:9001 (user: `minioadmin` / `minioadmin`)
+
+### 4. Start the dev server
+
+```bash
+npm run dev
+```
+
+Both are served by the **same process** on port 3000:
+
+| URL | What you see |
+|---|---|
+| http://localhost:3000/ | Next.js home page |
+| http://localhost:3000/api/health | JSON health response |
+
+### 5. Lint
+
+```bash
+npm run lint
+```
+
+---
+
+## Available npm scripts (root)
+
+| Script | Description |
+|---|---|
+| `npm run dev` | Start the dev server (Express + Next hot-reload) |
+| `npm run build` | Build shared package → TypeScript → Next.js |
+| `npm run start` | Run the production build |
+| `npm run lint` | ESLint across all workspaces |
+| `npm run format` | Prettier format |
+| `npm run test` | Vitest unit tests |
+
+---
+
+## Step-by-step build plan
+
+| Step | What gets built |
+|---|---|
+| **Step 1** ✅ | Monorepo scaffold, Express + Next custom server |
+| Step 2 | Shared Zod schemas, event-type registry, metadata schema |
+| Step 3 | Auth (register/login/logout, JWT, Google OAuth) |
+| Step 4 | Template engine, Wedding templates × 2 |
+| Step 5 | Remaining 14 event × 2 templates |
+| Step 6 | Event selection page, template gallery with live previews |
+| Step 7 | Editor shell (Zustand, dnd-kit, text editing, theme panel) |
+| Step 8 | Section reorder, element drag/resize, snapping |
+| Step 9 | S3/MinIO presigned upload, sharp processing |
+| Step 10 | localStorage autosave, server debounced sync |
+| Step 11 | Preview, submit, hash URL generation |
+| Step 12 | Public invitation page (SSR from hash) |
+| Step 13 | Dashboard, RSVP, analytics |
+| Step 14 | Security hardening, tests, CI, release |
+
+---
+
+## How to add a new template
+
+1. Create `/apps/server/web/templates/<eventType>/<templateId>/` with:
+   - `TemplateRenderer.tsx` — React component accepting `metadata` prop
+   - `manifest.ts` — which sections/elements are locked, allowed fonts, variants
+   - `defaultMetadata.ts` — factory returning sample metadata
+2. Register the template in `/packages/shared/src/templates.ts`
+3. Drop sample images under `/apps/server/web/public/samples/<eventType>/`
+
+---
+
+## Tech stack
 
 | Layer | Choice |
 |---|---|
-| Frontend | Next.js 15 (App Router), plain CSS (no Tailwind/Framer Motion added yet) |
-| Backend (now) | Firebase — Firestore, Storage, Auth — called from Next.js Route Handlers |
-| Backend (later) | Node.js + Express, see "Migrating to Express" below |
-| AI captions | Anthropic API, called server-side only |
-
-## Project structure
-
-```
-src/
-  app/
-    page.jsx                 landing page
-    create/page.jsx           the builder wizard (client component)
-    [slug]/page.jsx           public, SSR/ISR'd celebration site
-    api/
-      generate-caption/       POST -> Anthropic caption draft
-      upload-image/           POST -> stores an image in Firebase Storage
-      publish-site/           POST -> writes the Firestore site doc
-      sites/[slug]/           GET  -> JSON read of a site (parity/external use)
-  components/
-    landing/                  marketing page sections
-    wizard/                   4-step builder UI (event type, upload, template, preview)
-    templates/                the 3 renderable site templates
-  lib/
-    constants.js               event types, templates, tone options, copy per event type
-    slugify.js                 pure slug helpers
-    resizeImage.js              client-side <canvas> compression before upload
-    firebase/
-      client.js                 Firebase client SDK (browser) — auth only for now
-      admin.js                   Firebase Admin SDK (server-only)
-    services/
-      sites.service.js           createSite / getSiteBySlug — validation + Firestore writes
-      images.service.js          uploadImage — Storage writes
-      captions.service.js        generateCaption — Anthropic call
-  hooks/
-    useAnonymousAuth.js          MVP auth so every publish/upload has an ownerId
-firestore.rules
-storage.rules
-```
-
-## Why the `lib/services/*` split
-
-Every Route Handler in `src/app/api/**` is a thin wrapper: parse the request,
-call a function in `lib/services/`, return the result. The service functions
-themselves take and return plain JS objects and only depend on the Firebase
-Admin SDK — nothing Next.js-specific.
-
-That's deliberate, since you mentioned Node + Express is next. When you get
-there:
-
-1. Copy `src/lib/` (minus `firebase/client.js`, which is browser-only) into
-   the Express project as-is.
-2. Turn each route handler into an Express route that calls the same
-   service function, e.g.:
-
-   ```js
-   // Next.js today:
-   export async function POST(request) {
-     const body = await request.json();
-     const result = await createSite(body);
-     return NextResponse.json(result);
-   }
-
-   // Express tomorrow:
-   app.post("/api/publish-site", async (req, res) => {
-     const result = await createSite(req.body);
-     res.json(result);
-   });
-   ```
-
-3. Point `NEXT_PUBLIC_*` fetch calls in the wizard (`WizardShell.jsx`,
-   `CaptionModal.jsx`) at the new Express host, or keep them same-origin
-   behind a reverse proxy.
-
-No business logic needs to be rewritten — only the request/response glue.
-
-## Setup
-
-1. **Create a Firebase project** (console.firebase.google.com) and enable:
-   - Firestore (production mode)
-   - Storage
-   - Authentication → Anonymous sign-in (used for MVP `ownerId`; swap for
-     Google/email later — see `hooks/useAnonymousAuth.js`)
-
-2. **Copy env vars**
-   ```bash
-   cp .env.local.example .env.local
-   ```
-   - Fill `NEXT_PUBLIC_FIREBASE_*` from Project settings → General → your web app.
-   - Fill `FIREBASE_SERVICE_ACCOUNT_KEY` with the full JSON from Project
-     settings → Service accounts → Generate new private key (paste as one line).
-   - Fill `ANTHROPIC_API_KEY` from console.anthropic.com.
-
-3. **Deploy the security rules**
-   ```bash
-   firebase deploy --only firestore:rules,storage:rules
-   ```
-
-4. **Install and run**
-   ```bash
-   npm install
-   npm run dev
-   ```
-   Visit `http://localhost:3000`.
-
-## Build order (matches the spec's MVP plan)
-
-1. Firebase project setup — done via steps above
-2. Landing page — `src/app/page.jsx` ✅
-3. Config flow (event type → upload → caption modal → thumbnails) — `src/components/wizard/*` ✅
-4. AI caption route — `src/app/api/generate-caption` ✅
-5. Template selection + live preview (2 templates minimum; this scaffold ships 3) ✅
-6. Full-site preview/edit (reorder, edit text, section toggles, device preview) ✅
-7. Publish flow → slug generation → Firestore write ✅
-8. Public site renderer at `/[slug]` with ISR ✅
-9. RSVP + Guestbook — Firestore rules already model `rsvps` and `wishes`
-   subcollections (see `firestore.rules`); UI/forms are the next increment
-10. QR code + OG image + analytics — OG metadata is wired in `[slug]/page.jsx`;
-    QR code generation and view/RSVP counters are the next increment
-
-## Known simplifications in this scaffold
-
-- Drag-and-drop reordering uses up/down buttons instead of a DnD library —
-  swap in `dnd-kit` when you're ready.
-- Thumbnails reuse the full-size image URL — add a resize step (Cloud
-  Function on Storage trigger, or an image CDN) for real thumbnails.
-- Password-protected privacy is stored but not enforced yet — add a
-  password field + check in `getSiteBySlug`/the `[slug]` page.
-- No "my sites" dashboard UI yet, though `/users/{uid}/sites/{slug}` is
-  already being written on publish for exactly that purpose.
+| UI | Next.js 14 (App Router) + TypeScript + Tailwind CSS |
+| Server | Node.js + Express + TypeScript |
+| Database | MongoDB (Mongoose) |
+| Storage | AWS S3 / MinIO + CloudFront |
+| Auth | Email + bcrypt, Google OAuth, JWT in HTTP-only cookies |
+| Editor state | Zustand |
+| Server state | React Query |
+| Drag & drop | @dnd-kit (sections), react-rnd (elements) |
+| Validation | Zod (shared between frontend and backend) |
+| Image processing | sharp (server-side) |
+| Tests | Vitest, React Testing Library, Supertest, Playwright |
