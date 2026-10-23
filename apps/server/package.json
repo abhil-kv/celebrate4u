@@ -6,7 +6,7 @@
     "dev": "tsx watch src/server.ts",
     "build": "npm run build --workspace=../../packages/shared && tsc --project tsconfig.server.json && next build web",
     "start": "node dist/server.js",
-    "lint": "eslint src && next lint --dir web/app",
+    "lint": "eslint src && next lint web",
     "test": "vitest run"
   },
   "dependencies": {

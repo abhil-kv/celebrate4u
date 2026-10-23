@@ -16,21 +16,22 @@ The central idea: **every invitation is fully described by a JSON "metadata" doc
 
 ## 2. TECH STACK (MANDATORY)
 
-| Layer | Choice |
-|---|---|
-| Frontend | **Next.js 14+ (App Router) + TypeScript**, Tailwind CSS |
-| Server | **Node.js + Express + TypeScript**. Express is the single entry point and **hosts Next.js as a custom server** (`next({ dev })`, `app.getRequestHandler()`), so UI and API are served by one Node process. |
-| Database | MongoDB (Mongoose) or PostgreSQL (Prisma). Pick one and justify it. Default to **MongoDB**, since metadata is JSON. |
-| Storage | **AWS S3** (via presigned URLs) + optional CloudFront CDN |
-| Auth | Email + password (bcrypt) and Google OAuth. Sessions via HTTP-only secure cookie JWT (access plus refresh). |
-| State | Zustand for editor state; React Query for server state |
-| Drag & drop / resize | `@dnd-kit` for section ordering, `react-rnd` (or `react-moveable`) for free image and text positioning/resizing |
-| Validation | Zod, with **one shared schema package used by both frontend and backend** |
-| Image processing | `sharp` on the server (thumbnails, WebP conversion, EXIF stripping) |
-| Testing | Vitest/Jest, React Testing Library, Supertest, Playwright for e2e |
-| Tooling | npm workspaces monorepo, ESLint, Prettier, Husky, Docker + docker-compose |
+| Layer                | Choice                                                                                                                                                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend             | **Next.js 14+ (App Router) + TypeScript**, Tailwind CSS                                                                                                                                                    |
+| Server               | **Node.js + Express + TypeScript**. Express is the single entry point and **hosts Next.js as a custom server** (`next({ dev })`, `app.getRequestHandler()`), so UI and API are served by one Node process. |
+| Database             | MongoDB (Mongoose) or PostgreSQL (Prisma). Pick one and justify it. Default to **MongoDB**, since metadata is JSON.                                                                                        |
+| Storage              | **AWS S3** (via presigned URLs) + optional CloudFront CDN                                                                                                                                                  |
+| Auth                 | Email + password (bcrypt) and Google OAuth. Sessions via HTTP-only secure cookie JWT (access plus refresh).                                                                                                |
+| State                | Zustand for editor state; React Query for server state                                                                                                                                                     |
+| Drag & drop / resize | `@dnd-kit` for section ordering, `react-rnd` (or `react-moveable`) for free image and text positioning/resizing                                                                                            |
+| Validation           | Zod, with **one shared schema package used by both frontend and backend**                                                                                                                                  |
+| Image processing     | `sharp` on the server (thumbnails, WebP conversion, EXIF stripping)                                                                                                                                        |
+| Testing              | Vitest/Jest, React Testing Library, Supertest, Playwright for e2e                                                                                                                                          |
+| Tooling              | npm workspaces monorepo, ESLint, Prettier, Husky, Docker + docker-compose                                                                                                                                  |
 
 ### Monorepo layout
+
 ```
 /apps
   /server            Express + Next custom server
@@ -150,6 +151,7 @@ InvitationMetadata {
 ```
 
 **Rules**
+
 - Positions and sizes are stored in **percentages** of the section box, not pixels, so layouts survive any screen. Provide a separate `breakpoints.mobile` layout override.
 - Each template ships a **default metadata factory**, `createDefaultMetadata(templateId)`, with realistic sample text and sample images.
 - Each template also ships a **template manifest**: which sections exist, which can be added, which elements are locked, allowed fonts, allowed layout variants, and min/max sizes. The editor reads this manifest to know what the user may do.
@@ -164,25 +166,26 @@ Each template is a React component tree `<TemplateRenderer metadata={...} mode="
 
 Implement these 30 templates:
 
-| Event | Template 1 | Template 2 |
-|---|---|---|
-| **Wedding** | *Royal Mandap*: deep maroon and gold, ornate border frames, a centred arch-shaped couple photo, a Ganesh/Om motif slot, serif and script type, a vertical timeline for multi-day functions. | *Minimal Botanical*: ivory with sage line-art, a split hero (photo left, names right), a polaroid-style story gallery, a modern sans heading with a script accent. |
-| **Engagement** | *Ring Glow*: blush and rose-gold gradient, an overlapping circular couple photo, a ring-sparkle animation. | *Editorial Duo*: black and white with a gold accent, a magazine-style asymmetric two-photo grid, large numeric date. |
-| **Birthday** | *Confetti Pop*: bright multicolour, animated confetti, a bold age number as a hero element, a stacked photo-sticker collage. | *Elegant Milestone*: a dark navy and gold "classy adult" theme, a single large portrait with a vignette, a refined serif. |
-| **Anniversary** | *Years Together*: a warm sepia timeline of memories with a "25 years" counter, a heart-framed photo. | *Golden Jubilee*: metallic gold and cream, a diamond-frame photo, a vows or message section. |
-| **Bride-to-Be** | *Blush Bachelorette*: pink and champagne, a "Bride Tribe" photo strip, a playful script. | *Spa & Sip*: a pastel boho theme, a rounded card layout, a dress-code and activities grid. |
-| **Groom-to-Be** | *Whiskey Lounge*: dark wood and amber, a bold condensed type, a cigar/whiskey icon set. | *Adventure Boys*: an outdoor, topographic pattern in olive and rust, a trip itinerary layout. |
-| **Baby Shower** | *Cloud Nine*: soft pastel clouds and stars, a floating-balloon animation, a rounded font. | *Safari Cub*: animal illustration borders, a warm earth palette, a "registry and wishes" section. |
-| **Gender Reveal** | *Pink or Blue*: a split-colour diagonal hero, a question-mark reveal animation, a "team boy / team girl" poll block. | *Mystery Box*: neutral gold with a confetti-cannon animation and a countdown to the reveal. |
-| **Naming Ceremony** | *Little Lotus*: a soft peach and mint, a lotus motif, a centred baby photo in a circle, traditional blessings text. | *Tiny Moon*: a night-sky navy, a crescent moon and stars, a gentle serif, a name-reveal animation. |
-| **Housewarming** | *Griha Pravesh*: a warm marigold and red, a kalash and rangoli border, a traditional pooja schedule. | *Modern Home*: clean architectural lines, a large house or key photo, a map-first layout. |
-| **Religious Ceremony** | *Sacred Light*: a saffron and gold diya-glow theme, a deity-image slot, a mantra text block. | *Serene Prayer*: a white and soft blue, a calm minimal layout, a multi-faith-neutral ornament set (cross, crescent, om, khanda, as selectable icons). |
-| **Graduation** | *Cap & Gown*: a navy and gold academic theme, a diploma-scroll divider, a large graduate portrait. | *Future Bright*: a vibrant gradient, a bold sans type, a "class of 20XX" hero and an achievements strip. |
-| **Retirement** | *Next Chapter*: a calm teal and sand, a career-timeline gallery, a "thank you" message section. | *Sunset Celebration*: a warm sunset gradient, a large portrait with an overlay quote, a guest-wishes section. |
-| **Corporate Event** | *Executive Summit*: a dark blue and white, a logo slot, a speakers grid, an agenda table, a sponsor strip. | *Launch Party*: a bold neon-on-dark, a diagonal hero, a countdown and a registration CTA. |
-| **Party & Get-Together** | *Neon Night*: a dark background with neon glow, a DJ/music vibe, a lineup block. | *Backyard Brunch*: a light, casual hand-drawn style, a food and drink icon set, a bring-a-dish list. |
+| Event                    | Template 1                                                                                                                                                                                  | Template 2                                                                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Wedding**              | _Royal Mandap_: deep maroon and gold, ornate border frames, a centred arch-shaped couple photo, a Ganesh/Om motif slot, serif and script type, a vertical timeline for multi-day functions. | _Minimal Botanical_: ivory with sage line-art, a split hero (photo left, names right), a polaroid-style story gallery, a modern sans heading with a script accent. |
+| **Engagement**           | _Ring Glow_: blush and rose-gold gradient, an overlapping circular couple photo, a ring-sparkle animation.                                                                                  | _Editorial Duo_: black and white with a gold accent, a magazine-style asymmetric two-photo grid, large numeric date.                                               |
+| **Birthday**             | _Confetti Pop_: bright multicolour, animated confetti, a bold age number as a hero element, a stacked photo-sticker collage.                                                                | _Elegant Milestone_: a dark navy and gold "classy adult" theme, a single large portrait with a vignette, a refined serif.                                          |
+| **Anniversary**          | _Years Together_: a warm sepia timeline of memories with a "25 years" counter, a heart-framed photo.                                                                                        | _Golden Jubilee_: metallic gold and cream, a diamond-frame photo, a vows or message section.                                                                       |
+| **Bride-to-Be**          | _Blush Bachelorette_: pink and champagne, a "Bride Tribe" photo strip, a playful script.                                                                                                    | _Spa & Sip_: a pastel boho theme, a rounded card layout, a dress-code and activities grid.                                                                         |
+| **Groom-to-Be**          | _Whiskey Lounge_: dark wood and amber, a bold condensed type, a cigar/whiskey icon set.                                                                                                     | _Adventure Boys_: an outdoor, topographic pattern in olive and rust, a trip itinerary layout.                                                                      |
+| **Baby Shower**          | _Cloud Nine_: soft pastel clouds and stars, a floating-balloon animation, a rounded font.                                                                                                   | _Safari Cub_: animal illustration borders, a warm earth palette, a "registry and wishes" section.                                                                  |
+| **Gender Reveal**        | _Pink or Blue_: a split-colour diagonal hero, a question-mark reveal animation, a "team boy / team girl" poll block.                                                                        | _Mystery Box_: neutral gold with a confetti-cannon animation and a countdown to the reveal.                                                                        |
+| **Naming Ceremony**      | _Little Lotus_: a soft peach and mint, a lotus motif, a centred baby photo in a circle, traditional blessings text.                                                                         | _Tiny Moon_: a night-sky navy, a crescent moon and stars, a gentle serif, a name-reveal animation.                                                                 |
+| **Housewarming**         | _Griha Pravesh_: a warm marigold and red, a kalash and rangoli border, a traditional pooja schedule.                                                                                        | _Modern Home_: clean architectural lines, a large house or key photo, a map-first layout.                                                                          |
+| **Religious Ceremony**   | _Sacred Light_: a saffron and gold diya-glow theme, a deity-image slot, a mantra text block.                                                                                                | _Serene Prayer_: a white and soft blue, a calm minimal layout, a multi-faith-neutral ornament set (cross, crescent, om, khanda, as selectable icons).              |
+| **Graduation**           | _Cap & Gown_: a navy and gold academic theme, a diploma-scroll divider, a large graduate portrait.                                                                                          | _Future Bright_: a vibrant gradient, a bold sans type, a "class of 20XX" hero and an achievements strip.                                                           |
+| **Retirement**           | _Next Chapter_: a calm teal and sand, a career-timeline gallery, a "thank you" message section.                                                                                             | _Sunset Celebration_: a warm sunset gradient, a large portrait with an overlay quote, a guest-wishes section.                                                      |
+| **Corporate Event**      | _Executive Summit_: a dark blue and white, a logo slot, a speakers grid, an agenda table, a sponsor strip.                                                                                  | _Launch Party_: a bold neon-on-dark, a diagonal hero, a countdown and a registration CTA.                                                                          |
+| **Party & Get-Together** | _Neon Night_: a dark background with neon glow, a DJ/music vibe, a lineup block.                                                                                                            | _Backyard Brunch_: a light, casual hand-drawn style, a food and drink icon set, a bring-a-dish list.                                                               |
 
 Every template must include:
+
 - A **hero** with the key text elements plus image slot(s) in a unique arrangement.
 - 6 to 9 **sections** appropriate to the event (details, schedule, gallery, venue/map, RSVP, footer, etc.).
 - A mobile-first responsive layout (most guests open invitations on phones, via WhatsApp).
@@ -195,12 +198,14 @@ Every template must include:
 ## 6. CUSTOMISATION EDITOR (DETAILED REQUIREMENTS)
 
 ### Layout
+
 - **Left panel**: Sections list (draggable to reorder; toggle visibility; add and delete sections, duplicate; locked sections show a lock icon).
 - **Centre canvas**: the live template with a device switch (Desktop / Tablet / Mobile) and zoom.
 - **Right panel**: contextual properties for the selected element or section.
 - **Top bar**: Undo / Redo, device toggle, Preview, Save status ("Saved locally", "Saved to cloud"), Reset to template defaults, Submit.
 
 ### Capabilities
+
 1. **Text editing**: inline click-to-edit on the canvas. Properties: font family (curated Google Fonts list, lazy-loaded), size, weight, italic, colour (with palette swatches), alignment, letter-spacing, line-height, uppercase.
 2. **Image upload**: drag-and-drop or file picker, client-side validation (jpg, png, webp, heic; max 10 MB; min resolution), client-side compression before upload, a progress bar, retry on failure. Show the local preview immediately via `URL.createObjectURL`, then swap in the CDN URL.
 3. **Image manipulation**: drag to move, corner handles to resize with aspect-ratio lock (Shift to unlock), rotate, **focal-point picker** (so `cover` cropping keeps faces), crop tool, shape mask (circle, arch, heart, rounded), orientation auto-detect, layer order (bring forward / send back), replace image, delete.
@@ -215,6 +220,7 @@ Every template must include:
 12. **Autosave status** and a "unsaved changes" guard on navigation.
 
 ### Persistence in the editor (localStorage + server draft)
+
 - Key format: `inv:draft:<userId>:<draftId>` storing `{ metadata, savedAt, baseVersion }`.
 - On **every change** (debounced about 300 ms) write the metadata to localStorage.
 - Debounced sync (about 3 s) to `PUT /api/drafts/:draftId`. On failure, keep working offline and retry with backoff.
@@ -241,6 +247,7 @@ Use **presigned uploads** so image bytes never pass through the Node server.
 ## 8. BACKEND DESIGN (NODE / EXPRESS)
 
 ### Models
+
 ```
 User        { _id, email, passwordHash, name, provider, createdAt, plan }
 Draft       { _id, userId, eventType, templateId, templateNo, metadata, updatedAt }
@@ -252,9 +259,11 @@ Asset       { _id, userId, draftId?, invitationId?, s3Key, url, thumbUrl, mime, 
 Rsvp        { _id, invitationId, name, email?, phone?, attending, guests, message, createdAt }
 View        { invitationId, ts, referrer, device, country }   // lightweight analytics
 ```
+
 Required hierarchy: **user → eventType → templateNo → metadata**. Index `{ userId, eventType, templateNo }` for dashboard queries.
 
 ### REST API
+
 ```
 POST   /api/auth/register | login | logout | refresh | google
 GET    /api/me
@@ -284,13 +293,16 @@ GET    /api/invitations/:id/rsvps | analytics
 ```
 
 ### Hash generation: **important design decision**
+
 Your spec says the hash is derived from `user → eventType → templateNo → metadata`. A pure content hash has two problems: (1) it **changes every time the user edits**, which breaks links already shared; (2) hashes are **guessable or enumerable** if derived only from predictable inputs.
 
 **Implement this instead:**
+
 ```
 hash = base62( HMAC_SHA256(SERVER_SECRET,
           userId + "|" + eventType + "|" + templateNo + "|" + randomNonce + "|" + createdAtMs) ).slice(0, 10–12)
 ```
+
 - Generated **once at first submit** and stored in `Invitation.hash` (unique index, retry on collision).
 - It uses all the ingredients you named, plus a random nonce, so it is unguessable.
 - Editing a published invitation **keeps the same hash**, so shared links keep working.
@@ -298,13 +310,16 @@ hash = base62( HMAC_SHA256(SERVER_SECRET,
 - Also store `contentHash = sha256(canonicalJSON(metadata))` to detect "no changes" and to power ETag caching.
 
 ### Public rendering
+
 `GET /i/:hash` is handled by Express, which resolves the invitation, then delegates to Next.js:
+
 - Next `app/i/[hash]/page.tsx` is a **Server Component** that fetches the metadata (directly from the DB service layer or an internal API), then renders `<TemplateRenderer metadata mode="view" />` **server-side (SSR/ISR)** with `generateMetadata()` for OG title, description and image, so WhatsApp and Facebook previews look great.
 - Use ETag and `Cache-Control: public, s-maxage=60, stale-while-revalidate`, and **purge or revalidate on update** (`revalidateTag("inv:<hash>")`).
 - Handle: not found → a friendly 404; unpublished or expired → a "This invitation is no longer available" page; passcode-protected → a passcode form (cookie after success).
 - Increment views asynchronously (never block the render).
 
 ### Security & robustness
+
 - Validate **every** request body with Zod. Reject unknown keys. Cap the metadata size (e.g. 1 MB).
 - **Sanitise all rich text** (DOMPurify / `sanitize-html` with a strict allow-list) and render with React escaping, because users' text is shown publicly (XSS risk). Validate that all image URLs belong to your CDN domain.
 - Helmet, CORS allow-list, CSRF protection for cookie auth, rate limiting (strict on auth, presign, RSVP), a body-size limit.
@@ -331,7 +346,7 @@ hash = base62( HMAC_SHA256(SERVER_SECRET,
 
 ## 10. ENHANCEMENTS TO BUILD (BEYOND YOUR SPEC)
 
-1. **Preview before submit** with device frames and a shareable *temporary* preview link.
+1. **Preview before submit** with device frames and a shareable _temporary_ preview link.
 2. **Edit after publish**: same URL, with a version history (last 10 versions, restore).
 3. **Duplicate invitation** (e.g. reuse a wedding design for the reception).
 4. **QR code** generator for printed cards.
@@ -391,48 +406,30 @@ hash = base62( HMAC_SHA256(SERVER_SECRET,
 ## 14. STEP-BY-STEP BUILD PLAN (EXECUTE IN ORDER)
 
 **Phase 0: Foundation**
+
 1. Scaffold the monorepo (`apps/server`, `packages/shared`), TypeScript, ESLint, Prettier, Docker Compose (Mongo + MinIO).
 2. Set up the Express server with the Next.js custom-server integration; verify one Node process serves both the API and the pages.
 3. Environment config, logging, error handling, health route.
 
-**Phase 1: Shared contracts**
-4. Define the event-type registry, the metadata Zod schemas, the template manifest types, `migrate()` and `validateMetadata()`.
+**Phase 1: Shared contracts** 4. Define the event-type registry, the metadata Zod schemas, the template manifest types, `migrate()` and `validateMetadata()`.
 
-**Phase 2: Auth & user**
-5. User model, register/login/logout/refresh, Google OAuth, auth middleware, protected Next routes, login/register pages, dashboard shell.
+**Phase 2: Auth & user** 5. User model, register/login/logout/refresh, Google OAuth, auth middleware, protected Next routes, login/register pages, dashboard shell.
 
-**Phase 3: Templates & gallery**
-6. Build the shared section/element primitives and the `TemplateRenderer`.
-7. Build template #1 of Wedding end-to-end (manifest, default metadata, responsive layout, animations), then template #2.
-8. Event-type selection page and template gallery with live previews.
-9. Build the remaining 14 events × 2 templates, reusing primitives.
+**Phase 3: Templates & gallery** 6. Build the shared section/element primitives and the `TemplateRenderer`. 7. Build template #1 of Wedding end-to-end (manifest, default metadata, responsive layout, animations), then template #2. 8. Event-type selection page and template gallery with live previews. 9. Build the remaining 14 events × 2 templates, reusing primitives.
 
-**Phase 4: Drafts & editor core**
-10. Draft CRUD API; create a draft from the gallery selection.
-11. Editor shell (panels, canvas, device switch), Zustand store, command history (undo/redo).
-12. Inline text editing and the text properties panel.
-13. Section panel: reorder (dnd-kit), show/hide, add/delete/duplicate.
-14. Theme panel and event-data panel with bound fields.
+**Phase 4: Drafts & editor core** 10. Draft CRUD API; create a draft from the gallery selection. 11. Editor shell (panels, canvas, device switch), Zustand store, command history (undo/redo). 12. Inline text editing and the text properties panel. 13. Section panel: reorder (dnd-kit), show/hide, add/delete/duplicate. 14. Theme panel and event-data panel with bound fields.
 
-**Phase 5: Images**
-15. S3/MinIO setup, the presign, confirm and delete endpoints, and `sharp` processing.
-16. Client upload component (compression, progress, retry), image element behaviours (move, resize, rotate, focal point, crop, masks, layers), snapping guides.
+**Phase 5: Images** 15. S3/MinIO setup, the presign, confirm and delete endpoints, and `sharp` processing. 16. Client upload component (compression, progress, retry), image element behaviours (move, resize, rotate, focal point, crop, masks, layers), snapping guides.
 
-**Phase 6: Persistence**
-17. LocalStorage autosave with versioning, the server debounced sync, conflict resolution, the offline indicator, multi-tab safety.
+**Phase 6: Persistence** 17. LocalStorage autosave with versioning, the server debounced sync, conflict resolution, the offline indicator, multi-tab safety.
 
-**Phase 7: Submit & publish**
-18. Preview page, the submit checklist (alt text, required fields, contrast), the `POST /api/invitations` endpoint, hash generation, asset promotion to `published`, the success page with QR and share.
+**Phase 7: Submit & publish** 18. Preview page, the submit checklist (alt text, required fields, contrast), the `POST /api/invitations` endpoint, hash generation, asset promotion to `published`, the success page with QR and share.
 
-**Phase 8: Public page**
-19. `/i/[hash]` SSR with `generateMetadata`, caching and revalidation, 404/unpublished/passcode states, the envelope animation, countdown, calendar, maps, music.
-20. RSVP API and form; the RSVP dashboard; view analytics.
+**Phase 8: Public page** 19. `/i/[hash]` SSR with `generateMetadata`, caching and revalidation, 404/unpublished/passcode states, the envelope animation, countdown, calendar, maps, music. 20. RSVP API and form; the RSVP dashboard; view analytics.
 
-**Phase 9: Dashboard & polish**
-21. The invitations list (edit, duplicate, unpublish, delete, copy link), version history, onboarding wizard and tooltips, the marketing home page.
+**Phase 9: Dashboard & polish** 21. The invitations list (edit, duplicate, unpublish, delete, copy link), version history, onboarding wizard and tooltips, the marketing home page.
 
-**Phase 10: Hardening & release**
-22. Security review, rate limits, accessibility pass, performance pass, the full test suites, CI, deployment guide.
+**Phase 10: Hardening & release** 22. Security review, rate limits, accessibility pass, performance pass, the full test suites, CI, deployment guide.
 
 ---
 

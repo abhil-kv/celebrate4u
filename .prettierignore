@@ -1,0 +1,12 @@
+node_modules/
+.next/
+**/apps/server/web/.next/
+out/
+dist/
+**/packages/shared/dist/
+build/
+coverage/
+.turbo/
+.cache/
+package-lock.json
+.husky/_/

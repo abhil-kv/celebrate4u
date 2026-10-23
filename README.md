@@ -71,6 +71,7 @@ cp .env.example apps/server/.env
 
 > **Security note:** `JWT_SECRET` and `HASH_SECRET` must each be at least 32
 > characters of random entropy. Generate them with:
+>
 > ```bash
 > node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 > ```
@@ -91,9 +92,9 @@ npm run dev
 
 Both are served by the **same process** on port 3000:
 
-| URL | What you see |
-|---|---|
-| http://localhost:3000/ | Next.js home page |
+| URL                              | What you see         |
+| -------------------------------- | -------------------- |
+| http://localhost:3000/           | Next.js home page    |
 | http://localhost:3000/api/health | JSON health response |
 
 ### 5. Lint
@@ -106,35 +107,35 @@ npm run lint
 
 ## Available npm scripts (root)
 
-| Script | Description |
-|---|---|
-| `npm run dev` | Start the dev server (Express + Next hot-reload) |
-| `npm run build` | Build shared package → TypeScript → Next.js |
-| `npm run start` | Run the production build |
-| `npm run lint` | ESLint across all workspaces |
-| `npm run format` | Prettier format |
-| `npm run test` | Vitest unit tests |
+| Script           | Description                                      |
+| ---------------- | ------------------------------------------------ |
+| `npm run dev`    | Start the dev server (Express + Next hot-reload) |
+| `npm run build`  | Build shared package → TypeScript → Next.js      |
+| `npm run start`  | Run the production build                         |
+| `npm run lint`   | ESLint across all workspaces                     |
+| `npm run format` | Prettier format                                  |
+| `npm run test`   | Vitest unit tests                                |
 
 ---
 
 ## Step-by-step build plan
 
-| Step | What gets built |
-|---|---|
-| **Step 1** ✅ | Monorepo scaffold, Express + Next custom server |
-| Step 2 | Shared Zod schemas, event-type registry, metadata schema |
-| Step 3 | Auth (register/login/logout, JWT, Google OAuth) |
-| Step 4 | Template engine, Wedding templates × 2 |
-| Step 5 | Remaining 14 event × 2 templates |
-| Step 6 | Event selection page, template gallery with live previews |
-| Step 7 | Editor shell (Zustand, dnd-kit, text editing, theme panel) |
-| Step 8 | Section reorder, element drag/resize, snapping |
-| Step 9 | S3/MinIO presigned upload, sharp processing |
-| Step 10 | localStorage autosave, server debounced sync |
-| Step 11 | Preview, submit, hash URL generation |
-| Step 12 | Public invitation page (SSR from hash) |
-| Step 13 | Dashboard, RSVP, analytics |
-| Step 14 | Security hardening, tests, CI, release |
+| Step          | What gets built                                            |
+| ------------- | ---------------------------------------------------------- |
+| **Step 1** ✅ | Monorepo scaffold, Express + Next custom server            |
+| Step 2        | Shared Zod schemas, event-type registry, metadata schema   |
+| Step 3        | Auth (register/login/logout, JWT, Google OAuth)            |
+| Step 4        | Template engine, Wedding templates × 2                     |
+| Step 5        | Remaining 14 event × 2 templates                           |
+| Step 6        | Event selection page, template gallery with live previews  |
+| Step 7        | Editor shell (Zustand, dnd-kit, text editing, theme panel) |
+| Step 8        | Section reorder, element drag/resize, snapping             |
+| Step 9        | S3/MinIO presigned upload, sharp processing                |
+| Step 10       | localStorage autosave, server debounced sync               |
+| Step 11       | Preview, submit, hash URL generation                       |
+| Step 12       | Public invitation page (SSR from hash)                     |
+| Step 13       | Dashboard, RSVP, analytics                                 |
+| Step 14       | Security hardening, tests, CI, release                     |
 
 ---
 
@@ -151,16 +152,16 @@ npm run lint
 
 ## Tech stack
 
-| Layer | Choice |
-|---|---|
-| UI | Next.js 14 (App Router) + TypeScript + Tailwind CSS |
-| Server | Node.js + Express + TypeScript |
-| Database | MongoDB (Mongoose) |
-| Storage | AWS S3 / MinIO + CloudFront |
-| Auth | Email + bcrypt, Google OAuth, JWT in HTTP-only cookies |
-| Editor state | Zustand |
-| Server state | React Query |
-| Drag & drop | @dnd-kit (sections), react-rnd (elements) |
-| Validation | Zod (shared between frontend and backend) |
-| Image processing | sharp (server-side) |
-| Tests | Vitest, React Testing Library, Supertest, Playwright |
+| Layer            | Choice                                                 |
+| ---------------- | ------------------------------------------------------ |
+| UI               | Next.js 14 (App Router) + TypeScript + Tailwind CSS    |
+| Server           | Node.js + Express + TypeScript                         |
+| Database         | MongoDB (Mongoose)                                     |
+| Storage          | AWS S3 / MinIO + CloudFront                            |
+| Auth             | Email + bcrypt, Google OAuth, JWT in HTTP-only cookies |
+| Editor state     | Zustand                                                |
+| Server state     | React Query                                            |
+| Drag & drop      | @dnd-kit (sections), react-rnd (elements)              |
+| Validation       | Zod (shared between frontend and backend)              |
+| Image processing | sharp (server-side)                                    |
+| Tests            | Vitest, React Testing Library, Supertest, Playwright   |

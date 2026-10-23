@@ -69,24 +69,24 @@ Template id format: `<event>-<NN>` (e.g. `wedding-01`), with `templateNo` 1 or 2
 
 Section `type` values used across templates (each template picks a `layoutVariant`):
 
-| type | purpose | typical elements |
-|---|---|---|
-| `hero` | first screen | title/names, date, tagline, photo(s), CTA |
-| `couple` / `profile` | about the host(s) / guest of honour | 1-2 portraits, bios |
-| `story` | journey / timeline | text blocks, small photos |
-| `eventDetails` | what/when/where | date, time, venue, dress code |
-| `countdown` | live timer | 4 number blocks |
-| `schedule` | programme | list of time + title + place |
-| `gallery` | photo grid/strip | 3 to 9 images |
-| `venue` | location | address, map button, embed |
-| `familyList` | families/hosts | names, relations |
-| `hostMessage` | personal note/blessing | quote text, signature |
-| `rsvp` | response | form CTA, deadline |
-| `gifts` | registry/wishes | text + links |
-| `dressCode` | attire | swatches, notes |
-| `video` | optional video | embed URL |
-| `footer` | closing | thanks, hashtag, watermark |
-| `custom` | event-specific | e.g. poll, speakers, lineup |
+| type                 | purpose                             | typical elements                          |
+| -------------------- | ----------------------------------- | ----------------------------------------- |
+| `hero`               | first screen                        | title/names, date, tagline, photo(s), CTA |
+| `couple` / `profile` | about the host(s) / guest of honour | 1-2 portraits, bios                       |
+| `story`              | journey / timeline                  | text blocks, small photos                 |
+| `eventDetails`       | what/when/where                     | date, time, venue, dress code             |
+| `countdown`          | live timer                          | 4 number blocks                           |
+| `schedule`           | programme                           | list of time + title + place              |
+| `gallery`            | photo grid/strip                    | 3 to 9 images                             |
+| `venue`              | location                            | address, map button, embed                |
+| `familyList`         | families/hosts                      | names, relations                          |
+| `hostMessage`        | personal note/blessing              | quote text, signature                     |
+| `rsvp`               | response                            | form CTA, deadline                        |
+| `gifts`              | registry/wishes                     | text + links                              |
+| `dressCode`          | attire                              | swatches, notes                           |
+| `video`              | optional video                      | embed URL                                 |
+| `footer`             | closing                             | thanks, hashtag, watermark                |
+| `custom`             | event-specific                      | e.g. poll, speakers, lineup               |
 
 ## 5. Layout coordinate system
 
@@ -105,6 +105,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.1 WEDDING
 
 #### `wedding-01` Royal Mandap
+
 - **Concept**: traditional Indian royal wedding; opulent, symmetrical, festive.
 - **Palette**: primary `#6B0F1A` (deep maroon), secondary `#C9A227` (antique gold), accent `#F4E2B8` (cream gold), background `#3B0910`, surface `#4E0E17`, text `#FBEFD0`, muted `#D9C089`.
 - **Fonts**: heading **Cinzel** 600; body **Cormorant Garamond** 500; script **Great Vibes**.
@@ -118,6 +119,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: hero motif icon replaceable from an icon set (Ganesh, Om, Kalash, Lotus, Cross, Crescent, none); border decor locked; Event Timeline items add/remove up to 8.
 
 #### `wedding-02` Minimal Botanical
+
 - **Concept**: modern, airy, editorial; soft sage line-art on ivory.
 - **Palette**: primary `#5F7A61` (sage), secondary `#A8B8A0`, accent `#C97B63` (terracotta), background `#FBF8F1`, surface `#FFFFFF`, text `#2B2F2A`, muted `#7A8277`.
 - **Fonts**: heading **Jost** 300 uppercase wide tracking; body **Jost** 400; script **Allura** (accent only on "&").
@@ -135,6 +137,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.2 ENGAGEMENT
 
 #### `engagement-01` Ring Glow
+
 - **Concept**: romantic, glowing, celebratory.
 - **Palette**: primary `#D98B9B` (rose), secondary `#E8C4A0` (rose gold), accent `#FFF1E6`, background gradient `#FFE6EC > #FFF6EE` (160 deg), text `#5A2D3A`, muted `#A07A86`.
 - **Fonts**: heading **Playfair Display** 600; body **Lato** 400; script **Pinyon Script**.
@@ -148,6 +151,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: ring SVG locked (position fixed relative to circles), colour follows `secondary`.
 
 #### `engagement-02` Editorial Duo
+
 - **Concept**: fashion-magazine feel; high contrast, asymmetric grid.
 - **Palette**: primary `#111111`, secondary `#FFFFFF`, accent `#C9A24B` (gold), background `#F5F5F2`, text `#111111`, muted `#6F6F6F`.
 - **Fonts**: heading **Bodoni Moda** 700 (large, tight leading); body **Inter** 400; accent **Space Mono** for small labels.
@@ -165,6 +169,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.3 BIRTHDAY
 
 #### `birthday-01` Confetti Pop
+
 - **Concept**: loud, fun, colourful kids/teen party.
 - **Palette**: primary `#FF4D6D`, secondary `#FFC300`, accent `#3A86FF`, extra `#8338EC`, `#06D6A0`, background `#FFF9E6`, text `#2B2D42`, muted `#6B6F85`.
 - **Fonts**: heading **Baloo 2** 800; body **Nunito** 600; script **Pacifico** (accent only).
@@ -178,6 +183,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: the age number is a text element bound to `eventData.age`; confetti toggle in theme panel (on/off).
 
 #### `birthday-02` Elegant Milestone
+
 - **Concept**: sophisticated adult birthday (30/40/50/60).
 - **Palette**: primary `#0B1B3A` (navy), secondary `#C9A24B` (gold), accent `#F1E3B8`, background `#0B1B3A`, surface `#13264D`, text `#F6F1E3`, muted `#AEB7C9`.
 - **Fonts**: heading **Cormorant Garamond** 600; body **Montserrat** 300; numerals **Playfair Display** 700.
@@ -195,6 +201,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.4 ANNIVERSARY
 
 #### `anniversary-01` Years Together
+
 - **Concept**: warm, nostalgic memory lane.
 - **Palette**: primary `#8C5A3C` (sepia brown), secondary `#D9B38C`, accent `#B8432F` (heart red), background `#F6EBDD`, surface `#FFF8EE`, text `#3E2A1D`, muted `#8B7360`.
 - **Fonts**: heading **Playfair Display** 700 italic; body **Lora** 400; script **Homemade Apple** (accent).
@@ -208,6 +215,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: sepia filter toggle in image properties; years numeral bound to `eventData.years`.
 
 #### `anniversary-02` Golden Jubilee
+
 - **Concept**: regal and luxurious; 50th anniversary or any milestone.
 - **Palette**: primary `#B8860B` (dark gold), secondary `#E6C766`, accent `#FFF4CC`, background `#FBF6E9`, surface `#FFFFFF`, text `#3A2F12`, muted `#8A7A4A`; metallic gold gradient `#B8860B > #F5D77A > #B8860B`.
 - **Fonts**: heading **Cinzel Decorative** 700; body **EB Garamond** 400; script **Parisienne**.
@@ -225,6 +233,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.5 BRIDE-TO-BE
 
 #### `bride-to-be-01` Blush Bachelorette
+
 - **Concept**: playful, girly, fun.
 - **Palette**: primary `#F28CA6` (pink), secondary `#F7E1C8` (champagne), accent `#E8B4B8`, background `#FFF1F4`, surface `#FFFFFF`, text `#4A2A35`, muted `#A27C88`.
 - **Fonts**: heading **Poppins** 700; body **Poppins** 400; script **Sacramento** (large).
@@ -238,6 +247,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: tribe members add/remove 3-10; names editable.
 
 #### `bride-to-be-02` Spa & Sip
+
 - **Concept**: relaxed boho pastel retreat day.
 - **Palette**: primary `#B5C4B1` (sage), secondary `#E9D8C7` (sand), accent `#D9A7A0` (dusty rose), background `#FAF5EF`, surface `#FFFFFF`, text `#3F4A41`, muted `#8A958B`.
 - **Fonts**: heading **DM Serif Display**; body **Quicksand** 500; script **Dancing Script**.
@@ -255,6 +265,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.6 GROOM-TO-BE
 
 #### `groom-to-be-01` Whiskey Lounge
+
 - **Concept**: dark, masculine, classy bachelor night.
 - **Palette**: primary `#1A120B` (dark wood), secondary `#C58B3A` (amber), accent `#E8C688`, background `#120C07`, surface `#241A11`, text `#F2E3C9`, muted `#A89274`.
 - **Fonts**: heading **Oswald** 700 uppercase; body **Inter** 400; accent **Bebas Neue**.
@@ -268,6 +279,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: image filter locked to allowed presets (original, mono, amber duotone).
 
 #### `groom-to-be-02` Adventure Boys
+
 - **Concept**: outdoor trip / trek / road-trip bachelor.
 - **Palette**: primary `#556B2F` (olive), secondary `#B5532A` (rust), accent `#E3C28B` (sand), background `#EFE7D6`, surface `#F8F3E8`, text `#2E3320`, muted `#7A7F66`.
 - **Fonts**: heading **Anton** (uppercase); body **Rubik** 400; accent **Permanent Marker** (handwritten notes).
@@ -285,6 +297,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.7 BABY SHOWER
 
 #### `baby-shower-01` Cloud Nine
+
 - **Concept**: dreamy pastel clouds and stars, gender-neutral.
 - **Palette**: primary `#A7C7E7` (baby blue), secondary `#F8C8DC` (baby pink), accent `#FFF3B0` (soft yellow), background `#F5FAFF`, surface `#FFFFFF`, text `#4B5A73`, muted `#8E9BB3`.
 - **Fonts**: heading **Fredoka** 600; body **Nunito** 500; script **Chewy**.
@@ -298,6 +311,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: cloud mask optional; balloon colours follow palette.
 
 #### `baby-shower-02` Safari Cub
+
 - **Concept**: playful jungle/safari, warm earthy.
 - **Palette**: primary `#C68642` (savanna tan), secondary `#7A9E6B` (leaf green), accent `#F2C14E` (sun yellow), background `#FBF3E4`, surface `#FFFFFF`, text `#4A3622`, muted `#8F7A62`.
 - **Fonts**: heading **Chango** or **Baloo 2** 800; body **Quicksand** 500; script **Caveat**.
@@ -315,6 +329,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.8 GENDER REVEAL
 
 #### `gender-reveal-01` Pink or Blue
+
 - **Concept**: playful split-colour suspense.
 - **Palette**: pink `#F7A8C4`, blue `#8EC5FC`, accent `#FFD166`, background `#FFFFFF`, text `#3B3B58`, muted `#8A8AA3`.
 - **Fonts**: heading **Baloo 2** 800; body **Nunito** 600; script **Pacifico**.
@@ -328,6 +343,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: poll toggle on/off; split colours bound to theme.
 
 #### `gender-reveal-02` Mystery Box
+
 - **Concept**: luxurious neutral gold mystery, countdown-driven.
 - **Palette**: primary `#D4AF37` (gold), secondary `#F5E6B3`, accent `#B98B2A`, background `#1C1C24`, surface `#2A2A35`, text `#F7F3E7`, muted `#A9A596`.
 - **Fonts**: heading **Playfair Display** 700; body **Montserrat** 300; numerals **Orbitron** (countdown only).
@@ -345,6 +361,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.9 NAMING CEREMONY
 
 #### `naming-ceremony-01` Little Lotus
+
 - **Concept**: gentle, traditional Indian naming (Namkaran) with a lotus motif.
 - **Palette**: primary `#F4B6A0` (peach), secondary `#B8E0D2` (mint), accent `#E58C8A` (lotus pink), background `#FFF8F2`, surface `#FFFFFF`, text `#5A3E36`, muted `#A68B80`.
 - **Fonts**: heading **Cormorant Garamond** 700; body **Nunito** 500; script **Satisfy**; Devanagari fallback **Noto Serif Devanagari**.
@@ -358,6 +375,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: name reveal field ("Baby ___") editable; Devanagari font swap available.
 
 #### `naming-ceremony-02` Tiny Moon
+
 - **Concept**: night-sky, whimsical, modern.
 - **Palette**: primary `#1D2B53` (night navy), secondary `#F3E9C6` (moon cream), accent `#FFD76A` (star yellow), background `#10183A`, surface `#1A2550`, text `#F7F2E0`, muted `#9FA8CF`.
 - **Fonts**: heading **Fraunces** 600; body **Nunito** 400; script **Kalam**.
@@ -375,6 +393,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.10 HOUSEWARMING
 
 #### `housewarming-01` Griha Pravesh
+
 - **Concept**: traditional Indian Griha Pravesh with marigold warmth.
 - **Palette**: primary `#E8700A` (marigold), secondary `#B3261E` (red), accent `#FFD166` (haldi yellow), background `#FFF6E0`, surface `#FFFFFF`, text `#4A1F0F`, muted `#9A6B4F`.
 - **Fonts**: heading **Yatra One**; body **Poppins** 400; Devanagari **Noto Sans Devanagari**; script **Kalam**.
@@ -388,6 +407,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: pooja items 2-10; muhurat time highlighted in `accent`.
 
 #### `housewarming-02` Modern Home
+
 - **Concept**: clean, architectural, map-first for modern/urban housewarming.
 - **Palette**: primary `#1F2937` (charcoal), secondary `#E5E7EB`, accent `#F59E0B` (key amber), background `#FAFAFA`, surface `#FFFFFF`, text `#111827`, muted `#6B7280`.
 - **Fonts**: heading **Sora** 700; body **Inter** 400; accent **Space Grotesk**.
@@ -405,6 +425,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.11 RELIGIOUS CEREMONY
 
 #### `religious-ceremony-01` Sacred Light
+
 - **Concept**: divine, warm, devotional (puja, satyanarayan katha, etc.).
 - **Palette**: primary `#F28C28` (saffron), secondary `#C9A227` (gold), accent `#FFE2A8`, background `#2B0F05`, surface `#3C1A0B`, text `#FFEFD0`, muted `#D9B98A`.
 - **Fonts**: heading **Cinzel** 600; body **Cormorant Garamond** 500; Devanagari **Tiro Devanagari Hindi**; script **Great Vibes** (sparingly).
@@ -418,6 +439,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: invocation line editable; the halo/rays locked; the deity image slot accepts any image/symbol.
 
 #### `religious-ceremony-02` Serene Prayer
+
 - **Concept**: calm, minimal, faith-neutral (church service, nikah dua, gurdwara akhand path, etc.).
 - **Palette**: primary `#6C8EBF` (soft blue), secondary `#DCE6F5`, accent `#BFA66A` (muted gold), background `#FFFFFF`, surface `#F5F8FC`, text `#2C3A4E`, muted `#7E8CA3`.
 - **Fonts**: heading **Marcellus**; body **Lato** 300; accent **Cormorant Garamond** italic.
@@ -435,6 +457,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.12 GRADUATION
 
 #### `graduation-01` Cap & Gown
+
 - **Concept**: classic academic ceremony.
 - **Palette**: primary `#0F2A5C` (navy), secondary `#C9A24B` (gold), accent `#F2E7C8`, background `#F7F4EC`, surface `#FFFFFF`, text `#0F2A5C`, muted `#6B7A99`.
 - **Fonts**: heading **Playfair Display** 700; body **Source Serif 4** 400; accent **Cinzel** (small caps labels).
@@ -448,6 +471,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: year bound to `eventData.year`; mortarboard decor locked.
 
 #### `graduation-02` Future Bright
+
 - **Concept**: modern, energetic, youthful grad party.
 - **Palette**: gradient `#7F5AF0 > #2CB1BC` (purple to teal), accent `#FFD166`, secondary `#FF6B9D`, background `#0E0B1F`, surface `#1A1535`, text `#FFFFFF`, muted `#B7B0D6`.
 - **Fonts**: heading **Syne** 800; body **DM Sans** 400; numerals **Space Grotesk** 700.
@@ -465,6 +489,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.13 RETIREMENT
 
 #### `retirement-01` Next Chapter
+
 - **Concept**: warm, reflective, celebrating a career and what comes next.
 - **Palette**: primary `#2A7F7F` (calm teal), secondary `#E8DCC4` (sand), accent `#D98E4A` (amber), background `#F8F3EA`, surface `#FFFFFF`, text `#23413F`, muted `#7E9391`.
 - **Fonts**: heading **Fraunces** 600; body **Lora** 400; script **Caveat**.
@@ -478,6 +503,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: timeline 3-10 items; "years of service" bound to `eventData.years`.
 
 #### `retirement-02` Sunset Celebration
+
 - **Concept**: warm sunset glow, relaxed toast to a new lifestyle.
 - **Palette**: gradient `#FF9966 > #FF5E62 > #6A3093` (sunset), accent `#FFD9A0`, background `#2B1B3D`, surface `#3A2652`, text `#FFF4E6`, muted `#D6B8C8`.
 - **Fonts**: heading **Abril Fatface**; body **Josefin Sans** 300; script **Yellowtail**.
@@ -495,6 +521,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.14 CORPORATE EVENT
 
 #### `corporate-event-01` Executive Summit
+
 - **Concept**: professional conference/summit with logo, speakers, agenda, sponsors.
 - **Palette**: primary `#0B2545` (deep blue), secondary `#13315C`, accent `#00B4D8` (cyan), background `#FFFFFF`, surface `#F3F6FA`, text `#0B2545`, muted `#5C6F8A`.
 - **Fonts**: heading **Poppins** 700; body **Inter** 400; accent **IBM Plex Mono** (labels/tags).
@@ -508,6 +535,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: speakers 2-16; agenda days 1-4; sponsors 0-16; logo slot required.
 
 #### `corporate-event-02` Launch Party
+
 - **Concept**: bold, energetic product launch/after-party.
 - **Palette**: primary `#0A0A12` (near black), secondary `#1B1B2F`, accent `#39FF14` (neon green), accent2 `#00E5FF`, accent3 `#FF2BD6`, background `#0A0A12`, text `#F4F4FF`, muted `#8F8FB3`.
 - **Fonts**: heading **Space Grotesk** 700; body **Inter** 400; accent **Orbitron** (countdown).
@@ -525,6 +553,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 ### 6.15 PARTY & GET-TOGETHER
 
 #### `party-get-together-01` Neon Night
+
 - **Concept**: nightlife, DJ, club vibe.
 - **Palette**: background `#07070D`, surface `#12121F`, neon pink `#FF2E97`, neon cyan `#00F0FF`, neon purple `#A855F7`, text `#F5F5FF`, muted `#8A8AAE`.
 - **Fonts**: heading **Righteous** (neon sign look); body **Rubik** 400; accent **Orbitron**.
@@ -538,6 +567,7 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 - **Manifest**: neon colours editable (3); animation intensity low/high toggle.
 
 #### `party-get-together-02` Backyard Brunch
+
 - **Concept**: casual, sunny, hand-drawn picnic/brunch/potluck.
 - **Palette**: primary `#F2994A` (orange), secondary `#6FCF97` (leaf green), accent `#F2C94C` (yellow), background `#FFFAF0`, surface `#FFFFFF`, text `#3B2F2F`, muted `#8C7B6B`.
 - **Fonts**: heading **Amatic SC** 700 (large); body **Patrick Hand**; accent **Caveat**.
@@ -556,29 +586,30 @@ Each spec lists: **concept, palette, fonts, section order, hero composition, ima
 
 Confirms each template is structurally different from its sibling (not just a recolour).
 
-| Event | T1 hero type | T2 hero type | Image shape T1 / T2 | Section count | Differentiator |
-|---|---|---|---|---|---|
-| Wedding | Centred symmetrical, arch photo | 50/50 split | arch / rect + polaroid | 10 / 7 | ornate vs minimal |
-| Engagement | Overlapping circles + ring | Magazine cover asymmetric | circle / rect | 9 / 8 | romantic vs editorial |
-| Birthday | Giant age number + badge | Full-bleed portrait vignette | circle sticker / rect | 8 / 8 | playful vs classy |
-| Anniversary | Heart-framed | Diamond-framed | heart / diamond | 8 / 8 | nostalgic vs regal |
-| Bride-to-Be | Portrait + script + tribe strip | Rounded card over photo | rounded / rounded | 7 / 8 | glam vs boho |
-| Groom-to-Be | Right-half duotone portrait | Torn-paper top banner | rect / polaroid | 7 / 8 | lounge vs outdoors |
-| Baby Shower | Sky + clouds + balloon | Illustrated border + animals | cloud mask / circle | 8 / 8 | dreamy vs safari |
-| Gender Reveal | Diagonal split + "?" | Dark gift box + countdown | circle / square | 8 / 7 | split colour vs gold mystery |
-| Naming Ceremony | Lotus + circular photo | Night sky + crescent window | circle / circle | 9 / 7 | traditional vs celestial |
-| Housewarming | Rangoli corners + kalash | Left photo + diagonal + map-first | arch / rect | 8 / 7 | traditional vs modern |
-| Religious | Dark halo + deity arch | White minimal + ornament icon | arch / optional | 8 / 7 | devotional vs neutral |
-| Graduation | Right portrait + navy gradient | Gradient blob + circle ring | rect / circle | 8 / 7 | academic vs youthful |
-| Retirement | Left photo split | Full-bleed sunset overlay | rect / full-bleed | 8 / 8 | reflective vs sunset |
-| Corporate | Left text + right visual | Diagonal-cut product | contain logo / diagonal | 8 / 7 | summit vs launch |
-| Party | Neon centred | Hand-drawn taped photo | hex-circle / taped | 8 / 8 | club vs picnic |
+| Event           | T1 hero type                    | T2 hero type                      | Image shape T1 / T2     | Section count | Differentiator               |
+| --------------- | ------------------------------- | --------------------------------- | ----------------------- | ------------- | ---------------------------- |
+| Wedding         | Centred symmetrical, arch photo | 50/50 split                       | arch / rect + polaroid  | 10 / 7        | ornate vs minimal            |
+| Engagement      | Overlapping circles + ring      | Magazine cover asymmetric         | circle / rect           | 9 / 8         | romantic vs editorial        |
+| Birthday        | Giant age number + badge        | Full-bleed portrait vignette      | circle sticker / rect   | 8 / 8         | playful vs classy            |
+| Anniversary     | Heart-framed                    | Diamond-framed                    | heart / diamond         | 8 / 8         | nostalgic vs regal           |
+| Bride-to-Be     | Portrait + script + tribe strip | Rounded card over photo           | rounded / rounded       | 7 / 8         | glam vs boho                 |
+| Groom-to-Be     | Right-half duotone portrait     | Torn-paper top banner             | rect / polaroid         | 7 / 8         | lounge vs outdoors           |
+| Baby Shower     | Sky + clouds + balloon          | Illustrated border + animals      | cloud mask / circle     | 8 / 8         | dreamy vs safari             |
+| Gender Reveal   | Diagonal split + "?"            | Dark gift box + countdown         | circle / square         | 8 / 7         | split colour vs gold mystery |
+| Naming Ceremony | Lotus + circular photo          | Night sky + crescent window       | circle / circle         | 9 / 7         | traditional vs celestial     |
+| Housewarming    | Rangoli corners + kalash        | Left photo + diagonal + map-first | arch / rect             | 8 / 7         | traditional vs modern        |
+| Religious       | Dark halo + deity arch          | White minimal + ornament icon     | arch / optional         | 8 / 7         | devotional vs neutral        |
+| Graduation      | Right portrait + navy gradient  | Gradient blob + circle ring       | rect / circle           | 8 / 7         | academic vs youthful         |
+| Retirement      | Left photo split                | Full-bleed sunset overlay         | rect / full-bleed       | 8 / 8         | reflective vs sunset         |
+| Corporate       | Left text + right visual        | Diagonal-cut product              | contain logo / diagonal | 8 / 7         | summit vs launch             |
+| Party           | Neon centred                    | Hand-drawn taped photo            | hex-circle / taped      | 8 / 8         | club vs picnic               |
 
 ## 8. Build prompts (batches)
 
 Use these after Step 4 (Wedding) is accepted.
 
 **Batch prompt template**
+
 ```
 Using the engine from Step 4 and the spec in TEMPLATES_README.md §6, build the templates for:
 <EVENT A>, <EVENT B>, <EVENT C>.
@@ -598,6 +629,7 @@ Then pause and summarise what was built so I can review visually before the next
 ```
 
 **Batch order**
+
 1. Engagement, Birthday, Anniversary
 2. Bride-to-Be, Groom-to-Be, Baby Shower
 3. Gender Reveal, Naming Ceremony, Housewarming
@@ -607,6 +639,7 @@ Then pause and summarise what was built so I can review visually before the next
 ## 9. QA checklist
 
 Per template:
+
 - [ ] Renders correctly at 390, 768 and 1280 px widths with no horizontal scroll.
 - [ ] Default metadata validates against the shared Zod schema; manifest matches.
 - [ ] Sections match the spec's order; hero and footer are locked.
