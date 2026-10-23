@@ -33,6 +33,8 @@ export const ManifestSectionSchema = z
     lockedSlots: z.array(z.string().min(1).max(100)),
     /** How many instances of this section type the user may have. */
     maxInstances: z.number().int().min(1).max(10),
+    /** Max repeating entries inside one instance (e.g. timeline events). Enforced by the editor. */
+    maxItems: z.number().int().min(1).max(50).optional(),
   })
   .strict();
 export type ManifestSection = z.infer<typeof ManifestSectionSchema>;
@@ -56,6 +58,10 @@ export const TemplateManifestSchema = z
     sizeLimits: z.record(ElementKindSchema, SizeLimitSchema),
     /** Per-slot overrides of sizeLimits, keyed by element slot. */
     slotSizeLimits: z.record(z.string(), SizeLimitSchema).optional(),
+    /** Icon names the user may pick for an icon slot, keyed by element slot. */
+    iconChoices: z
+      .record(z.string(), z.array(z.string().min(1).max(50)).min(1))
+      .optional(),
     supportsMobileLayout: z.boolean(),
   })
   .strict()
@@ -147,6 +153,15 @@ export function checkAgainstManifest(
           add(
             ['sections', si, 'elements', ei, 'layout'],
             `Size must stay between ${limits.minW}x${limits.minH}% and ${limits.maxW}x${limits.maxH}%`,
+          );
+        }
+      }
+      if (el.kind === 'icon' && el.slot && el.icon) {
+        const choices = manifest.iconChoices?.[el.slot];
+        if (choices && !choices.includes(el.icon.name)) {
+          add(
+            ['sections', si, 'elements', ei, 'icon', 'name'],
+            `Icon "${el.icon.name}" is not available for this slot`,
           );
         }
       }

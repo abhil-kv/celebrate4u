@@ -6,38 +6,809 @@
  *   Countdown > Gallery > Venue > Family > RSVP > Footer
  *
  * Layout coordinates: (x, y, w × h) = percentages of the section box.
- * Desktop first; mobile overrides on key elements.
+ * A section box is `width / aspectRatio` tall, so a LOWER aspectRatio means a TALLER section.
+ * Heights below are worked out for a 1200px desktop and a 390px mobile column; circles use
+ * w% × width = h% × height so they stay round.
+ *
+ * All dates are derived from "today" so a new draft never opens with a past date or a dead
+ * countdown.
  */
 
-import type { InvitationMetadata } from '@lets-celebrate/shared';
+import type { InvitationMetadata, Section, TextStyle } from '@lets-celebrate/shared';
+import {
+  text,
+  image,
+  button,
+  divider,
+  icon,
+  countdown,
+  metaSkeleton,
+} from '@/templates/_shared/factory';
 
-const NOW = new Date().toISOString();
-/** Future placeholder date — about 6 months from a fixed reference. */
-const EVENT_DATE = '2026-02-14';
+// ── Palette ─────────────────────────────────────────────────────────────────
+const BG = '#3B0910'; // background
+const SURFACE = '#4E0E17'; // alternate section background
+const GOLD = '#C9A227'; // secondary
+const CREAM = '#F4E2B8'; // accent
+const TEXT = '#FBEFD0';
+const MUTED = '#D9C089';
+
+// ── Dates ───────────────────────────────────────────────────────────────────
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+/** Placeholder wedding day is this many days after "today". */
+const LEAD_DAYS = 180;
+
+function addDays(base: Date, days: number): Date {
+  const d = new Date(base);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d;
+}
+const isoDate = (d: Date) => d.toISOString().slice(0, 10);
+const shortDate = (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`;
+const longDate = (d: Date) =>
+  `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+
+// ── Shared text styles ──────────────────────────────────────────────────────
+const timelineTitle: TextStyle = {
+  fontFamily: 'Cinzel',
+  fontSize: 22,
+  fontWeight: 600,
+  color: GOLD,
+  textAlign: 'left',
+};
+const timelineDetail: TextStyle = {
+  fontFamily: 'Cormorant Garamond',
+  fontSize: 17,
+  fontWeight: 500,
+  color: TEXT,
+  textAlign: 'left',
+  lineHeight: 1.5,
+};
+const familyHeading: TextStyle = {
+  fontFamily: 'Cinzel',
+  fontSize: 18,
+  fontWeight: 600,
+  color: GOLD,
+  textAlign: 'center',
+  letterSpacing: 0.06,
+};
+const familyBody: TextStyle = {
+  fontFamily: 'Cormorant Garamond',
+  fontSize: 17,
+  fontWeight: 500,
+  color: TEXT,
+  textAlign: 'center',
+  lineHeight: 1.7,
+};
+
+const solid = (value: string) => ({ type: 'color' as const, value, overlayOpacity: 0 });
 
 export function createDefaultMetadata(draftId: string): InvitationMetadata {
+  const wedding = addDays(new Date(), LEAD_DAYS);
+  const day = (offset: number) => addDays(wedding, offset);
+  const weddingLong = longDate(wedding);
+  const year = wedding.getUTCFullYear();
+  const rsvpBy = day(-14);
+
+  // The five celebrations, in order. Drives both the timeline section and eventData.schedule.
+  const events = [
+    {
+      key: 'mehendi',
+      title: 'Mehendi',
+      date: day(-2),
+      time: '4:00 PM',
+      location: 'Gulmohar Garden, Jaipur',
+      dress: 'Earthy tones',
+    },
+    {
+      key: 'haldi',
+      title: 'Haldi',
+      date: day(-1),
+      time: '10:00 AM',
+      location: 'Sharma Residence, Jaipur',
+      dress: 'Yellow / Mustard',
+    },
+    {
+      key: 'sangeet',
+      title: 'Sangeet',
+      date: day(-1),
+      time: '7:00 PM',
+      location: 'Kesar Mahal Courtyard, Jaipur',
+      dress: 'Festive',
+    },
+    {
+      key: 'wedding',
+      title: 'Wedding',
+      date: day(0),
+      time: '9:00 AM',
+      location: 'Mandap, Kesar Mahal Banquets',
+      dress: 'Traditional / Formal',
+    },
+    {
+      key: 'reception',
+      title: 'Reception',
+      date: day(0),
+      time: '7:30 PM',
+      location: 'Grand Ballroom, Kesar Mahal',
+      dress: 'Formal / Cocktail',
+    },
+  ];
+
+  // ── HERO ───────────────────────────────────────────────────────────────────
+  // 1200 × 1200 desktop, 390 × 709 mobile.
+  const hero: Section = {
+    id: 'w01-hero',
+    type: 'hero',
+    visible: true,
+    locked: true,
+    layoutVariant: 'centred-arch',
+    aspectRatio: 1.0,
+    mobileAspectRatio: 0.55,
+    background: solid(BG),
+    elements: [
+      icon('w01-hero-motif', 'om', [42, 4, 16, 12], {
+        slot: 'hero.motif',
+        color: GOLD,
+        opacity: 0.9,
+        locked: true,
+        animDelay: 200,
+        mobile: { x: 38, y: 3, w: 24, h: 13 },
+      }),
+      text(
+        'w01-hero-subtitle',
+        'Together with their families',
+        [25, 16.2, 50, 3],
+        {
+          fontFamily: 'Cinzel',
+          fontSize: 12,
+          fontWeight: 400,
+          letterSpacing: 0.16,
+          color: MUTED,
+          textAlign: 'center',
+          textTransform: 'uppercase',
+        },
+        {
+          slot: 'hero.subtitle',
+          key: 'hero.subtitle',
+          animDelay: 400,
+          mobile: { x: 5, y: 18.5, w: 90, h: 3 },
+        },
+      ),
+      image('w01-hero-couple', '/samples/wedding/couple-portrait.jpg', [30, 20, 40, 48], {
+        slot: 'hero.couple',
+        alt: 'Aarav and Meera',
+        shape: 'arch',
+        naturalW: 800,
+        naturalH: 1100,
+        focalY: 0.35,
+        animDelay: 300,
+        mobile: { x: 17, y: 23.5, w: 66, h: 48 },
+      }),
+      text(
+        'w01-hero-names',
+        'Aarav weds Meera',
+        [10, 70, 80, 10],
+        {
+          fontFamily: 'Great Vibes',
+          fontSize: 50,
+          fontWeight: 400,
+          color: CREAM,
+          textAlign: 'center',
+        },
+        {
+          slot: 'hero.names',
+          key: 'hero.names',
+          z: 2,
+          animDelay: 500,
+          mobile: { x: 2, y: 73, w: 96, h: 9 },
+        },
+      ),
+      text(
+        'w01-hero-date',
+        `${weddingLong} · Jaipur`,
+        [20, 83, 60, 6],
+        {
+          fontFamily: 'Cormorant Garamond',
+          fontSize: 18,
+          fontWeight: 500,
+          letterSpacing: 0.12,
+          color: MUTED,
+          textAlign: 'center',
+        },
+        {
+          slot: 'hero.date',
+          key: 'hero.date',
+          z: 2,
+          animDelay: 600,
+          mobile: { x: 5, y: 83, w: 90, h: 4 },
+        },
+      ),
+      button('w01-hero-cta', 'Save the Date', 'calendar', [38, 91, 24, 5], {
+        color: GOLD,
+        z: 2,
+        animDelay: 700,
+        mobile: { x: 25, y: 89, w: 50, h: 5.5 },
+      }),
+    ],
+  };
+
+  // ── BLESSINGS (hostMessage) ────────────────────────────────────────────────
+  // 1200 × 545 desktop, 390 × 390 mobile.
+  const blessings: Section = {
+    id: 'w01-blessings',
+    type: 'hostMessage',
+    visible: true,
+    locked: false,
+    layoutVariant: 'shloka-centred',
+    aspectRatio: 2.2,
+    mobileAspectRatio: 1.0,
+    background: solid(SURFACE),
+    elements: [
+      text(
+        'w01-blessings-shloka',
+        'ॐ श्री गणेशाय नमः',
+        [20, 14, 60, 16],
+        {
+          fontFamily: 'Noto Serif Devanagari',
+          fontSize: 30,
+          fontWeight: 500,
+          color: GOLD,
+          textAlign: 'center',
+        },
+        {
+          slot: 'blessings.shloka',
+          key: 'blessings.shloka',
+          mobile: { x: 5, y: 12, w: 90, h: 16 },
+        },
+      ),
+      divider('w01-blessings-rule', [44, 34, 12, 1], {
+        color: GOLD,
+        opacity: 0.6,
+        mobile: { x: 35, y: 31, w: 30, h: 1 },
+      }),
+      text(
+        'w01-blessings-message',
+        'With the blessings of our elders and the love of our families, we invite you to celebrate our wedding.',
+        [15, 38, 70, 40],
+        {
+          fontFamily: 'Cormorant Garamond',
+          fontSize: 24,
+          fontWeight: 500,
+          fontStyle: 'italic',
+          color: TEXT,
+          textAlign: 'center',
+          lineHeight: 1.7,
+        },
+        {
+          slot: 'blessings.message',
+          key: 'blessings.message',
+          animDelay: 100,
+          mobile: { x: 5, y: 36, w: 90, h: 50 },
+        },
+      ),
+    ],
+  };
+
+  // ── COUPLE ─────────────────────────────────────────────────────────────────
+  // Desktop 1200 × 600: 300px circles = 25% × 50%.  Mobile 390 × 279: 140px = 36% × 50%.
+  const couple: Section = {
+    id: 'w01-couple',
+    type: 'couple',
+    visible: true,
+    locked: false,
+    layoutVariant: 'side-by-side-circle',
+    aspectRatio: 2.0,
+    mobileAspectRatio: 1.4,
+    background: solid(BG),
+    elements: [
+      image(
+        'w01-couple-groom-photo',
+        '/samples/wedding/groom-portrait.jpg',
+        [18, 14, 25, 50],
+        {
+          slot: 'couple.groom',
+          alt: 'Aarav — Groom',
+          shape: 'circle',
+          naturalW: 600,
+          naturalH: 800,
+          focalY: 0.25,
+          mobile: { x: 5, y: 14, w: 36, h: 50 },
+        },
+      ),
+      text(
+        'w01-couple-groom-name',
+        'Aarav Sharma',
+        [13, 68, 35, 9],
+        {
+          fontFamily: 'Cinzel',
+          fontSize: 20,
+          fontWeight: 600,
+          color: GOLD,
+          textAlign: 'center',
+        },
+        {
+          slot: 'couple.groomName',
+          key: 'couple.groomName',
+          animDelay: 100,
+          mobile: { x: 2, y: 68, w: 42, h: 24 },
+        },
+      ),
+      text(
+        'w01-couple-and',
+        '&',
+        [43, 31, 14, 16],
+        {
+          fontFamily: 'Great Vibes',
+          fontSize: 56,
+          fontWeight: 400,
+          color: CREAM,
+          textAlign: 'center',
+        },
+        { z: 2, animDelay: 200, locked: true, mobile: { x: 41, y: 28, w: 18, h: 20 } },
+      ),
+      image(
+        'w01-couple-bride-photo',
+        '/samples/wedding/bride-portrait.jpg',
+        [57, 14, 25, 50],
+        {
+          slot: 'couple.bride',
+          alt: 'Meera — Bride',
+          shape: 'circle',
+          naturalW: 600,
+          naturalH: 800,
+          focalY: 0.2,
+          mobile: { x: 59, y: 14, w: 36, h: 50 },
+        },
+      ),
+      text(
+        'w01-couple-bride-name',
+        'Meera Patel',
+        [52, 68, 35, 9],
+        {
+          fontFamily: 'Cinzel',
+          fontSize: 20,
+          fontWeight: 600,
+          color: GOLD,
+          textAlign: 'center',
+        },
+        {
+          slot: 'couple.brideName',
+          key: 'couple.brideName',
+          animDelay: 100,
+          mobile: { x: 56, y: 68, w: 42, h: 24 },
+        },
+      ),
+    ],
+  };
+
+  // ── EVENT TIMELINE (schedule) ──────────────────────────────────────────────
+  // 1200 × 857 desktop, 390 × 780 mobile. Each event is a title (slot timeline.title.N, which the
+  // TimelineRail decor reads to place its diamond nodes) plus a details block below it.
+  const timeline: Section = {
+    id: 'w01-timeline',
+    type: 'schedule',
+    visible: true,
+    locked: false,
+    layoutVariant: 'vertical-timeline',
+    aspectRatio: 1.4,
+    mobileAspectRatio: 0.5,
+    background: solid(SURFACE),
+    elements: [
+      text(
+        'w01-timeline-title',
+        'Wedding Celebrations',
+        [10, 3.5, 80, 7],
+        {
+          fontFamily: 'Cinzel',
+          fontSize: 24,
+          fontWeight: 600,
+          color: GOLD,
+          textAlign: 'center',
+          letterSpacing: 0.06,
+        },
+        { slot: 'timeline.heading', mobile: { x: 2, y: 5.5, w: 96, h: 9 } },
+      ),
+      ...events.flatMap((ev, i) => {
+        const n = i + 1;
+        const dy = 15 + i * 16.5; // desktop
+        const my = 17 + i * 16; // mobile
+        return [
+          text(`w01-timeline-${ev.key}-title`, ev.title, [22, dy, 60, 5], timelineTitle, {
+            slot: `timeline.title.${n}`,
+            animDelay: 100 + i * 50,
+            mobile: { x: 17, y: my, w: 78, h: 4.2 },
+          }),
+          text(
+            `w01-timeline-${ev.key}-details`,
+            `${shortDate(ev.date)} · ${ev.time}\n${ev.location}\nDress: ${ev.dress}`,
+            [22, dy + 5, 60, 10.5],
+            timelineDetail,
+            {
+              slot: `timeline.details.${n}`,
+              animDelay: 100 + i * 50,
+              mobile: { x: 17, y: my + 4.2, w: 78, h: 10 },
+            },
+          ),
+        ];
+      }),
+    ],
+  };
+
+  // ── COUNTDOWN ──────────────────────────────────────────────────────────────
+  // 1200 × 273 desktop, 390 × 186 mobile.
+  const countdownSection: Section = {
+    id: 'w01-countdown',
+    type: 'countdown',
+    visible: true,
+    locked: false,
+    layoutVariant: 'four-blocks',
+    aspectRatio: 4.4,
+    mobileAspectRatio: 2.1,
+    background: solid(BG),
+    elements: [
+      text(
+        'w01-countdown-label',
+        'Counting down to the big day',
+        [20, 14, 60, 20],
+        {
+          fontFamily: 'Cormorant Garamond',
+          fontSize: 20,
+          fontStyle: 'italic',
+          color: MUTED,
+          textAlign: 'center',
+        },
+        { mobile: { x: 5, y: 12, w: 90, h: 26 } },
+      ),
+      {
+        ...countdown('w01-countdown-timer', [15, 42, 70, 30], {
+          color: CREAM,
+          mobile: { x: 1, y: 45, w: 98, h: 40 },
+        }),
+        style: { color: CREAM, fontSize: 24 },
+      },
+    ],
+  };
+
+  // ── GALLERY ────────────────────────────────────────────────────────────────
+  // Desktop 1200 × 1143: 3 × 2 tiles of 29% × 36%.  Mobile 390 × 750: 2 × 3 tiles of 44% × 26.4%.
+  const galleryFiles = [
+    { w: 600, h: 800, o: 'portrait' as const },
+    { w: 800, h: 600, o: 'landscape' as const },
+    { w: 600, h: 800, o: 'portrait' as const },
+    { w: 800, h: 600, o: 'landscape' as const },
+    { w: 600, h: 800, o: 'portrait' as const },
+    { w: 800, h: 800, o: 'square' as const },
+  ];
+  const galDesktop: [number, number][] = [
+    [4, 15],
+    [35.5, 15],
+    [67, 15],
+    [4, 56],
+    [35.5, 56],
+    [67, 56],
+  ];
+  const galMobile: [number, number][] = [
+    [4, 13],
+    [52, 13],
+    [4, 42],
+    [52, 42],
+    [4, 71],
+    [52, 71],
+  ];
+  const gallery: Section = {
+    id: 'w01-gallery',
+    type: 'gallery',
+    visible: true,
+    locked: false,
+    layoutVariant: 'grid-rounded-gold',
+    aspectRatio: 1.05,
+    mobileAspectRatio: 0.52,
+    background: solid(SURFACE),
+    elements: [
+      text(
+        'w01-gallery-title',
+        'Our Moments',
+        [25, 3, 50, 9],
+        {
+          fontFamily: 'Great Vibes',
+          fontSize: 44,
+          color: GOLD,
+          textAlign: 'center',
+        },
+        { mobile: { x: 10, y: 3.5, w: 80, h: 7.5 } },
+      ),
+      ...galleryFiles.map((f, i) =>
+        image(
+          `w01-gallery-img-${i + 1}`,
+          `/samples/wedding/gallery-${i + 1}.jpg`,
+          [galDesktop[i][0], galDesktop[i][1], 29, 36],
+          {
+            slot: `gallery.${i + 1}`,
+            alt: `Wedding photo ${i + 1}`,
+            shape: 'rounded',
+            naturalW: f.w,
+            naturalH: f.h,
+            orientation: f.o,
+            focalY: 0.4,
+            animDelay: i * 80,
+            mobile: { x: galMobile[i][0], y: galMobile[i][1], w: 44, h: 26.4 },
+          },
+        ),
+      ),
+    ],
+  };
+
+  // ── VENUE ──────────────────────────────────────────────────────────────────
+  // 1200 × 500 desktop, 390 × 390 mobile.
+  const venue: Section = {
+    id: 'w01-venue',
+    type: 'venue',
+    visible: true,
+    locked: false,
+    layoutVariant: 'address-map-button',
+    aspectRatio: 2.4,
+    mobileAspectRatio: 1.0,
+    background: solid(BG),
+    elements: [
+      text(
+        'w01-venue-title',
+        'Venue',
+        [30, 8, 40, 12],
+        {
+          fontFamily: 'Cinzel',
+          fontSize: 24,
+          fontWeight: 600,
+          color: GOLD,
+          textAlign: 'center',
+          letterSpacing: 0.12,
+        },
+        { mobile: { x: 20, y: 8, w: 60, h: 10 } },
+      ),
+      divider('w01-venue-divider', [40, 23, 20, 1], {
+        color: GOLD,
+        opacity: 0.5,
+        mobile: { x: 35, y: 21, w: 30, h: 1 },
+      }),
+      text(
+        'w01-venue-name',
+        'Kesar Mahal Banquets',
+        [15, 27, 70, 11],
+        {
+          fontFamily: 'Cormorant Garamond',
+          fontSize: 28,
+          fontWeight: 600,
+          color: TEXT,
+          textAlign: 'center',
+        },
+        {
+          slot: 'venue.name',
+          key: 'venue.name',
+          animDelay: 100,
+          mobile: { x: 5, y: 24, w: 90, h: 11 },
+        },
+      ),
+      text(
+        'w01-venue-address',
+        'Amer Road, Jaipur,\nRajasthan 302002',
+        [20, 40, 60, 22],
+        {
+          fontFamily: 'Cormorant Garamond',
+          fontSize: 18,
+          color: MUTED,
+          textAlign: 'center',
+          lineHeight: 1.6,
+        },
+        {
+          slot: 'venue.address',
+          key: 'venue.address',
+          animDelay: 150,
+          mobile: { x: 5, y: 37, w: 90, h: 24 },
+        },
+      ),
+      button('w01-venue-map-btn', 'Open in Maps', 'map', [39, 70, 22, 14], {
+        color: GOLD,
+        animDelay: 200,
+        mobile: { x: 20, y: 68, w: 60, h: 14 },
+      }),
+    ],
+  };
+
+  // ── FAMILY LIST ────────────────────────────────────────────────────────────
+  // 1200 × 600 desktop (two columns, the decor draws the gold rule at 50%), 390 × 557 mobile (stacked).
+  const family: Section = {
+    id: 'w01-family',
+    type: 'familyList',
+    visible: true,
+    locked: false,
+    layoutVariant: 'two-column',
+    aspectRatio: 2.0,
+    mobileAspectRatio: 0.7,
+    background: solid(SURFACE),
+    elements: [
+      text(
+        'w01-family-title',
+        'With Blessings of Our Families',
+        [10, 7, 80, 12],
+        {
+          fontFamily: 'Cinzel',
+          fontSize: 22,
+          fontWeight: 600,
+          color: GOLD,
+          textAlign: 'center',
+          letterSpacing: 0.04,
+        },
+        { mobile: { x: 5, y: 5.5, w: 90, h: 11 } },
+      ),
+      text('w01-family-groom-heading', "Groom's Family", [5, 26, 43, 9], familyHeading, {
+        animDelay: 100,
+        mobile: { x: 5, y: 19, w: 90, h: 5.5 },
+      }),
+      text(
+        'w01-family-groom-side',
+        'Rajesh & Sunita Sharma\n(Parents of Aarav)\n\nKiran & Pradeep Sharma\n(Uncle & Aunt)',
+        [5, 37, 43, 50],
+        familyBody,
+        { animDelay: 100, mobile: { x: 5, y: 25, w: 90, h: 24.5 } },
+      ),
+      text('w01-family-bride-heading', "Bride's Family", [52, 26, 43, 9], familyHeading, {
+        animDelay: 150,
+        mobile: { x: 5, y: 55, w: 90, h: 5.5 },
+      }),
+      text(
+        'w01-family-bride-side',
+        'Vijay & Lakshmi Patel\n(Parents of Meera)\n\nSuresh & Rekha Patel\n(Uncle & Aunt)',
+        [52, 37, 43, 50],
+        familyBody,
+        { animDelay: 150, mobile: { x: 5, y: 61, w: 90, h: 24.5 } },
+      ),
+    ],
+  };
+
+  // ── RSVP ───────────────────────────────────────────────────────────────────
+  // 1200 × 400 desktop, 390 × 325 mobile.
+  const rsvp: Section = {
+    id: 'w01-rsvp',
+    type: 'rsvp',
+    visible: true,
+    locked: false,
+    layoutVariant: 'centred-form',
+    aspectRatio: 3.0,
+    mobileAspectRatio: 1.2,
+    background: solid(BG),
+    elements: [
+      text(
+        'w01-rsvp-title',
+        'Will you be joining us?',
+        [15, 12, 70, 22],
+        {
+          fontFamily: 'Great Vibes',
+          fontSize: 38,
+          color: GOLD,
+          textAlign: 'center',
+        },
+        { mobile: { x: 5, y: 10, w: 90, h: 24 } },
+      ),
+      text(
+        'w01-rsvp-deadline',
+        `Please respond by ${longDate(rsvpBy)}`,
+        [20, 40, 60, 10],
+        {
+          fontFamily: 'Cormorant Garamond',
+          fontSize: 17,
+          color: MUTED,
+          textAlign: 'center',
+          fontStyle: 'italic',
+        },
+        {
+          slot: 'rsvp.deadline',
+          key: 'rsvp.deadline',
+          animDelay: 100,
+          mobile: { x: 5, y: 40, w: 90, h: 10 },
+        },
+      ),
+      button('w01-rsvp-btn', 'RSVP Now', 'rsvp', [39, 60, 22, 15], {
+        color: GOLD,
+        animDelay: 200,
+        mobile: { x: 25, y: 60, w: 50, h: 15 },
+      }),
+    ],
+  };
+
+  // ── FOOTER ─────────────────────────────────────────────────────────────────
+  // 1200 × 300 desktop, 390 × 195 mobile.
+  const footer: Section = {
+    id: 'w01-footer',
+    type: 'footer',
+    visible: true,
+    locked: true,
+    layoutVariant: 'centred-thanks',
+    aspectRatio: 4.0,
+    mobileAspectRatio: 2.0,
+    background: solid(BG),
+    elements: [
+      text(
+        'w01-footer-message',
+        'With love, Aarav & Meera',
+        [15, 18, 70, 28],
+        {
+          fontFamily: 'Great Vibes',
+          fontSize: 36,
+          color: CREAM,
+          textAlign: 'center',
+        },
+        { mobile: { x: 5, y: 14, w: 90, h: 32 } },
+      ),
+      text(
+        'w01-footer-hashtag',
+        `#AaravWedsMeera${year}`,
+        [25, 52, 50, 10],
+        {
+          fontFamily: 'Cormorant Garamond',
+          fontSize: 15,
+          letterSpacing: 0.08,
+          color: GOLD,
+          textAlign: 'center',
+        },
+        {
+          slot: 'footer.hashtag',
+          key: 'footer.hashtag',
+          animDelay: 100,
+          mobile: { x: 10, y: 50, w: 80, h: 14 },
+        },
+      ),
+      text(
+        'w01-footer-watermark',
+        "Made with Let's Celebrate",
+        [30, 78, 40, 8],
+        {
+          fontFamily: 'Cormorant Garamond',
+          fontSize: 12,
+          color: MUTED,
+          textAlign: 'center',
+          opacity: 0.6,
+        },
+        {
+          slot: 'footer.watermark',
+          locked: true,
+          animType: 'none',
+          mobile: { x: 15, y: 78, w: 70, h: 10 },
+        },
+      ),
+    ],
+  };
+
   return {
     schemaVersion: 1,
-    meta: {
+    meta: metaSkeleton({
       draftId,
       eventType: 'wedding',
       templateId: 'wedding-01',
       templateNo: 1,
       title: 'Aarav & Meera — Wedding Invitation',
-      language: 'en',
-      direction: 'ltr',
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
+      date: isoDate(wedding),
+    }),
     theme: {
       palette: {
         primary: '#6B0F1A',
-        secondary: '#C9A227',
-        accent: '#F4E2B8',
-        background: '#3B0910',
-        surface: '#4E0E17',
-        text: '#FBEFD0',
-        mutedText: '#D9C089',
+        secondary: GOLD,
+        accent: CREAM,
+        background: BG,
+        surface: SURFACE,
+        text: TEXT,
+        mutedText: MUTED,
       },
       fonts: {
         heading: { family: 'Cinzel', weight: 600 },
@@ -49,884 +820,50 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
       backgroundPattern: { type: 'none', opacity: 0 },
     },
     sections: [
-      // ── HERO ────────────────────────────────────────────────────────────────
-      {
-        id: 'w01-hero',
-        type: 'hero',
-        visible: true,
-        locked: true,
-        layoutVariant: 'centred-arch',
-        aspectRatio: 1.0, // square-ish, full viewport via min-height CSS
-        mobileAspectRatio: 1.2,
-        background: { type: 'color', value: '#3B0910', overlayOpacity: 0 },
-        elements: [
-          // Motif (Om icon) — top centre
-          {
-            id: 'w01-hero-motif',
-            slot: 'hero.motif',
-            kind: 'icon',
-            icon: { name: 'om' },
-            style: { color: '#C9A227', opacity: 0.9 },
-            layout: { x: 42, y: 4, w: 16, h: 12, z: 2, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 200, duration: 800 },
-          },
-          // "Together with their families" — small caps above photo
-          {
-            id: 'w01-hero-subtitle',
-            slot: 'hero.subtitle',
-            kind: 'text',
-            text: { value: 'Together with their families', key: 'hero.subtitle' },
-            style: {
-              fontFamily: 'Cinzel',
-              fontSize: 11,
-              fontWeight: 400,
-              letterSpacing: 0.2,
-              color: '#D9C089',
-              textAlign: 'center',
-              textTransform: 'uppercase',
-            },
-            layout: {
-              x: 25,
-              y: 15,
-              w: 50,
-              h: 4,
-              z: 2,
-              rotation: 0,
-              breakpoints: { mobile: { x: 15, y: 16, w: 70, h: 4 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 400, duration: 800 },
-          },
-          // Couple arch photo — centred
-          {
-            id: 'w01-hero-couple',
-            slot: 'hero.couple',
-            kind: 'image',
-            image: {
-              assetId: 'sample-wedding-couple',
-              url: '/samples/wedding/couple-portrait.jpg',
-              thumbUrl: '/samples/wedding/couple-portrait-thumb.jpg',
-              naturalWidth: 800,
-              naturalHeight: 1100,
-              fit: 'cover',
-              focalPoint: { x: 0.5, y: 0.35 },
-              orientation: 'portrait',
-              shape: 'arch',
-              alt: 'Aarav and Meera',
-            },
-            layout: {
-              x: 30,
-              y: 20,
-              w: 40,
-              h: 48,
-              z: 1,
-              rotation: 0,
-              breakpoints: { mobile: { x: 15, y: 18, w: 70, h: 44 } },
-            },
-            editable: { text: false, move: false, resize: true, delete: false },
-            animation: { type: 'fadeIn', delay: 300, duration: 1000 },
-          },
-          // Names in script font
-          {
-            id: 'w01-hero-names',
-            slot: 'hero.names',
-            kind: 'text',
-            text: { value: 'Aarav weds Meera', key: 'hero.names' },
-            style: {
-              fontFamily: 'Great Vibes',
-              fontSize: 48,
-              fontWeight: 400,
-              color: '#F4E2B8',
-              textAlign: 'center',
-            },
-            layout: {
-              x: 10,
-              y: 70,
-              w: 80,
-              h: 10,
-              z: 2,
-              rotation: 0,
-              breakpoints: { mobile: { x: 5, y: 64, w: 90, h: 10 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 500, duration: 800 },
-          },
-          // Date + City
-          {
-            id: 'w01-hero-date',
-            slot: 'hero.date',
-            kind: 'text',
-            text: { value: '14 February 2026 · Mumbai', key: 'hero.date' },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 16,
-              fontWeight: 500,
-              letterSpacing: 0.12,
-              color: '#D9C089',
-              textAlign: 'center',
-            },
-            layout: {
-              x: 20,
-              y: 83,
-              w: 60,
-              h: 6,
-              z: 2,
-              rotation: 0,
-              breakpoints: { mobile: { x: 10, y: 76, w: 80, h: 5 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 600, duration: 800 },
-          },
-          // Save the Date button
-          {
-            id: 'w01-hero-cta',
-            slot: 'hero.cta',
-            kind: 'button',
-            button: { label: 'Save the Date', action: 'calendar' },
-            style: { color: '#6B0F1A' },
-            layout: {
-              x: 38,
-              y: 91,
-              w: 24,
-              h: 5,
-              z: 2,
-              rotation: 0,
-              breakpoints: { mobile: { x: 25, y: 83, w: 50, h: 5 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 700, duration: 800 },
-          },
-        ],
-      },
-
-      // ── BLESSINGS (hostMessage) ────────────────────────────────────────────
-      {
-        id: 'w01-blessings',
-        type: 'hostMessage',
-        visible: true,
-        locked: false,
-        layoutVariant: 'shloka-centred',
-        aspectRatio: 0.5,
-        background: { type: 'color', value: '#4E0E17', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w01-blessings-shloka',
-            slot: 'blessings.shloka',
-            kind: 'text',
-            text: {
-              value:
-                'ॐ नमः शिवाय\nWith the blessings of our elders and the love of our families, we invite you to celebrate our wedding.',
-            },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 20,
-              fontWeight: 500,
-              fontStyle: 'italic',
-              color: '#FBEFD0',
-              textAlign: 'center',
-              lineHeight: 1.7,
-            },
-            layout: { x: 10, y: 15, w: 80, h: 60, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 800 },
-          },
-        ],
-      },
-
-      // ── COUPLE ────────────────────────────────────────────────────────────
-      {
-        id: 'w01-couple',
-        type: 'couple',
-        visible: true,
-        locked: false,
-        layoutVariant: 'side-by-side-circle',
-        aspectRatio: 0.65,
-        mobileAspectRatio: 0.9,
-        background: { type: 'color', value: '#3B0910', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w01-couple-groom-photo',
-            slot: 'couple.groom',
-            kind: 'image',
-            image: {
-              assetId: 'sample-wedding-groom',
-              url: '/samples/wedding/groom-portrait.jpg',
-              thumbUrl: '/samples/wedding/groom-portrait-thumb.jpg',
-              naturalWidth: 600,
-              naturalHeight: 800,
-              fit: 'cover',
-              focalPoint: { x: 0.5, y: 0.25 },
-              orientation: 'portrait',
-              shape: 'circle',
-              alt: 'Aarav — Groom',
-            },
-            layout: {
-              x: 10,
-              y: 10,
-              w: 30,
-              h: 50,
-              z: 1,
-              rotation: 0,
-              breakpoints: { mobile: { x: 5, y: 5, w: 40, h: 40 } },
-            },
-            editable: { text: false, move: false, resize: true, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 800 },
-          },
-          {
-            id: 'w01-couple-groom-name',
-            kind: 'text',
-            text: { value: 'Aarav Sharma' },
-            style: {
-              fontFamily: 'Cinzel',
-              fontSize: 20,
-              fontWeight: 600,
-              color: '#C9A227',
-              textAlign: 'center',
-            },
-            layout: {
-              x: 10,
-              y: 63,
-              w: 30,
-              h: 8,
-              z: 1,
-              rotation: 0,
-              breakpoints: { mobile: { x: 5, y: 47, w: 40, h: 6 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 100, duration: 800 },
-          },
-          {
-            id: 'w01-couple-bride-photo',
-            slot: 'couple.bride',
-            kind: 'image',
-            image: {
-              assetId: 'sample-wedding-bride',
-              url: '/samples/wedding/bride-portrait.jpg',
-              thumbUrl: '/samples/wedding/bride-portrait-thumb.jpg',
-              naturalWidth: 600,
-              naturalHeight: 800,
-              fit: 'cover',
-              focalPoint: { x: 0.5, y: 0.2 },
-              orientation: 'portrait',
-              shape: 'circle',
-              alt: 'Meera — Bride',
-            },
-            layout: {
-              x: 60,
-              y: 10,
-              w: 30,
-              h: 50,
-              z: 1,
-              rotation: 0,
-              breakpoints: { mobile: { x: 55, y: 5, w: 40, h: 40 } },
-            },
-            editable: { text: false, move: false, resize: true, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 800 },
-          },
-          {
-            id: 'w01-couple-bride-name',
-            kind: 'text',
-            text: { value: 'Meera Patel' },
-            style: {
-              fontFamily: 'Cinzel',
-              fontSize: 20,
-              fontWeight: 600,
-              color: '#C9A227',
-              textAlign: 'center',
-            },
-            layout: {
-              x: 60,
-              y: 63,
-              w: 30,
-              h: 8,
-              z: 1,
-              rotation: 0,
-              breakpoints: { mobile: { x: 55, y: 47, w: 40, h: 6 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 100, duration: 800 },
-          },
-          // Ampersand "&" in the middle
-          {
-            id: 'w01-couple-and',
-            kind: 'text',
-            text: { value: '&' },
-            style: {
-              fontFamily: 'Great Vibes',
-              fontSize: 60,
-              fontWeight: 400,
-              color: '#F4E2B8',
-              textAlign: 'center',
-            },
-            layout: { x: 40, y: 20, w: 20, h: 30, z: 2, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 200, duration: 800 },
-          },
-        ],
-      },
-
-      // ── EVENT TIMELINE (schedule) ──────────────────────────────────────────
-      {
-        id: 'w01-timeline',
-        type: 'schedule',
-        visible: true,
-        locked: false,
-        layoutVariant: 'vertical-timeline',
-        aspectRatio: 1.4,
-        mobileAspectRatio: 2.0,
-        background: { type: 'color', value: '#4E0E17', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w01-timeline-title',
-            kind: 'text',
-            text: { value: 'Wedding Celebrations' },
-            style: {
-              fontFamily: 'Cinzel',
-              fontSize: 28,
-              fontWeight: 600,
-              color: '#C9A227',
-              textAlign: 'center',
-              letterSpacing: 0.1,
-            },
-            layout: { x: 15, y: 3, w: 70, h: 8, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 800 },
-          },
-          {
-            id: 'w01-timeline-mehendi',
-            kind: 'text',
-            text: {
-              value:
-                '🌿 Mehendi\n12 Feb · 4:00 PM\nKhajrana Garden, Indore\nDress: Earthy tones',
-            },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 16,
-              fontWeight: 500,
-              color: '#FBEFD0',
-              textAlign: 'left',
-              lineHeight: 1.6,
-            },
-            layout: { x: 25, y: 14, w: 65, h: 14, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 100, duration: 600 },
-          },
-          {
-            id: 'w01-timeline-haldi',
-            kind: 'text',
-            text: {
-              value:
-                '✨ Haldi\n13 Feb · 10:00 AM\nShastri Nagar, Indore\nDress: Yellow / Mustard',
-            },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 16,
-              fontWeight: 500,
-              color: '#FBEFD0',
-              textAlign: 'left',
-              lineHeight: 1.6,
-            },
-            layout: { x: 25, y: 30, w: 65, h: 14, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 150, duration: 600 },
-          },
-          {
-            id: 'w01-timeline-sangeet',
-            kind: 'text',
-            text: {
-              value: '🎶 Sangeet\n13 Feb · 7:00 PM\nHotel Sayaji, Indore\nDress: Festive',
-            },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 16,
-              fontWeight: 500,
-              color: '#FBEFD0',
-              textAlign: 'left',
-              lineHeight: 1.6,
-            },
-            layout: { x: 25, y: 46, w: 65, h: 14, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 200, duration: 600 },
-          },
-          {
-            id: 'w01-timeline-wedding',
-            kind: 'text',
-            text: {
-              value:
-                '💍 Wedding\n14 Feb · 9:00 AM\nMandap, Hotel Sayaji\nDress: Traditional / Formal',
-            },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 16,
-              fontWeight: 500,
-              color: '#FBEFD0',
-              textAlign: 'left',
-              lineHeight: 1.6,
-            },
-            layout: { x: 25, y: 62, w: 65, h: 14, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 250, duration: 600 },
-          },
-          {
-            id: 'w01-timeline-reception',
-            kind: 'text',
-            text: {
-              value:
-                '🥂 Reception\n14 Feb · 7:30 PM\nGrand Ballroom, Hotel Sayaji\nDress: Formal / Cocktail',
-            },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 16,
-              fontWeight: 500,
-              color: '#FBEFD0',
-              textAlign: 'left',
-              lineHeight: 1.6,
-            },
-            layout: { x: 25, y: 78, w: 65, h: 16, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 300, duration: 600 },
-          },
-        ],
-      },
-
-      // ── COUNTDOWN ─────────────────────────────────────────────────────────
-      {
-        id: 'w01-countdown',
-        type: 'countdown',
-        visible: true,
-        locked: false,
-        layoutVariant: 'four-blocks',
-        aspectRatio: 0.3,
-        background: { type: 'color', value: '#3B0910', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w01-countdown-label',
-            kind: 'text',
-            text: { value: 'Counting down to the big day' },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 18,
-              fontStyle: 'italic',
-              color: '#D9C089',
-              textAlign: 'center',
-            },
-            layout: { x: 20, y: 5, w: 60, h: 15, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 600 },
-          },
-          {
-            id: 'w01-countdown-timer',
-            kind: 'countdown',
-            style: { color: '#F4E2B8', fontSize: 32 },
-            layout: { x: 10, y: 30, w: 80, h: 55, z: 1, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'none', delay: 0, duration: 0 },
-          },
-        ],
-      },
-
-      // ── GALLERY ───────────────────────────────────────────────────────────
-      {
-        id: 'w01-gallery',
-        type: 'gallery',
-        visible: true,
-        locked: false,
-        layoutVariant: 'grid-rounded-gold',
-        aspectRatio: 0.85,
-        mobileAspectRatio: 1.6,
-        background: { type: 'color', value: '#4E0E17', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w01-gallery-title',
-            kind: 'text',
-            text: { value: 'Our Moments' },
-            style: {
-              fontFamily: 'Great Vibes',
-              fontSize: 40,
-              color: '#C9A227',
-              textAlign: 'center',
-            },
-            layout: { x: 25, y: 2, w: 50, h: 9, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 600 },
-          },
-          ...buildGalleryImages(6),
-        ],
-      },
-
-      // ── VENUE ─────────────────────────────────────────────────────────────
-      {
-        id: 'w01-venue',
-        type: 'venue',
-        visible: true,
-        locked: false,
-        layoutVariant: 'address-map-button',
-        aspectRatio: 0.5,
-        background: { type: 'color', value: '#3B0910', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w01-venue-title',
-            kind: 'text',
-            text: { value: 'Venue' },
-            style: {
-              fontFamily: 'Cinzel',
-              fontSize: 24,
-              fontWeight: 600,
-              color: '#C9A227',
-              textAlign: 'center',
-              letterSpacing: 0.12,
-            },
-            layout: { x: 30, y: 5, w: 40, h: 10, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 600 },
-          },
-          {
-            id: 'w01-venue-name',
-            kind: 'text',
-            text: { value: 'Hotel Sayaji' },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 22,
-              fontWeight: 600,
-              color: '#FBEFD0',
-              textAlign: 'center',
-            },
-            layout: { x: 15, y: 22, w: 70, h: 8, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 100, duration: 600 },
-          },
-          {
-            id: 'w01-venue-address',
-            kind: 'text',
-            text: {
-              value: 'Near Annapurna Road, Indore,\nMadhya Pradesh 452009',
-            },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 16,
-              color: '#D9C089',
-              textAlign: 'center',
-              lineHeight: 1.6,
-            },
-            layout: { x: 20, y: 32, w: 60, h: 14, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 150, duration: 600 },
-          },
-          {
-            id: 'w01-venue-map-btn',
-            kind: 'button',
-            button: {
-              label: 'Open in Maps',
-              action: 'map',
-            },
-            style: { color: '#6B0F1A' },
-            layout: { x: 35, y: 52, w: 30, h: 8, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 200, duration: 600 },
-          },
-          {
-            id: 'w01-venue-divider',
-            kind: 'divider',
-            style: { color: '#C9A227', opacity: 0.4 },
-            layout: { x: 10, y: 15, w: 80, h: 1, z: 1, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'none', delay: 0, duration: 0 },
-          },
-        ],
-      },
-
-      // ── FAMILY LIST ───────────────────────────────────────────────────────
-      {
-        id: 'w01-family',
-        type: 'familyList',
-        visible: true,
-        locked: false,
-        layoutVariant: 'two-column',
-        aspectRatio: 0.7,
-        mobileAspectRatio: 1.1,
-        background: { type: 'color', value: '#4E0E17', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w01-family-title',
-            kind: 'text',
-            text: { value: 'With Blessings of Our Families' },
-            style: {
-              fontFamily: 'Cinzel',
-              fontSize: 20,
-              fontWeight: 600,
-              color: '#C9A227',
-              textAlign: 'center',
-            },
-            layout: { x: 10, y: 3, w: 80, h: 9, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 600 },
-          },
-          {
-            id: 'w01-family-groom-side',
-            kind: 'text',
-            text: {
-              value:
-                "Groom's Family\n\nRajesh & Sunita Sharma\n(Parents of Aarav)\n\nKiran & Pradeep Sharma\n(Uncle & Aunt)",
-            },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 16,
-              color: '#FBEFD0',
-              textAlign: 'center',
-              lineHeight: 1.8,
-            },
-            layout: {
-              x: 5,
-              y: 17,
-              w: 43,
-              h: 75,
-              z: 1,
-              rotation: 0,
-              breakpoints: { mobile: { x: 5, y: 17, w: 90, h: 35 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 100, duration: 600 },
-          },
-          {
-            id: 'w01-family-bride-side',
-            kind: 'text',
-            text: {
-              value:
-                "Bride's Family\n\nVijay & Lakshmi Patel\n(Parents of Meera)\n\nSuresh & Rekha Patel\n(Uncle & Aunt)",
-            },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 16,
-              color: '#FBEFD0',
-              textAlign: 'center',
-              lineHeight: 1.8,
-            },
-            layout: {
-              x: 52,
-              y: 17,
-              w: 43,
-              h: 75,
-              z: 1,
-              rotation: 0,
-              breakpoints: { mobile: { x: 5, y: 54, w: 90, h: 35 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 150, duration: 600 },
-          },
-          {
-            id: 'w01-family-divider',
-            kind: 'divider',
-            style: { color: '#C9A227', opacity: 0.3 },
-            layout: { x: 48, y: 17, w: 1, h: 75, z: 1, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'none', delay: 0, duration: 0 },
-          },
-        ],
-      },
-
-      // ── RSVP ─────────────────────────────────────────────────────────────
-      {
-        id: 'w01-rsvp',
-        type: 'rsvp',
-        visible: true,
-        locked: false,
-        layoutVariant: 'centred-form',
-        aspectRatio: 0.45,
-        background: { type: 'color', value: '#3B0910', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w01-rsvp-title',
-            kind: 'text',
-            text: { value: 'Will you be joining us?' },
-            style: {
-              fontFamily: 'Great Vibes',
-              fontSize: 42,
-              color: '#C9A227',
-              textAlign: 'center',
-            },
-            layout: { x: 15, y: 8, w: 70, h: 14, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 600 },
-          },
-          {
-            id: 'w01-rsvp-deadline',
-            kind: 'text',
-            text: { value: 'Please respond by 1 February 2026' },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 15,
-              color: '#D9C089',
-              textAlign: 'center',
-              fontStyle: 'italic',
-            },
-            layout: { x: 20, y: 25, w: 60, h: 8, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 100, duration: 600 },
-          },
-          {
-            id: 'w01-rsvp-btn',
-            kind: 'button',
-            button: { label: 'RSVP Now', action: 'rsvp' },
-            style: { color: '#6B0F1A' },
-            layout: { x: 35, y: 55, w: 30, h: 10, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 200, duration: 600 },
-          },
-        ],
-      },
-
-      // ── FOOTER ────────────────────────────────────────────────────────────
-      {
-        id: 'w01-footer',
-        type: 'footer',
-        visible: true,
-        locked: true,
-        layoutVariant: 'centred-thanks',
-        aspectRatio: 0.3,
-        background: { type: 'color', value: '#3B0910', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w01-footer-message',
-            kind: 'text',
-            text: { value: 'With love, Aarav & Meera 💕' },
-            style: {
-              fontFamily: 'Great Vibes',
-              fontSize: 36,
-              color: '#F4E2B8',
-              textAlign: 'center',
-            },
-            layout: { x: 15, y: 20, w: 70, h: 20, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 600 },
-          },
-          {
-            id: 'w01-footer-hashtag',
-            kind: 'text',
-            text: { value: '#AaravWedsMeera2026' },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 14,
-              letterSpacing: 0.08,
-              color: '#C9A227',
-              textAlign: 'center',
-            },
-            layout: { x: 25, y: 50, w: 50, h: 8, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 100, duration: 600 },
-          },
-          {
-            id: 'w01-footer-watermark',
-            slot: 'footer.watermark',
-            kind: 'text',
-            text: { value: "Made with Let's Celebrate" },
-            style: {
-              fontFamily: 'Cormorant Garamond',
-              fontSize: 11,
-              color: '#D9C089',
-              textAlign: 'center',
-              opacity: 0.5,
-            },
-            layout: { x: 30, y: 75, w: 40, h: 6, z: 1, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'none', delay: 0, duration: 0 },
-          },
-        ],
-      },
+      hero,
+      blessings,
+      couple,
+      timeline,
+      countdownSection,
+      gallery,
+      venue,
+      family,
+      rsvp,
+      footer,
     ],
     eventData: {
       hosts: [
         { name: 'Aarav Sharma', role: 'Groom' },
         { name: 'Meera Patel', role: 'Bride' },
       ],
-      date: EVENT_DATE,
+      date: isoDate(wedding),
       time: '09:00',
       timezone: 'Asia/Kolkata',
       venue: {
-        name: 'Hotel Sayaji',
-        address: 'Near Annapurna Road, Indore, Madhya Pradesh 452009',
-        lat: 22.7196,
-        lng: 75.8577,
-        mapUrl: 'https://maps.google.com/?q=Hotel+Sayaji+Indore',
+        name: 'Kesar Mahal Banquets',
+        address: 'Amer Road, Jaipur, Rajasthan 302002',
+        lat: 26.9124,
+        lng: 75.7873,
+        mapUrl: 'https://maps.google.com/?q=Amer+Road+Jaipur',
       },
-      schedule: [
-        {
-          id: 'w01-sch-mehendi',
-          title: 'Mehendi',
-          time: '12 Feb, 4:00 PM',
-          location: 'Khajrana Garden, Indore',
-        },
-        {
-          id: 'w01-sch-haldi',
-          title: 'Haldi',
-          time: '13 Feb, 10:00 AM',
-          location: 'Shastri Nagar, Indore',
-        },
-        {
-          id: 'w01-sch-sangeet',
-          title: 'Sangeet',
-          time: '13 Feb, 7:00 PM',
-          location: 'Hotel Sayaji, Indore',
-        },
-        {
-          id: 'w01-sch-wedding',
-          title: 'Wedding',
-          time: '14 Feb, 9:00 AM',
-          location: 'Hotel Sayaji — Mandap',
-        },
-        {
-          id: 'w01-sch-reception',
-          title: 'Reception',
-          time: '14 Feb, 7:30 PM',
-          location: 'Hotel Sayaji — Grand Ballroom',
-        },
-      ],
+      schedule: events.map((ev) => ({
+        id: `w01-sch-${ev.key}`,
+        title: ev.title,
+        time: `${shortDate(ev.date)}, ${ev.time}`,
+        location: ev.location,
+      })),
       rsvp: {
         enabled: true,
-        deadline: '2026-02-01',
+        deadline: isoDate(rsvpBy),
         fields: ['name', 'attending', 'guests'],
       },
     },
     seo: {
       ogTitle: 'Aarav & Meera — Wedding Invitation',
-      ogDescription:
-        'Join us for the wedding of Aarav Sharma and Meera Patel on 14 February 2026 in Indore.',
+      ogDescription: `Join us for the wedding of Aarav Sharma and Meera Patel on ${weddingLong} in Jaipur.`,
     },
     privacy: {
       noIndex: false,
     },
   };
-}
-
-// ── helpers ─────────────────────────────────────────────────────────────────
-
-function buildGalleryImages(count: number) {
-  const positions = [
-    { x: 3, y: 14, w: 29, h: 36 },
-    { x: 35, y: 14, w: 29, h: 36 },
-    { x: 67, y: 14, w: 29, h: 36 },
-    { x: 3, y: 54, w: 29, h: 36 },
-    { x: 35, y: 54, w: 29, h: 36 },
-    { x: 67, y: 54, w: 29, h: 36 },
-  ];
-  return positions.slice(0, count).map((pos, i) => ({
-    id: `w01-gallery-img-${i + 1}`,
-    slot: `gallery.${i + 1}`,
-    kind: 'image' as const,
-    image: {
-      assetId: `sample-wedding-gallery-${i + 1}`,
-      url: `/samples/wedding/gallery-${i + 1}.jpg`,
-      thumbUrl: `/samples/wedding/gallery-${i + 1}-thumb.jpg`,
-      naturalWidth: 600,
-      naturalHeight: 800,
-      fit: 'cover' as const,
-      focalPoint: { x: 0.5, y: 0.35 },
-      orientation: 'portrait' as const,
-      shape: 'rounded' as const,
-      alt: `Wedding photo ${i + 1}`,
-    },
-    layout: { ...pos, z: 1, rotation: 0 },
-    editable: { text: false, move: false, resize: true, delete: false },
-    animation: { type: 'fadeIn' as const, delay: i * 80, duration: 600 },
-  }));
 }

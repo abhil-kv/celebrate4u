@@ -24,6 +24,12 @@ import { DividerElement } from './elements/DividerElement';
 import { IconElement } from './elements/IconElement';
 import { CountdownElement } from './elements/CountdownElement';
 
+/** Props handed to a template's decorative overlay for one section. */
+export interface DecorOverlayProps {
+  section: Section;
+  device: 'desktop' | 'tablet' | 'mobile';
+}
+
 export interface SectionRendererProps {
   section: Section;
   device: 'desktop' | 'tablet' | 'mobile';
@@ -34,11 +40,11 @@ export interface SectionRendererProps {
   onSelectElement?: (id: string) => void;
   onSelectSection?: (id: string) => void;
   /** Decorative overlay component unique to a template (borders, particles, etc.) */
-  DecorOverlay?: React.ComponentType<{ section: Section }>;
+  DecorOverlay?: React.ComponentType<DecorOverlayProps>;
 }
 
 /** Resolve the layout for the current device, merging mobile override when applicable. */
-function resolveLayout(element: InvitationElement, isMobile: boolean): LayoutBox {
+export function resolveLayout(element: InvitationElement, isMobile: boolean): LayoutBox {
   const base = element.layout;
   if (isMobile && base.breakpoints?.mobile) {
     return { ...base, ...base.breakpoints.mobile };
@@ -63,7 +69,7 @@ function buildSectionBackground(bg: Section['background']): React.CSSProperties 
 /** Scroll-reveal variants (Framer Motion). */
 const sectionVariants = {
   hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' as const } },
 };
 
 export function SectionRenderer({
@@ -131,7 +137,7 @@ export function SectionRenderer({
       {section.background.overlayOpacity > 0 && <div style={overlayStyle} />}
 
       {/* Template-specific decorative overlay (borders, particles…) */}
-      {DecorOverlay && <DecorOverlay section={section} />}
+      {DecorOverlay && <DecorOverlay section={section} device={device} />}
 
       {/* Elements */}
       {sorted.map((el) => {

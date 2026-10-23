@@ -30,6 +30,24 @@ function BuiltInIcon({ name, color }: { name: string; color?: string }) {
         </svg>
       );
     case 'ganesh':
+      // Stylised single-colour elephant-head silhouette: crown, ears, head, curled trunk, tusk.
+      return (
+        <svg viewBox="0 0 64 64" fill={fill} xmlns="http://www.w3.org/2000/svg">
+          <path d="M23 17 L32 2 L41 17 Q32 12 23 17Z" />
+          <ellipse cx="32" cy="27" rx="11" ry="12" />
+          <ellipse cx="14.5" cy="29" rx="8.5" ry="13" opacity="0.85" />
+          <ellipse cx="49.5" cy="29" rx="8.5" ry="13" opacity="0.85" />
+          <path
+            d="M32 34 C32 48 27 52 22 53"
+            fill="none"
+            stroke={fill}
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          <path d="M40 38 Q46 46 41 54 Q43 45 38 40Z" />
+          <path d="M14 62 Q32 46 50 62Z" opacity="0.9" />
+        </svg>
+      );
     case 'lotus':
       // Simple 8-petal lotus approximation
       return (
@@ -71,6 +89,22 @@ function BuiltInIcon({ name, color }: { name: string; color?: string }) {
           <circle cx="32" cy="32" r="12" fill={fill} opacity="0.15" />
         </svg>
       );
+    case 'cross':
+      return (
+        <svg viewBox="0 0 64 64" fill={fill} xmlns="http://www.w3.org/2000/svg">
+          <rect x="27" y="6" width="10" height="52" rx="2" />
+          <rect x="14" y="20" width="36" height="10" rx="2" />
+        </svg>
+      );
+    case 'crescent':
+      return (
+        <svg viewBox="0 0 64 64" fill={fill} xmlns="http://www.w3.org/2000/svg">
+          <path d="M42 8 A26 26 0 1 0 42 56 A20 20 0 1 1 42 8Z" />
+          <path d="M48 20 l2.4 5 5.4 .7 -4 3.8 1 5.4 -4.8 -2.7 -4.8 2.7 1 -5.4 -4 -3.8 5.4 -.7Z" />
+        </svg>
+      );
+    case 'none':
+      return null;
     case 'leaf':
       return (
         <svg viewBox="0 0 64 64" fill={fill} xmlns="http://www.w3.org/2000/svg">

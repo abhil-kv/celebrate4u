@@ -13,7 +13,11 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { validateMetadata, TemplateManifestSchema } from '@lets-celebrate/shared';
+import {
+  validateMetadata,
+  TemplateManifestSchema,
+  checkAgainstManifest,
+} from '@lets-celebrate/shared';
 import type { InvitationMetadata } from '@lets-celebrate/shared';
 
 // ── Registry ─────────────────────────────────────────────────────────────────
@@ -181,9 +185,99 @@ function templateSuite(
 
 // ── Individual template suites ────────────────────────────────────────────────
 
-templateSuite('wedding-01 Royal Mandap', w01Manifest, createW01, (m) => {
+templateSuite('wedding-01 Royal Mandap', w01Manifest, createW01, (m, manifest) => {
   expect(m.sections.length).toBeGreaterThanOrEqual(6);
   expect(m.sections.length).toBeLessThanOrEqual(10);
+
+  // Section order from templates.md §6.1.
+  expect(m.sections.map((s) => s.type)).toEqual([
+    'hero',
+    'hostMessage',
+    'couple',
+    'schedule',
+    'countdown',
+    'gallery',
+    'venue',
+    'familyList',
+    'rsvp',
+    'footer',
+  ]);
+
+  // The default document must obey its own manifest (sizes, fonts, icon choices, layouts).
+  expect(checkAgainstManifest(m, manifest)).toEqual([]);
+
+  // Placeholder dates are in the future, so the countdown is live and the RSVP deadline is open.
+  const today = new Date().toISOString().slice(0, 10);
+  expect(m.eventData.date! > today).toBe(true);
+  expect(m.eventData.rsvp.deadline! > today).toBe(true);
+  expect(m.eventData.rsvp.deadline! < m.eventData.date!).toBe(true);
+
+  // No hard-coded past year left in visible copy.
+  const allText = m.sections
+    .flatMap((s) => s.elements)
+    .map((e) => e.text?.value ?? '')
+    .join('\n');
+  expect(allText).toContain(String(new Date(m.eventData.date!).getUTCFullYear()));
+
+  // One city everywhere (hero, venue, schedule, SEO).
+  const city = 'Jaipur';
+  expect(allText).not.toMatch(/Mumbai|Indore/);
+  expect(m.eventData.venue!.address).toContain(city);
+  expect(m.seo!.ogDescription).toContain(city);
+
+  // Hero spec positions (templates.md): motif, arch photo, names, date, CTA.
+  const hero = m.sections[0];
+  const at = (id: string) => hero.elements.find((e) => e.id === id)!.layout;
+  expect(at('w01-hero-motif')).toMatchObject({ x: 42, y: 4, w: 16, h: 12 });
+  expect(at('w01-hero-couple')).toMatchObject({ x: 30, y: 20, w: 40, h: 48 });
+  expect(at('w01-hero-names')).toMatchObject({ x: 10, y: 70, w: 80, h: 10 });
+  expect(at('w01-hero-date')).toMatchObject({ x: 20, y: 83, w: 60, h: 6 });
+  expect(at('w01-hero-cta')).toMatchObject({ x: 38, y: 91, w: 24, h: 5 });
+  expect(hero.elements.find((e) => e.slot === 'hero.couple')!.image!.shape).toBe('arch');
+
+  // Event timeline: 5 events, each with a node title slot for the TimelineRail decor.
+  const timeline = m.sections.find((s) => s.type === 'schedule')!;
+  const titleSlots = timeline.elements.filter((e) =>
+    e.slot?.startsWith('timeline.title.'),
+  );
+  expect(titleSlots).toHaveLength(5);
+  expect(m.eventData.schedule).toHaveLength(5);
+  expect(manifest.sections.find((s) => s.type === 'schedule')!.maxItems).toBe(8);
+
+  // Couple portraits are circles; gallery has 6 rounded tiles.
+  const couple = m.sections.find((s) => s.type === 'couple')!;
+  for (const slot of ['couple.groom', 'couple.bride']) {
+    const el = couple.elements.find((e) => e.slot === slot)!;
+    expect(el.image!.shape).toBe('circle');
+  }
+  const gallery = m.sections.find((s) => s.type === 'gallery')!;
+  expect(gallery.elements.filter((e) => e.slot?.startsWith('gallery.'))).toHaveLength(6);
+
+  // Every element, on desktop and on mobile, stays inside its section box.
+  for (const s of m.sections) {
+    for (const el of s.elements) {
+      for (const l of [el.layout, { ...el.layout, ...el.layout.breakpoints?.mobile }]) {
+        expect(l.x, `${el.id} x`).toBeGreaterThanOrEqual(0);
+        expect(l.y, `${el.id} y`).toBeGreaterThanOrEqual(0);
+        expect(l.x + l.w, `${el.id} right edge`).toBeLessThanOrEqual(100.01);
+        expect(l.y + l.h, `${el.id} bottom edge`).toBeLessThanOrEqual(100.01);
+      }
+    }
+  }
+
+  // Photos with a circle shape must be round on screen: w% * width == h% * height.
+  const sectionW = { desktop: 1200, mobile: 390 };
+  for (const slot of ['couple.groom', 'couple.bride']) {
+    const el = couple.elements.find((e) => e.slot === slot)!;
+    const dh = sectionW.desktop / couple.aspectRatio;
+    expect((el.layout.w / 100) * sectionW.desktop).toBeCloseTo(
+      (el.layout.h / 100) * dh,
+      -1,
+    );
+    const mob = { ...el.layout, ...el.layout.breakpoints!.mobile };
+    const mh = sectionW.mobile / (couple.mobileAspectRatio ?? couple.aspectRatio);
+    expect((mob.w / 100) * sectionW.mobile).toBeCloseTo((mob.h / 100) * mh, -1);
+  }
 });
 
 templateSuite('wedding-02 Minimal Botanical', w02Manifest, createW02, (m) => {

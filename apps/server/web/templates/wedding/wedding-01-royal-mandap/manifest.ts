@@ -44,6 +44,7 @@ export const manifest: TemplateManifest = {
       layoutVariants: ['vertical-timeline'],
       lockedSlots: [],
       maxInstances: 2,
+      maxItems: 8,
     },
     {
       type: 'countdown',
@@ -109,6 +110,9 @@ export const manifest: TemplateManifest = {
   slotSizeLimits: {
     'hero.couple': { minW: 20, minH: 20, maxW: 60, maxH: 80 },
     'hero.motif': { minW: 8, minH: 8, maxW: 30, maxH: 30 },
+  },
+  iconChoices: {
+    'hero.motif': ['ganesh', 'om', 'kalash', 'lotus', 'cross', 'crescent', 'none'],
   },
   supportsMobileLayout: true,
 };

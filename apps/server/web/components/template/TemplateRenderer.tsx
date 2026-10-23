@@ -16,6 +16,8 @@
 
 import React from 'react';
 import type { InvitationMetadata } from '@lets-celebrate/shared';
+import { getTemplateDecors } from '@/templates/decors';
+import { zonedDateTimeToIso } from '@/lib/zonedTime';
 import { ThemeProvider } from './ThemeProvider';
 import { SectionRenderer } from './SectionRenderer';
 import type { SectionRendererProps } from './SectionRenderer';
@@ -30,7 +32,8 @@ export interface TemplateRendererProps {
   onSelectSection?: (sectionId: string) => void;
   /**
    * Per-section decorative overlays from the template itself.
-   * Keyed by section id (stable uuid) or section type string.
+   * Keyed by section id (stable uuid), section type, or "*" (any section).
+   * Defaults to the decor registered for `metadata.meta.templateId`.
    */
   decors?: Record<string, SectionRendererProps['DecorOverlay']>;
   className?: string;
@@ -47,14 +50,12 @@ export function TemplateRenderer({
   className,
 }: TemplateRendererProps) {
   const { theme, sections, eventData } = metadata;
+  const templateDecors = decors ?? getTemplateDecors(metadata.meta.templateId);
 
-  // Build a target datetime string from eventData for countdown elements.
-  const targetDate =
-    eventData.date && eventData.time
-      ? `${eventData.date}T${eventData.time}${eventData.timezone ? `[${eventData.timezone}]` : ''}`
-      : eventData.date
-        ? `${eventData.date}T00:00:00`
-        : undefined;
+  // Absolute instant (ISO) of the event, for countdown elements.
+  const targetDate = eventData.date
+    ? zonedDateTimeToIso(eventData.date, eventData.time ?? '00:00', eventData.timezone)
+    : undefined;
 
   // Max-width container mirrors common device widths.
   const maxWidth =
@@ -88,7 +89,11 @@ export function TemplateRenderer({
               selectedElementId={selectedElementId}
               onSelectElement={onSelectElement}
               onSelectSection={onSelectSection}
-              DecorOverlay={decors?.[section.id] ?? decors?.[section.type]}
+              DecorOverlay={
+                templateDecors?.[section.id] ??
+                templateDecors?.[section.type] ??
+                templateDecors?.['*']
+              }
             />
           ))}
       </div>

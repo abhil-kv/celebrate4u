@@ -37,7 +37,13 @@ function loadGoogleFont(family: string, weight: string | number = 400) {
   document.head.appendChild(link);
 }
 
-export function ThemeProvider({ theme, children, className }: ThemeProviderProps) {
+/**
+ * Indic fallback appended to the heading/body stacks. Google serves it with unicode-range
+ * subsets, so the browser only downloads the Devanagari file when such text is on the page.
+ */
+const INDIC_FALLBACK = '"Noto Serif Devanagari"';
+
+export function ThemeProvider({ theme, children, className, style }: ThemeProviderProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   // Lazy-load the Google Font families named in the theme.
@@ -46,6 +52,7 @@ export function ThemeProvider({ theme, children, className }: ThemeProviderProps
     loadGoogleFont(heading.family, heading.weight ?? 600);
     loadGoogleFont(body.family, body.weight ?? 400);
     if (script) loadGoogleFont(script.family, script.weight ?? 400);
+    loadGoogleFont('Noto Serif Devanagari', 400);
   }, [theme.fonts]);
 
   // Build CSS variable string.
@@ -57,8 +64,8 @@ export function ThemeProvider({ theme, children, className }: ThemeProviderProps
     '--t-surface': theme.palette.surface,
     '--t-text': theme.palette.text,
     '--t-muted': theme.palette.mutedText,
-    '--t-font-heading': `"${theme.fonts.heading.family}", serif`,
-    '--t-font-body': `"${theme.fonts.body.family}", sans-serif`,
+    '--t-font-heading': `"${theme.fonts.heading.family}", ${INDIC_FALLBACK}, serif`,
+    '--t-font-body': `"${theme.fonts.body.family}", ${INDIC_FALLBACK}, sans-serif`,
     '--t-font-script': theme.fonts.script
       ? `"${theme.fonts.script.family}", cursive`
       : 'cursive',

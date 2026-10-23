@@ -44,7 +44,7 @@ export function text(
     mobile?: MobileLayout;
     slot?: string;
     key?: string;
-    animType?: InvitationElement['animation'] extends { type: infer T } ? T : never;
+    animType?: NonNullable<InvitationElement['animation']>['type'];
     animDelay?: number;
     locked?: boolean;
   } = {},
@@ -87,7 +87,7 @@ export function image(
   opts: {
     slot?: string;
     alt?: string;
-    shape?: InvitationElement['image'] extends { shape: infer S } ? S : never;
+    shape?: NonNullable<InvitationElement['image']>['shape'];
     naturalW?: number;
     naturalH?: number;
     orientation?: 'portrait' | 'landscape' | 'square';
@@ -97,7 +97,7 @@ export function image(
     rotation?: number;
     mobile?: MobileLayout;
     animDelay?: number;
-    animType?: InvitationElement['animation'] extends { type: infer T } ? T : never;
+    animType?: NonNullable<InvitationElement['animation']>['type'];
     moveable?: boolean;
     resizable?: boolean;
   } = {},
@@ -181,7 +181,7 @@ export function button(
 export function divider(
   id: string,
   layout: LayoutTuple,
-  opts: { color?: string; opacity?: number; z?: number } = {},
+  opts: { color?: string; opacity?: number; z?: number; mobile?: MobileLayout } = {},
 ): El {
   const [x, y, w, h] = layout;
   return {
@@ -191,7 +191,15 @@ export function divider(
       ...(opts.color ? { color: opts.color } : {}),
       ...(opts.opacity !== undefined ? { opacity: opts.opacity } : {}),
     },
-    layout: { x, y, w, h, z: opts.z ?? 1, rotation: 0 },
+    layout: {
+      x,
+      y,
+      w,
+      h,
+      z: opts.z ?? 1,
+      rotation: 0,
+      ...(opts.mobile ? { breakpoints: { mobile: opts.mobile } } : {}),
+    },
     animation: { type: 'none', delay: 0, duration: 0 },
     editable: { text: false, move: false, resize: false, delete: false },
   };
@@ -209,6 +217,7 @@ export function icon(
     z?: number;
     locked?: boolean;
     animDelay?: number;
+    mobile?: MobileLayout;
   } = {},
 ): El {
   const [x, y, w, h] = layout;
@@ -221,7 +230,15 @@ export function icon(
       ...(opts.color ? { color: opts.color } : {}),
       ...(opts.opacity !== undefined ? { opacity: opts.opacity } : {}),
     },
-    layout: { x, y, w, h, z: opts.z ?? 2, rotation: 0 },
+    layout: {
+      x,
+      y,
+      w,
+      h,
+      z: opts.z ?? 2,
+      rotation: 0,
+      ...(opts.mobile ? { breakpoints: { mobile: opts.mobile } } : {}),
+    },
     animation: { type: 'fadeIn', delay: opts.animDelay ?? 0, duration: 800 },
     editable: {
       text: false,
@@ -236,14 +253,22 @@ export function icon(
 export function countdown(
   id: string,
   layout: LayoutTuple,
-  opts: { color?: string; z?: number } = {},
+  opts: { color?: string; z?: number; mobile?: MobileLayout } = {},
 ): El {
   const [x, y, w, h] = layout;
   return {
     id,
     kind: 'countdown' as const,
     style: opts.color ? { color: opts.color } : {},
-    layout: { x, y, w, h, z: opts.z ?? 1, rotation: 0 },
+    layout: {
+      x,
+      y,
+      w,
+      h,
+      z: opts.z ?? 1,
+      rotation: 0,
+      ...(opts.mobile ? { breakpoints: { mobile: opts.mobile } } : {}),
+    },
     animation: { type: 'none', delay: 0, duration: 0 },
     editable: { text: false, move: false, resize: false, delete: false },
   };

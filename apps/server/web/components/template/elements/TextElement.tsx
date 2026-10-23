@@ -34,6 +34,8 @@ export function TextElement({ element, mode, onSelect, isSelected }: TextElement
     textAlign: (s.textAlign as React.CSSProperties['textAlign']) ?? undefined,
     textTransform: (s.textTransform as React.CSSProperties['textTransform']) ?? undefined,
     opacity: s.opacity ?? undefined,
+    // Honour "\n" line breaks in the metadata value.
+    whiteSpace: 'pre-line',
     // pointer
     cursor: mode === 'edit' ? 'pointer' : 'default',
     userSelect: mode === 'edit' ? 'none' : 'text',

@@ -88,6 +88,10 @@ export function CountdownElement({
   };
 
   const containerStyle: React.CSSProperties = {
+    // Numbers are 2em, labels 0.6em: the element's fontSize scales the whole block.
+    fontSize: element.style?.fontSize
+      ? `calc(${element.style.fontSize}px * var(--t-font-scale, 1))`
+      : undefined,
     display: 'flex',
     gap: '1.2em',
     justifyContent: 'center',
