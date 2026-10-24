@@ -9,10 +9,12 @@ import { ApiError } from '@/lib/api';
 import { safeReturnTo, useLogin } from '@/lib/auth';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { useTranslation } from '@/lib/i18n';
 
 export function LoginForm({ returnTo }: { returnTo?: string }) {
   const router = useRouter();
   const login = useLogin();
+  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -26,14 +28,14 @@ export function LoginForm({ returnTo }: { returnTo?: string }) {
       router.replace(safeReturnTo(returnTo) as never);
     } catch (err) {
       setError('root', {
-        message: err instanceof ApiError ? err.message : 'Unable to sign in. Try again.',
+        message: err instanceof ApiError ? err.message : t.loginErrorGeneric,
       });
     }
   });
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Welcome back</h1>
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t.loginTitle}</h1>
       {errors.root && (
         <p
           role="alert"
@@ -43,24 +45,24 @@ export function LoginForm({ returnTo }: { returnTo?: string }) {
         </p>
       )}
       <Input
-        label="Email"
+        label={t.loginEmailLabel}
         type="email"
         autoComplete="email"
         error={errors.email?.message}
         {...register('email')}
       />
       <Input
-        label="Password"
+        label={t.loginPasswordLabel}
         type="password"
         autoComplete="current-password"
         error={errors.password?.message}
         {...register('password')}
       />
       <Button type="submit" loading={login.isPending} className="w-full">
-        Log in
+        {t.loginSubmitBtn}
       </Button>
       <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-        New here?{' '}
+        {t.loginNewHere}{' '}
         <Link
           href={
             (returnTo
@@ -69,7 +71,7 @@ export function LoginForm({ returnTo }: { returnTo?: string }) {
           }
           className="font-medium text-purple-700 hover:underline dark:text-purple-400"
         >
-          Create an account
+          {t.loginCreateAccountLink}
         </Link>
       </p>
     </form>

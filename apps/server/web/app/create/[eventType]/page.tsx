@@ -13,6 +13,7 @@ import { TemplatePreviewFrame } from '@/components/create/TemplatePreviewFrame';
 import { useToast } from '@/components/ui/Toast';
 import { ApiError } from '@/lib/api';
 import { useCreateDraft, useTemplates } from '@/lib/create';
+import { useTranslation } from '@/lib/i18n';
 
 type Device = 'desktop' | 'mobile';
 
@@ -30,10 +31,13 @@ function Gallery({ eventType }: { eventType: EventType }) {
   const info = getEventTypeInfo(eventType);
   const router = useRouter();
   const { toast } = useToast();
+  const { t, format } = useTranslation();
   const { data, isLoading, isError, refetch } = useTemplates(eventType);
   const createDraft = useCreateDraft();
   const [device, setDevice] = useState<Device>('desktop');
   const [pendingId, setPendingId] = useState<string | null>(null);
+
+  const eventLabel = t.events[eventType]?.label || info.label;
 
   const chooseTemplate = (listing: TemplateListing) => {
     const { templateId } = listing.manifest;
@@ -44,10 +48,7 @@ function Gallery({ eventType }: { eventType: EventType }) {
         onSuccess: ({ draftId }) => router.push(`/editor/${draftId}`),
         onError: (err) => {
           setPendingId(null);
-          toast(
-            err instanceof ApiError ? err.message : 'Could not create your draft.',
-            'error',
-          );
+          toast(err instanceof ApiError ? err.message : t.galleryErrorLoading, 'error');
         },
       },
     );
@@ -68,7 +69,7 @@ function Gallery({ eventType }: { eventType: EventType }) {
                   href="/dashboard"
                   className="hover:text-purple-700 dark:hover:text-purple-400"
                 >
-                  Dashboard
+                  {t.createBreadcrumbDashboard}
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
@@ -77,7 +78,7 @@ function Gallery({ eventType }: { eventType: EventType }) {
                   href="/create"
                   className="hover:text-purple-700 dark:hover:text-purple-400"
                 >
-                  Create
+                  {t.createBreadcrumbCreate}
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
@@ -85,7 +86,7 @@ function Gallery({ eventType }: { eventType: EventType }) {
                 aria-current="page"
                 className="font-medium text-gray-800 dark:text-gray-200"
               >
-                {info.label}
+                {eventLabel}
               </li>
             </ol>
           </nav>
@@ -93,10 +94,10 @@ function Gallery({ eventType }: { eventType: EventType }) {
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                {info.label} templates
+                {format(t.galleryTemplatesTitle, { event: eventLabel })}
               </h1>
               <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                Live previews with sample details. You can change everything next.
+                {t.gallerySubtitle}
               </p>
             </div>
             <div
@@ -116,7 +117,7 @@ function Gallery({ eventType }: { eventType: EventType }) {
                       : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'
                   }`}
                 >
-                  {d}
+                  {d === 'desktop' ? t.galleryDeviceDesktop : t.galleryDeviceMobile}
                 </button>
               ))}
             </div>
@@ -128,10 +129,10 @@ function Gallery({ eventType }: { eventType: EventType }) {
               className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-6 dark:border-red-900/50 dark:bg-red-950/50"
             >
               <p className="text-sm text-red-800 dark:text-red-300">
-                Could not load templates.
+                {t.galleryErrorLoading}
               </p>
               <Button variant="secondary" className="mt-3" onClick={() => refetch()}>
-                Try again
+                {t.tryAgain}
               </Button>
             </div>
           ) : (
@@ -182,7 +183,7 @@ function Gallery({ eventType }: { eventType: EventType }) {
                           disabled={pendingId !== null}
                           onClick={() => chooseTemplate(listing)}
                         >
-                          Use this template
+                          {t.galleryUseTemplateBtn}
                         </Button>
                       </div>
                     </li>

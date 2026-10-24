@@ -9,10 +9,12 @@ import { ApiError } from '@/lib/api';
 import { safeReturnTo, useRegister } from '@/lib/auth';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { useTranslation } from '@/lib/i18n';
 
 export function RegisterForm({ returnTo }: { returnTo?: string }) {
   const router = useRouter();
   const registerUser = useRegister();
+  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -34,8 +36,7 @@ export function RegisterForm({ returnTo }: { returnTo?: string }) {
         setError('email', { message: err.message });
       } else {
         setError('root', {
-          message:
-            err instanceof ApiError ? err.message : 'Unable to sign up. Try again.',
+          message: err instanceof ApiError ? err.message : t.registerErrorGeneric,
         });
       }
     }
@@ -44,7 +45,7 @@ export function RegisterForm({ returnTo }: { returnTo?: string }) {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-        Create your account
+        {t.registerTitle}
       </h1>
       {errors.root && (
         <p
@@ -55,20 +56,20 @@ export function RegisterForm({ returnTo }: { returnTo?: string }) {
         </p>
       )}
       <Input
-        label="Name"
+        label={t.registerNameLabel}
         autoComplete="name"
         error={errors.name?.message}
         {...register('name')}
       />
       <Input
-        label="Email"
+        label={t.registerEmailLabel}
         type="email"
         autoComplete="email"
         error={errors.email?.message}
         {...register('email')}
       />
       <Input
-        label="Password"
+        label={t.registerPasswordLabel}
         type="password"
         autoComplete="new-password"
         error={errors.password?.message}
@@ -79,21 +80,19 @@ export function RegisterForm({ returnTo }: { returnTo?: string }) {
           },
         })}
       />
-      <p className="text-xs text-gray-500 dark:text-gray-400">
-        At least 8 characters, with 1 capital letter, 1 number and 1 special character.
-      </p>
+      <p className="text-xs text-gray-500 dark:text-gray-400">{t.registerPasswordRule}</p>
       <Input
-        label="Confirm password"
+        label={t.registerConfirmPasswordLabel}
         type="password"
         autoComplete="new-password"
         error={errors.confirmPassword?.message}
         {...register('confirmPassword')}
       />
       <Button type="submit" loading={registerUser.isPending} className="w-full">
-        Sign up
+        {t.registerSubmitBtn}
       </Button>
       <p className="text-center text-sm text-gray-500 dark:text-gray-400">
-        Already have an account?{' '}
+        {t.registerAlreadyAccount}{' '}
         <Link
           href={
             (returnTo
@@ -102,7 +101,7 @@ export function RegisterForm({ returnTo }: { returnTo?: string }) {
           }
           className="font-medium text-purple-700 hover:underline dark:text-purple-400"
         >
-          Log in
+          {t.registerLoginLink}
         </Link>
       </p>
     </form>

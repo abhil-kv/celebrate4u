@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { ToastProvider } from './ui/Toast';
 import { AppThemeProvider } from '@/lib/theme';
+import { LanguageProvider } from '@/lib/i18n';
 
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(
@@ -14,9 +15,11 @@ export function Providers({ children }: { children: ReactNode }) {
   );
   return (
     <QueryClientProvider client={client}>
-      <AppThemeProvider>
-        <ToastProvider>{children}</ToastProvider>
-      </AppThemeProvider>
+      <LanguageProvider>
+        <AppThemeProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </AppThemeProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

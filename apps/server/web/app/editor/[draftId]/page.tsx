@@ -7,12 +7,14 @@ import { RequireUser } from '@/components/RequireUser';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ApiError } from '@/lib/api';
 import { useDraft } from '@/lib/create';
+import { useTranslation } from '@/lib/i18n';
 
 // Placeholder: the real editor (canvas, panels, autosave) is built in Step 7.
 // It already loads the draft so the create flow can be verified end to end.
 export default function EditorPage({ params }: { params: Promise<{ draftId: string }> }) {
   const { draftId } = use(params);
   const { data, isLoading, error } = useDraft(draftId);
+  const { t, format } = useTranslation();
 
   return (
     <>
@@ -28,26 +30,28 @@ export default function EditorPage({ params }: { params: Promise<{ draftId: stri
             >
               <p className="text-sm text-red-800 dark:text-red-300">
                 {error instanceof ApiError && error.status === 404
-                  ? 'This draft does not exist.'
-                  : 'Could not load this draft.'}
+                  ? t.editorNotFound
+                  : t.editorLoadError}
               </p>
               <Link
                 href="/create"
                 className="mt-2 inline-block text-sm text-purple-700 hover:underline dark:text-purple-400"
               >
-                Start a new invitation
+                {t.editorStartNew}
               </Link>
             </div>
           ) : data ? (
             <>
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                Editing: {data.draft.metadata.meta.title || data.draft.templateId}
+                {format(t.editorEditing, {
+                  title: data.draft.metadata.meta.title || data.draft.templateId,
+                })}
               </h1>
               <p
                 className="mt-2 text-sm text-gray-500 dark:text-gray-400"
                 data-testid="draft-template"
               >
-                Template {data.draft.templateId}. The editor arrives in Step 7.
+                {format(t.editorPlaceholder, { id: data.draft.templateId })}
               </p>
             </>
           ) : null}

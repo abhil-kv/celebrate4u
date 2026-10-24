@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useAppTheme } from '@/lib/theme';
+import { useTranslation } from '@/lib/i18n';
 
 export interface ThemeToggleProps {
   className?: string;
@@ -10,6 +11,7 @@ export interface ThemeToggleProps {
 
 export function ThemeToggle({ className = '', showLabel = false }: ThemeToggleProps) {
   const { resolvedTheme, toggleTheme } = useAppTheme();
+  const { t } = useTranslation();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export function ThemeToggle({ className = '', showLabel = false }: ThemeTogglePr
   }
 
   const isDark = resolvedTheme === 'dark';
-  const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+  const label = isDark ? t.themeSwitchToLight : t.themeSwitchToDark;
 
   return (
     <button

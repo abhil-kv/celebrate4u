@@ -6,11 +6,14 @@ import { useLogout, useMe } from '@/lib/auth';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { useTranslation } from '@/lib/i18n';
 
 export function AppHeader() {
   const router = useRouter();
   const { data: user, isLoading } = useMe();
   const logout = useLogout();
+  const { t } = useTranslation();
 
   const onLogout = async () => {
     await logout.mutateAsync();
@@ -24,9 +27,10 @@ export function AppHeader() {
           href="/dashboard"
           className="text-xl font-bold tracking-tight text-purple-700 transition-colors dark:text-purple-400"
         >
-          🎉 Let&apos;s Celebrate
+          🎉 {t.brandName}
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <LanguageSwitcher />
           <ThemeToggle />
           {isLoading ? (
             <Skeleton className="h-8 w-32" />
@@ -39,7 +43,7 @@ export function AppHeader() {
                 {user.name}
               </span>
               <Button variant="secondary" loading={logout.isPending} onClick={onLogout}>
-                Log out
+                {t.navLogout}
               </Button>
             </>
           ) : null}

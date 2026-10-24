@@ -6,6 +6,7 @@ import { RequireUser } from '@/components/RequireUser';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { useEventTypes } from '@/lib/create';
+import { useTranslation } from '@/lib/i18n';
 
 /** Registry icon names -> emoji (decorative; the label carries the meaning). */
 const ICONS: Record<string, string> = {
@@ -28,6 +29,7 @@ const ICONS: Record<string, string> = {
 
 export default function CreatePage() {
   const { data, isLoading, isError, refetch } = useEventTypes();
+  const { t } = useTranslation();
 
   return (
     <>
@@ -44,7 +46,7 @@ export default function CreatePage() {
                   href="/dashboard"
                   className="hover:text-purple-700 dark:hover:text-purple-400"
                 >
-                  Dashboard
+                  {t.createBreadcrumbDashboard}
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
@@ -52,16 +54,16 @@ export default function CreatePage() {
                 aria-current="page"
                 className="font-medium text-gray-800 dark:text-gray-200"
               >
-                Create
+                {t.createBreadcrumbCreate}
               </li>
             </ol>
           </nav>
 
           <h1 className="mt-4 text-2xl font-bold text-gray-900 dark:text-white">
-            What are you celebrating?
+            {t.createHeading}
           </h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Pick an event type to see its templates.
+            {t.createSubtitle}
           </p>
 
           {isError ? (
@@ -70,10 +72,10 @@ export default function CreatePage() {
               className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-6 dark:border-red-900/50 dark:bg-red-950/50"
             >
               <p className="text-sm text-red-800 dark:text-red-300">
-                Could not load event types.
+                {t.createErrorLoading}
               </p>
               <Button variant="secondary" className="mt-3" onClick={() => refetch()}>
-                Try again
+                {t.tryAgain}
               </Button>
             </div>
           ) : (
@@ -104,10 +106,10 @@ export default function CreatePage() {
                           {ICONS[e.icon] ?? '🎊'}
                         </span>
                         <span className="mt-4 block text-lg font-semibold text-gray-900 dark:text-white">
-                          {e.label}
+                          {t.events[e.id]?.label || e.label}
                         </span>
                         <span className="mt-1 block text-sm text-gray-600 dark:text-gray-400">
-                          {e.description}
+                          {t.events[e.id]?.description || e.description}
                         </span>
                       </Link>
                     </li>
