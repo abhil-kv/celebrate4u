@@ -29,10 +29,13 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="w-full max-w-md rounded-2xl p-0 shadow-xl backdrop:bg-black/40"
+      className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-0 shadow-xl backdrop:bg-black/40 dark:border-gray-800 dark:bg-gray-900"
     >
       <div className="p-6">
-        <h2 id={titleId} className="mb-4 text-lg font-semibold text-gray-900">
+        <h2
+          id={titleId}
+          className="mb-4 text-lg font-semibold text-gray-900 dark:text-white"
+        >
           {title}
         </h2>
         {children}

@@ -43,9 +43,14 @@ export function RegisterForm({ returnTo }: { returnTo?: string }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <h1 className="text-2xl font-bold text-gray-900">Create your account</h1>
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+        Create your account
+      </h1>
       {errors.root && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-400"
+        >
           {errors.root.message}
         </p>
       )}
@@ -74,7 +79,7 @@ export function RegisterForm({ returnTo }: { returnTo?: string }) {
           },
         })}
       />
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-gray-500 dark:text-gray-400">
         At least 8 characters, with 1 capital letter, 1 number and 1 special character.
       </p>
       <Input
@@ -87,7 +92,7 @@ export function RegisterForm({ returnTo }: { returnTo?: string }) {
       <Button type="submit" loading={registerUser.isPending} className="w-full">
         Sign up
       </Button>
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-sm text-gray-500 dark:text-gray-400">
         Already have an account?{' '}
         <Link
           href={
@@ -95,7 +100,7 @@ export function RegisterForm({ returnTo }: { returnTo?: string }) {
               ? `/login?returnTo=${encodeURIComponent(returnTo)}`
               : '/login') as never
           }
-          className="font-medium text-purple-700 hover:underline"
+          className="font-medium text-purple-700 hover:underline dark:text-purple-400"
         >
           Log in
         </Link>

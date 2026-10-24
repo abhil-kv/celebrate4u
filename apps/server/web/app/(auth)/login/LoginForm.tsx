@@ -33,9 +33,12 @@ export function LoginForm({ returnTo }: { returnTo?: string }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Welcome back</h1>
       {errors.root && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/50 dark:text-red-400"
+        >
           {errors.root.message}
         </p>
       )}
@@ -56,7 +59,7 @@ export function LoginForm({ returnTo }: { returnTo?: string }) {
       <Button type="submit" loading={login.isPending} className="w-full">
         Log in
       </Button>
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-sm text-gray-500 dark:text-gray-400">
         New here?{' '}
         <Link
           href={
@@ -64,7 +67,7 @@ export function LoginForm({ returnTo }: { returnTo?: string }) {
               ? `/register?returnTo=${encodeURIComponent(returnTo)}`
               : '/register') as never
           }
-          className="font-medium text-purple-700 hover:underline"
+          className="font-medium text-purple-700 hover:underline dark:text-purple-400"
         >
           Create an account
         </Link>

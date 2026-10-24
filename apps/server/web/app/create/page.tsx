@@ -34,33 +34,44 @@ export default function CreatePage() {
       <AppHeader />
       <RequireUser>
         <main className="mx-auto max-w-6xl px-6 py-10">
-          <nav aria-label="Breadcrumb" className="text-sm text-gray-500">
+          <nav
+            aria-label="Breadcrumb"
+            className="text-sm text-gray-500 dark:text-gray-400"
+          >
             <ol className="flex items-center gap-2">
               <li>
-                <Link href="/dashboard" className="hover:text-purple-700">
+                <Link
+                  href="/dashboard"
+                  className="hover:text-purple-700 dark:hover:text-purple-400"
+                >
                   Dashboard
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
-              <li aria-current="page" className="font-medium text-gray-800">
+              <li
+                aria-current="page"
+                className="font-medium text-gray-800 dark:text-gray-200"
+              >
                 Create
               </li>
             </ol>
           </nav>
 
-          <h1 className="mt-4 text-2xl font-bold text-gray-900">
+          <h1 className="mt-4 text-2xl font-bold text-gray-900 dark:text-white">
             What are you celebrating?
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             Pick an event type to see its templates.
           </p>
 
           {isError ? (
             <div
               role="alert"
-              className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-6"
+              className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-6 dark:border-red-900/50 dark:bg-red-950/50"
             >
-              <p className="text-sm text-red-800">Could not load event types.</p>
+              <p className="text-sm text-red-800 dark:text-red-300">
+                Could not load event types.
+              </p>
               <Button variant="secondary" className="mt-3" onClick={() => refetch()}>
                 Try again
               </Button>
@@ -79,7 +90,7 @@ export default function CreatePage() {
                         href={`/create/${e.id}`}
                         data-testid={`event-card-${e.id}`}
                         style={{ ['--accent' as string]: e.accentColor }}
-                        className="group relative block h-full overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-[var(--accent)] hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                        className="group relative block h-full overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-[var(--accent)] hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-gray-800 dark:bg-gray-900 dark:shadow-none dark:hover:shadow-lg dark:hover:shadow-black/40"
                       >
                         <span
                           aria-hidden="true"
@@ -92,10 +103,10 @@ export default function CreatePage() {
                         >
                           {ICONS[e.icon] ?? '🎊'}
                         </span>
-                        <span className="mt-4 block text-lg font-semibold text-gray-900">
+                        <span className="mt-4 block text-lg font-semibold text-gray-900 dark:text-white">
                           {e.label}
                         </span>
-                        <span className="mt-1 block text-sm text-gray-600">
+                        <span className="mt-1 block text-sm text-gray-600 dark:text-gray-400">
                           {e.description}
                         </span>
                       </Link>

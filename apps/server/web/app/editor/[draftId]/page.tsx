@@ -22,22 +22,31 @@ export default function EditorPage({ params }: { params: Promise<{ draftId: stri
           {isLoading ? (
             <Skeleton className="h-8 w-64" />
           ) : error ? (
-            <div role="alert">
-              <p className="text-sm text-red-800">
+            <div
+              role="alert"
+              className="rounded-2xl border border-red-200 bg-red-50 p-6 dark:border-red-900/50 dark:bg-red-950/50"
+            >
+              <p className="text-sm text-red-800 dark:text-red-300">
                 {error instanceof ApiError && error.status === 404
                   ? 'This draft does not exist.'
                   : 'Could not load this draft.'}
               </p>
-              <Link href="/create" className="mt-2 inline-block text-sm text-purple-700">
+              <Link
+                href="/create"
+                className="mt-2 inline-block text-sm text-purple-700 hover:underline dark:text-purple-400"
+              >
                 Start a new invitation
               </Link>
             </div>
           ) : data ? (
             <>
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
                 Editing: {data.draft.metadata.meta.title || data.draft.templateId}
               </h1>
-              <p className="mt-2 text-sm text-gray-500" data-testid="draft-template">
+              <p
+                className="mt-2 text-sm text-gray-500 dark:text-gray-400"
+                data-testid="draft-template"
+              >
                 Template {data.draft.templateId}. The editor arrives in Step 7.
               </p>
             </>

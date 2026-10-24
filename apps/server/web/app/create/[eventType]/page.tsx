@@ -58,21 +58,33 @@ function Gallery({ eventType }: { eventType: EventType }) {
       <AppHeader />
       <RequireUser>
         <main className="mx-auto max-w-6xl px-6 py-10">
-          <nav aria-label="Breadcrumb" className="text-sm text-gray-500">
+          <nav
+            aria-label="Breadcrumb"
+            className="text-sm text-gray-500 dark:text-gray-400"
+          >
             <ol className="flex items-center gap-2">
               <li>
-                <Link href="/dashboard" className="hover:text-purple-700">
+                <Link
+                  href="/dashboard"
+                  className="hover:text-purple-700 dark:hover:text-purple-400"
+                >
                   Dashboard
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                <Link href="/create" className="hover:text-purple-700">
+                <Link
+                  href="/create"
+                  className="hover:text-purple-700 dark:hover:text-purple-400"
+                >
                   Create
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
-              <li aria-current="page" className="font-medium text-gray-800">
+              <li
+                aria-current="page"
+                className="font-medium text-gray-800 dark:text-gray-200"
+              >
                 {info.label}
               </li>
             </ol>
@@ -80,15 +92,17 @@ function Gallery({ eventType }: { eventType: EventType }) {
 
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">{info.label} templates</h1>
-              <p className="mt-1 text-sm text-gray-500">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                {info.label} templates
+              </h1>
+              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                 Live previews with sample details. You can change everything next.
               </p>
             </div>
             <div
               role="group"
               aria-label="Preview device"
-              className="inline-flex rounded-full border border-gray-300 bg-white p-1"
+              className="inline-flex rounded-full border border-gray-300 bg-white p-1 transition-colors dark:border-gray-700 dark:bg-gray-900"
             >
               {(['desktop', 'mobile'] as const).map((d) => (
                 <button
@@ -99,7 +113,7 @@ function Gallery({ eventType }: { eventType: EventType }) {
                   className={`rounded-full px-4 py-1.5 text-sm font-medium capitalize transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600 ${
                     device === d
                       ? 'bg-purple-600 text-white'
-                      : 'text-gray-700 hover:bg-gray-100'
+                      : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'
                   }`}
                 >
                   {d}
@@ -111,9 +125,11 @@ function Gallery({ eventType }: { eventType: EventType }) {
           {isError ? (
             <div
               role="alert"
-              className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-6"
+              className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-6 dark:border-red-900/50 dark:bg-red-950/50"
             >
-              <p className="text-sm text-red-800">Could not load templates.</p>
+              <p className="text-sm text-red-800 dark:text-red-300">
+                Could not load templates.
+              </p>
               <Button variant="secondary" className="mt-3" onClick={() => refetch()}>
                 Try again
               </Button>
@@ -132,15 +148,15 @@ function Gallery({ eventType }: { eventType: EventType }) {
                     <li
                       key={listing.manifest.templateId}
                       data-testid={`template-card-${listing.manifest.templateId}`}
-                      className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white"
+                      className="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-colors dark:border-gray-800 dark:bg-gray-900"
                     >
                       <div
-                        className={`bg-gray-100 ${device === 'mobile' ? 'px-6 py-4' : ''}`}
+                        className={`bg-gray-100 transition-colors dark:bg-gray-950 ${device === 'mobile' ? 'px-6 py-4' : ''}`}
                       >
                         <div
                           className={`mx-auto overflow-hidden ${
                             device === 'mobile'
-                              ? 'max-w-[300px] rounded-2xl border-4 border-gray-800'
+                              ? 'max-w-[300px] rounded-2xl border-4 border-gray-800 dark:border-gray-700'
                               : ''
                           }`}
                         >
@@ -153,10 +169,10 @@ function Gallery({ eventType }: { eventType: EventType }) {
                       </div>
                       <div className="flex flex-1 flex-col gap-3 p-5">
                         <div>
-                          <h2 className="text-lg font-semibold text-gray-900">
+                          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                             {listing.manifest.name}
                           </h2>
-                          <p className="mt-1 text-sm text-gray-600">
+                          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
                             {listing.manifest.description}
                           </p>
                         </div>

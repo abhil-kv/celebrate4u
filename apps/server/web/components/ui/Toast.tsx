@@ -22,9 +22,9 @@ interface ToastApi {
 const ToastContext = createContext<ToastApi | null>(null);
 
 const styles: Record<ToastKind, string> = {
-  success: 'bg-green-700',
-  error: 'bg-red-700',
-  info: 'bg-gray-800',
+  success: 'bg-green-700 dark:bg-green-600',
+  error: 'bg-red-700 dark:bg-red-600',
+  info: 'bg-gray-800 dark:bg-gray-700',
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {

@@ -3,9 +3,10 @@ import { forwardRef, type ButtonHTMLAttributes } from 'react';
 type Variant = 'primary' | 'secondary' | 'ghost';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-purple-600 text-white hover:bg-purple-700',
-  secondary: 'border border-gray-300 bg-white text-gray-800 hover:border-purple-500',
-  ghost: 'text-gray-700 hover:bg-gray-100',
+  primary: 'bg-purple-600 text-white hover:bg-purple-700 shadow-sm',
+  secondary:
+    'border border-gray-300 bg-white text-gray-800 hover:border-purple-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-purple-400 dark:hover:bg-gray-700',
+  ghost: 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
