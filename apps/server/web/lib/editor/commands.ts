@@ -6,8 +6,11 @@ import type {
   EventData,
   InvitationElement,
   InvitationMetadata,
+  Layout,
+  LayoutBox,
   Palette,
   Section,
+  SectionType,
   TemplateManifest,
   TextStyle,
   Theme,
@@ -23,7 +26,12 @@ export type NoticeCode =
   | 'iconNotAllowed'
   | 'scheduleFull'
   | 'invalid'
-  | 'notFound';
+  | 'notFound'
+  | 'locked'
+  | 'maxInstances'
+  | 'moveLocked'
+  | 'resizeLocked'
+  | 'sizeLimitViolation';
 
 export interface CommandContext {
   manifest: TemplateManifest;
@@ -344,6 +352,320 @@ export function patchEventData(patch: Partial<EventData>, coalesceKey?: string):
         return fail('scheduleFull');
       }
       return ok(propagateBindings({ ...m, eventData: next }, prev, next));
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Section operations
+// ---------------------------------------------------------------------------
+
+/** Moves a section from `fromIndex` to `toIndex` (both absolute indices into sections[]). */
+export function reorderSection(fromIndex: number, toIndex: number): Command {
+  return {
+    run: (m) => {
+      if (fromIndex === toIndex) return ok(m);
+      if (fromIndex < 0 || fromIndex >= m.sections.length) return fail('notFound');
+      if (toIndex < 0 || toIndex >= m.sections.length) return fail('notFound');
+      const section = m.sections[fromIndex];
+      if (section.locked) return fail('locked');
+      const next = [...m.sections];
+      next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, section);
+      return ok({ ...m, sections: next });
+    },
+  };
+}
+
+/** Toggles the `visible` flag on a section. Locked sections cannot be hidden. */
+export function toggleSectionVisibility(sectionId: string): Command {
+  return {
+    run: (m, ctx) => {
+      const idx = m.sections.findIndex((s) => s.id === sectionId);
+      if (idx < 0) return fail('notFound');
+      const section = m.sections[idx];
+      // Check manifest: locked sections must stay visible.
+      const spec = ctx.manifest.sections.find((s) => s.type === section.type);
+      if (spec?.locked) return fail('locked');
+      if (section.locked) return fail('locked');
+      const next = m.sections.map((s) =>
+        s.id === sectionId ? { ...s, visible: !s.visible } : s,
+      );
+      return ok({ ...m, sections: next });
+    },
+  };
+}
+
+/** Deep-clones a section, giving it a fresh id and unlocking it. */
+export function duplicateSection(sectionId: string): Command {
+  return {
+    run: (m, ctx) => {
+      const idx = m.sections.findIndex((s) => s.id === sectionId);
+      if (idx < 0) return fail('notFound');
+      const section = m.sections[idx];
+      const spec = ctx.manifest.sections.find((s) => s.type === section.type);
+      if (spec) {
+        const count = m.sections.filter((s) => s.type === section.type).length;
+        if (count >= spec.maxInstances) return fail('maxInstances');
+      }
+      const newId = crypto.randomUUID();
+      const copy: Section = {
+        ...section,
+        id: newId,
+        locked: false,
+        elements: section.elements.map((el) => ({
+          ...el,
+          id: crypto.randomUUID(),
+          editable: { text: true, move: true, resize: true, delete: true },
+        })),
+      };
+      const next = [...m.sections];
+      next.splice(idx + 1, 0, copy);
+      return ok({ ...m, sections: next });
+    },
+  };
+}
+
+/** Deletes a section. Locked sections and those required by the manifest are protected. */
+export function deleteSection(sectionId: string): Command {
+  return {
+    run: (m, ctx) => {
+      const idx = m.sections.findIndex((s) => s.id === sectionId);
+      if (idx < 0) return fail('notFound');
+      const section = m.sections[idx];
+      if (section.locked) return fail('locked');
+      const spec = ctx.manifest.sections.find((s) => s.type === section.type);
+      if (spec?.locked) return fail('locked');
+      return ok({ ...m, sections: m.sections.filter((s) => s.id !== sectionId) });
+    },
+  };
+}
+
+/** Adds a new blank section of the given type after `afterSectionId` (or at the end). */
+export function addSection(
+  type: SectionType,
+  afterSectionId: string | null,
+  sectionTemplate: Section,
+): Command {
+  return {
+    run: (m, ctx) => {
+      const allowed =
+        ctx.manifest.sections.some((s) => s.type === type) ||
+        ctx.manifest.addableSections.includes(type);
+      if (!allowed) return fail('notFound');
+      const spec = ctx.manifest.sections.find((s) => s.type === type);
+      if (spec) {
+        const count = m.sections.filter((s) => s.type === type).length;
+        if (count >= spec.maxInstances) return fail('maxInstances');
+      }
+      const newSection: Section = {
+        ...sectionTemplate,
+        id: crypto.randomUUID(),
+        locked: false,
+        elements: sectionTemplate.elements.map((el) => ({
+          ...el,
+          id: crypto.randomUUID(),
+        })),
+      };
+      const insertAt =
+        afterSectionId !== null
+          ? m.sections.findIndex((s) => s.id === afterSectionId) + 1
+          : m.sections.length;
+      const next = [...m.sections];
+      next.splice(insertAt < 0 ? m.sections.length : insertAt, 0, newSection);
+      return ok({ ...m, sections: next });
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Element layout operations
+// ---------------------------------------------------------------------------
+
+/** Clamps a value to the range [min, max]. */
+const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+
+/**
+ * Updates the layout of an element. When `mobile` is true the change targets
+ * `layout.breakpoints.mobile` (for the mobile device view).
+ */
+export function moveElement(
+  elementId: string,
+  x: number,
+  y: number,
+  mobile = false,
+): Command {
+  return {
+    coalesceKey: `move:${elementId}:${mobile ? 'm' : 'd'}`,
+    run: (m, ctx) =>
+      mapElement(m, elementId, (el) => {
+        if (!el.editable.move) return 'moveLocked';
+        const patch: Partial<LayoutBox> = { x, y };
+        return applyLayoutPatch(el, patch, mobile, ctx.manifest);
+      }),
+  };
+}
+
+export function resizeElement(
+  elementId: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  mobile = false,
+): Command {
+  return {
+    coalesceKey: `resize:${elementId}:${mobile ? 'm' : 'd'}`,
+    run: (m, ctx) =>
+      mapElement(m, elementId, (el) => {
+        if (!el.editable.resize) return 'resizeLocked';
+        const limits =
+          (el.slot && ctx.manifest.slotSizeLimits?.[el.slot]) ||
+          ctx.manifest.sizeLimits[el.kind];
+        if (limits) {
+          const cw = clamp(w, limits.minW, limits.maxW);
+          const ch = clamp(h, limits.minH, limits.maxH);
+          if (cw !== w || ch !== h) return 'sizeLimitViolation';
+        }
+        return applyLayoutPatch(el, { x, y, w, h }, mobile, ctx.manifest);
+      }),
+  };
+}
+
+export function rotateElement(
+  elementId: string,
+  rotation: number,
+  mobile = false,
+): Command {
+  return {
+    coalesceKey: `rotate:${elementId}:${mobile ? 'm' : 'd'}`,
+    run: (m, ctx) =>
+      mapElement(m, elementId, (el) => {
+        if (!el.editable.move) return 'moveLocked';
+        return applyLayoutPatch(el, { rotation }, mobile, ctx.manifest);
+      }),
+  };
+}
+
+/** Brings element forward or sends it backward in z-order within its section. */
+export function setElementZ(elementId: string, z: number): Command {
+  return {
+    run: (m, ctx) =>
+      mapElement(m, elementId, (el) =>
+        applyLayoutPatch(el, { z: Math.max(0, Math.min(1000, z)) }, false, ctx.manifest),
+      ),
+  };
+}
+
+/** Nudge by a percent amount — keyboard arrow support (1% or 5%). */
+export function nudgeElement(
+  elementId: string,
+  dx: number,
+  dy: number,
+  mobile = false,
+): Command {
+  return {
+    coalesceKey: `nudge:${elementId}:${mobile ? 'm' : 'd'}`,
+    run: (m, ctx) =>
+      mapElement(m, elementId, (el) => {
+        if (!el.editable.move) return 'moveLocked';
+        const layout = resolveLayoutForDevice(el.layout, mobile);
+        return applyLayoutPatch(
+          el,
+          { x: layout.x + dx, y: layout.y + dy },
+          mobile,
+          ctx.manifest,
+        );
+      }),
+  };
+}
+
+export type AlignTarget = 'left' | 'hcenter' | 'right' | 'top' | 'vcenter' | 'bottom';
+
+/** Aligns a single element to the section edges or centre lines (percent positions). */
+export function alignElement(
+  elementId: string,
+  target: AlignTarget,
+  mobile = false,
+): Command {
+  return {
+    run: (m, ctx) =>
+      mapElement(m, elementId, (el) => {
+        if (!el.editable.move) return 'moveLocked';
+        const layout = resolveLayoutForDevice(el.layout, mobile);
+        let { x, y } = layout;
+        switch (target) {
+          case 'left':
+            x = 0;
+            break;
+          case 'hcenter':
+            x = 50 - layout.w / 2;
+            break;
+          case 'right':
+            x = 100 - layout.w;
+            break;
+          case 'top':
+            y = 0;
+            break;
+          case 'vcenter':
+            y = 50 - layout.h / 2;
+            break;
+          case 'bottom':
+            y = 100 - layout.h;
+            break;
+        }
+        return applyLayoutPatch(el, { x, y }, mobile, ctx.manifest);
+      }),
+  };
+}
+
+/** Copies the desktop layout to the mobile breakpoint override. */
+export function copyDesktopToMobile(elementId: string): Command {
+  return {
+    run: (m) =>
+      mapElement(m, elementId, (el) => {
+        const { x, y, w, h, z, rotation } = el.layout;
+        const mobile: LayoutBox = { x, y, w, h, z, rotation };
+        return {
+          ...el,
+          layout: {
+            ...el.layout,
+            breakpoints: { ...el.layout.breakpoints, mobile },
+          },
+        };
+      }),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Layout helpers (internal)
+// ---------------------------------------------------------------------------
+
+function resolveLayoutForDevice(layout: Layout, mobile: boolean): LayoutBox {
+  if (mobile && layout.breakpoints?.mobile) {
+    return { ...layout, ...layout.breakpoints.mobile };
+  }
+  return layout;
+}
+
+function applyLayoutPatch(
+  el: InvitationElement,
+  patch: Partial<LayoutBox>,
+  mobile: boolean,
+  _manifest: TemplateManifest,
+): InvitationElement {
+  if (!mobile) {
+    return { ...el, layout: { ...el.layout, ...patch } };
+  }
+  const existing = el.layout.breakpoints?.mobile ?? {};
+  return {
+    ...el,
+    layout: {
+      ...el.layout,
+      breakpoints: {
+        ...el.layout.breakpoints,
+        mobile: { ...existing, ...patch },
+      },
     },
   };
 }

@@ -15,7 +15,11 @@
  */
 
 import React, { useEffect } from 'react';
-import type { InvitationElement, InvitationMetadata } from '@lets-celebrate/shared';
+import type {
+  InvitationElement,
+  InvitationMetadata,
+  SizeLimit,
+} from '@lets-celebrate/shared';
 import { getTemplateDecors } from '@/templates/decors';
 import { zonedDateTimeToIso } from '@/lib/zonedTime';
 import { loadGoogleFont } from '@/lib/fonts';
@@ -44,6 +48,8 @@ export interface TemplateRendererProps {
    * Defaults to the decor registered for `metadata.meta.templateId`.
    */
   decors?: Record<string, SectionRendererProps['DecorOverlay']>;
+  /** Manifest size limits forwarded to DraggableElement (edit mode only). */
+  sizeLimits?: Record<string, SizeLimit>;
   className?: string;
 }
 
@@ -61,6 +67,7 @@ export function TemplateRenderer({
   onStopEditing,
   labelFor,
   decors,
+  sizeLimits,
   className,
 }: TemplateRendererProps) {
   const { theme, sections, eventData } = metadata;
@@ -126,6 +133,7 @@ export function TemplateRenderer({
               onTextChange={onTextChange}
               onStopEditing={onStopEditing}
               labelFor={labelFor}
+              sizeLimits={sizeLimits}
               DecorOverlay={
                 templateDecors?.[section.id] ??
                 templateDecors?.[section.type] ??

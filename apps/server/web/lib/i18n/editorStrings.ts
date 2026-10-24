@@ -74,6 +74,43 @@ export interface EditorStrings {
   otherElementHint: string;
   elementToolbar: string;
 
+  // Layout / drag-resize panel
+  layoutPosition: string;
+  layoutSize: string;
+  layoutRotation: string;
+  layoutZOrder: string;
+  layoutBringForward: string;
+  layoutSendBackward: string;
+  layoutAlignTitle: string;
+  layoutAlignLeft: string;
+  layoutAlignHCenter: string;
+  layoutAlignRight: string;
+  layoutAlignTop: string;
+  layoutAlignVCenter: string;
+  layoutAlignBottom: string;
+  layoutMobileOverride: string;
+  layoutCopyDesktop: string;
+  layoutCopyDesktopDone: string;
+  layoutMoveLocked: string;
+  layoutResizeLocked: string;
+  layoutSizeLimit: string;
+  posX: string;
+  posY: string;
+  posW: string;
+  posH: string;
+
+  // Sections panel actions
+  sectionMoveUp: string;
+  sectionMoveDown: string;
+  sectionShowHide: string;
+  sectionDuplicate: string;
+  sectionDelete: string;
+  sectionDeleteConfirm: string;
+  sectionAddTitle: string;
+  sectionAddButton: string;
+  sectionMaxInstances: string;
+  sectionLockedHint: string;
+
   // Colour field
   customColour: string;
   hexValue: string;
@@ -225,8 +262,43 @@ const en: EditorStrings = {
   iconFixed: 'This icon is fixed by the template.',
   sectionBackground: 'Background colour',
   sectionBackgroundFixed: 'This section uses an image or gradient background.',
-  otherElementHint: 'Image tools and layout controls arrive in later steps.',
+  otherElementHint: 'Select an image or moveable element to see layout controls.',
   elementToolbar: 'Text formatting',
+
+  layoutPosition: 'Position',
+  layoutSize: 'Size',
+  layoutRotation: 'Rotation',
+  layoutZOrder: 'Layer order',
+  layoutBringForward: 'Bring forward',
+  layoutSendBackward: 'Send backward',
+  layoutAlignTitle: 'Align',
+  layoutAlignLeft: 'Align left',
+  layoutAlignHCenter: 'Centre horizontally',
+  layoutAlignRight: 'Align right',
+  layoutAlignTop: 'Align top',
+  layoutAlignVCenter: 'Centre vertically',
+  layoutAlignBottom: 'Align bottom',
+  layoutMobileOverride: 'Mobile override',
+  layoutCopyDesktop: 'Copy desktop layout to mobile',
+  layoutCopyDesktopDone: 'Desktop layout copied to mobile.',
+  layoutMoveLocked: 'This element cannot be moved.',
+  layoutResizeLocked: 'This element cannot be resized.',
+  layoutSizeLimit: 'Size is outside the allowed range for this element.',
+  posX: 'X',
+  posY: 'Y',
+  posW: 'W',
+  posH: 'H',
+
+  sectionMoveUp: 'Move up',
+  sectionMoveDown: 'Move down',
+  sectionShowHide: 'Show / hide',
+  sectionDuplicate: 'Duplicate',
+  sectionDelete: 'Delete section',
+  sectionDeleteConfirm: 'Delete',
+  sectionAddTitle: 'Add section',
+  sectionAddButton: 'Add',
+  sectionMaxInstances: 'This template only allows one of this section type.',
+  sectionLockedHint: 'This section is required by the template and cannot be removed.',
 
   customColour: 'Custom colour',
   hexValue: 'Hex value',
@@ -311,6 +383,11 @@ const en: EditorStrings = {
     scheduleFull: 'This template has no room for more schedule items.',
     invalid: 'That change would make the invitation invalid, so it was not applied.',
     notFound: 'That item no longer exists.',
+    locked: 'This section is locked and cannot be changed.',
+    maxInstances: 'You have reached the maximum number of this section type.',
+    moveLocked: 'This element cannot be moved.',
+    resizeLocked: 'This element cannot be resized.',
+    sizeLimitViolation: 'That size is outside the allowed range.',
   },
 
   tourSkip: 'Skip tour',
@@ -426,8 +503,43 @@ const hi: EditorStrings = {
   iconFixed: 'यह आइकन टेम्पलेट द्वारा तय है।',
   sectionBackground: 'पृष्ठभूमि का रंग',
   sectionBackgroundFixed: 'इस सेक्शन में चित्र या ग्रेडिएंट पृष्ठभूमि है।',
-  otherElementHint: 'चित्र टूल और लेआउट नियंत्रण बाद के चरणों में आएँगे।',
+  otherElementHint: 'लेआउट नियंत्रण देखने के लिए कोई तत्व चुनें।',
   elementToolbar: 'टेक्स्ट फ़ॉर्मैटिंग',
+
+  layoutPosition: 'स्थान',
+  layoutSize: 'आकार',
+  layoutRotation: 'घुमाव',
+  layoutZOrder: 'परत क्रम',
+  layoutBringForward: 'आगे लाएँ',
+  layoutSendBackward: 'पीछे भेजें',
+  layoutAlignTitle: 'संरेखित करें',
+  layoutAlignLeft: 'बाएँ संरेखित करें',
+  layoutAlignHCenter: 'क्षैतिज केंद्र',
+  layoutAlignRight: 'दाएँ संरेखित करें',
+  layoutAlignTop: 'ऊपर संरेखित करें',
+  layoutAlignVCenter: 'ऊर्ध्वाधर केंद्र',
+  layoutAlignBottom: 'नीचे संरेखित करें',
+  layoutMobileOverride: 'मोबाइल ओवरराइड',
+  layoutCopyDesktop: 'डेस्कटॉप लेआउट मोबाइल पर कॉपी करें',
+  layoutCopyDesktopDone: 'डेस्कटॉप लेआउट मोबाइल पर कॉपी किया गया।',
+  layoutMoveLocked: 'इस तत्व को हिलाया नहीं जा सकता।',
+  layoutResizeLocked: 'इस तत्व का आकार नहीं बदला जा सकता।',
+  layoutSizeLimit: 'यह आकार अनुमत सीमा से बाहर है।',
+  posX: 'X',
+  posY: 'Y',
+  posW: 'चौ',
+  posH: 'ऊँ',
+
+  sectionMoveUp: 'ऊपर जाएँ',
+  sectionMoveDown: 'नीचे जाएँ',
+  sectionShowHide: 'दिखाएँ / छुपाएँ',
+  sectionDuplicate: 'डुप्लीकेट',
+  sectionDelete: 'सेक्शन हटाएँ',
+  sectionDeleteConfirm: 'हटाएँ',
+  sectionAddTitle: 'सेक्शन जोड़ें',
+  sectionAddButton: 'जोड़ें',
+  sectionMaxInstances: 'टेम्पलेट इस प्रकार का केवल एक सेक्शन अनुमति देता है।',
+  sectionLockedHint: 'यह सेक्शन टेम्पलेट द्वारा आवश्यक है और हटाया नहीं जा सकता।',
 
   customColour: 'अपना रंग',
   hexValue: 'हेक्स मान',
@@ -512,6 +624,11 @@ const hi: EditorStrings = {
     scheduleFull: 'इस टेम्पलेट में कार्यक्रम सूची के और आइटम के लिए जगह नहीं है।',
     invalid: 'यह बदलाव निमंत्रण को अमान्य कर देता, इसलिए लागू नहीं किया गया।',
     notFound: 'वह आइटम अब मौजूद नहीं है।',
+    locked: 'यह सेक्शन लॉक है और बदला नहीं जा सकता।',
+    maxInstances: 'इस प्रकार के सेक्शन की अधिकतम संख्या पहुँच गई है।',
+    moveLocked: 'इस तत्व को हिलाया नहीं जा सकता।',
+    resizeLocked: 'इस तत्व का आकार नहीं बदला जा सकता।',
+    sizeLimitViolation: 'वह आकार अनुमत सीमा से बाहर है।',
   },
 
   tourSkip: 'टूर छोड़ें',
@@ -628,8 +745,44 @@ const de: EditorStrings = {
   iconFixed: 'Dieses Symbol ist von der Vorlage festgelegt.',
   sectionBackground: 'Hintergrundfarbe',
   sectionBackgroundFixed: 'Dieser Abschnitt hat einen Bild- oder Verlaufshintergrund.',
-  otherElementHint: 'Bildwerkzeuge und Layout-Steuerung folgen in späteren Schritten.',
+  otherElementHint: 'Wählen Sie ein Element aus, um Layout-Steuerelemente zu sehen.',
   elementToolbar: 'Textformatierung',
+
+  layoutPosition: 'Position',
+  layoutSize: 'Größe',
+  layoutRotation: 'Drehung',
+  layoutZOrder: 'Ebenenreihenfolge',
+  layoutBringForward: 'In den Vordergrund',
+  layoutSendBackward: 'In den Hintergrund',
+  layoutAlignTitle: 'Ausrichten',
+  layoutAlignLeft: 'Links ausrichten',
+  layoutAlignHCenter: 'Horizontal zentrieren',
+  layoutAlignRight: 'Rechts ausrichten',
+  layoutAlignTop: 'Oben ausrichten',
+  layoutAlignVCenter: 'Vertikal zentrieren',
+  layoutAlignBottom: 'Unten ausrichten',
+  layoutMobileOverride: 'Mobil-Überschreibung',
+  layoutCopyDesktop: 'Desktop-Layout auf Mobil kopieren',
+  layoutCopyDesktopDone: 'Desktop-Layout auf Mobil kopiert.',
+  layoutMoveLocked: 'Dieses Element kann nicht verschoben werden.',
+  layoutResizeLocked: 'Dieses Element kann nicht skaliert werden.',
+  layoutSizeLimit: 'Die Größe liegt außerhalb des erlaubten Bereichs.',
+  posX: 'X',
+  posY: 'Y',
+  posW: 'B',
+  posH: 'H',
+
+  sectionMoveUp: 'Nach oben',
+  sectionMoveDown: 'Nach unten',
+  sectionShowHide: 'Anzeigen / ausblenden',
+  sectionDuplicate: 'Duplizieren',
+  sectionDelete: 'Abschnitt löschen',
+  sectionDeleteConfirm: 'Löschen',
+  sectionAddTitle: 'Abschnitt hinzufügen',
+  sectionAddButton: 'Hinzufügen',
+  sectionMaxInstances: 'Die Vorlage erlaubt nur einen Abschnitt dieses Typs.',
+  sectionLockedHint:
+    'Dieser Abschnitt wird von der Vorlage benötigt und kann nicht entfernt werden.',
 
   customColour: 'Eigene Farbe',
   hexValue: 'Hex-Wert',
@@ -715,6 +868,11 @@ const de: EditorStrings = {
     invalid:
       'Diese Änderung würde die Einladung ungültig machen und wurde nicht übernommen.',
     notFound: 'Dieses Element existiert nicht mehr.',
+    locked: 'Dieser Abschnitt ist gesperrt.',
+    maxInstances: 'Die maximale Anzahl dieses Abschnittstyps ist erreicht.',
+    moveLocked: 'Dieses Element kann nicht verschoben werden.',
+    resizeLocked: 'Dieses Element kann nicht skaliert werden.',
+    sizeLimitViolation: 'Diese Größe liegt außerhalb des erlaubten Bereichs.',
   },
 
   tourSkip: 'Tour überspringen',
@@ -830,9 +988,43 @@ const es: EditorStrings = {
   iconFixed: 'Este icono lo fija la plantilla.',
   sectionBackground: 'Color de fondo',
   sectionBackgroundFixed: 'Esta sección usa un fondo de imagen o degradado.',
-  otherElementHint:
-    'Las herramientas de imagen y de diseño llegarán en pasos posteriores.',
+  otherElementHint: 'Selecciona un elemento para ver los controles de diseño.',
   elementToolbar: 'Formato de texto',
+
+  layoutPosition: 'Posición',
+  layoutSize: 'Tamaño',
+  layoutRotation: 'Rotación',
+  layoutZOrder: 'Orden de capa',
+  layoutBringForward: 'Traer adelante',
+  layoutSendBackward: 'Enviar atrás',
+  layoutAlignTitle: 'Alinear',
+  layoutAlignLeft: 'Alinear a la izquierda',
+  layoutAlignHCenter: 'Centrar horizontalmente',
+  layoutAlignRight: 'Alinear a la derecha',
+  layoutAlignTop: 'Alinear arriba',
+  layoutAlignVCenter: 'Centrar verticalmente',
+  layoutAlignBottom: 'Alinear abajo',
+  layoutMobileOverride: 'Ajuste móvil',
+  layoutCopyDesktop: 'Copiar diseño de escritorio al móvil',
+  layoutCopyDesktopDone: 'Diseño de escritorio copiado al móvil.',
+  layoutMoveLocked: 'Este elemento no se puede mover.',
+  layoutResizeLocked: 'Este elemento no se puede redimensionar.',
+  layoutSizeLimit: 'El tamaño está fuera del rango permitido.',
+  posX: 'X',
+  posY: 'Y',
+  posW: 'An',
+  posH: 'Al',
+
+  sectionMoveUp: 'Subir',
+  sectionMoveDown: 'Bajar',
+  sectionShowHide: 'Mostrar / ocultar',
+  sectionDuplicate: 'Duplicar',
+  sectionDelete: 'Eliminar sección',
+  sectionDeleteConfirm: 'Eliminar',
+  sectionAddTitle: 'Agregar sección',
+  sectionAddButton: 'Agregar',
+  sectionMaxInstances: 'La plantilla solo permite un tipo de sección de este tipo.',
+  sectionLockedHint: 'Esta sección es requerida por la plantilla y no se puede eliminar.',
 
   customColour: 'Color personalizado',
   hexValue: 'Valor hexadecimal',
@@ -919,6 +1111,11 @@ const es: EditorStrings = {
     scheduleFull: 'Esta plantilla no tiene espacio para más elementos del programa.',
     invalid: 'Ese cambio dejaría la invitación no válida, así que no se aplicó.',
     notFound: 'Ese elemento ya no existe.',
+    locked: 'Esta sección está bloqueada.',
+    maxInstances: 'Se ha alcanzado el máximo de este tipo de sección.',
+    moveLocked: 'Este elemento no se puede mover.',
+    resizeLocked: 'Este elemento no se puede redimensionar.',
+    sizeLimitViolation: 'Ese tamaño está fuera del rango permitido.',
   },
 
   tourSkip: 'Omitir recorrido',
@@ -1034,9 +1231,43 @@ const it: EditorStrings = {
   iconFixed: 'Questa icona è fissata dal modello.',
   sectionBackground: 'Colore di sfondo',
   sectionBackgroundFixed: 'Questa sezione usa uno sfondo con immagine o sfumatura.',
-  otherElementHint:
-    'Gli strumenti per le immagini e il layout arriveranno nei passaggi successivi.',
+  otherElementHint: 'Seleziona un elemento per vedere i controlli di layout.',
   elementToolbar: 'Formattazione del testo',
+
+  layoutPosition: 'Posizione',
+  layoutSize: 'Dimensione',
+  layoutRotation: 'Rotazione',
+  layoutZOrder: 'Ordine livello',
+  layoutBringForward: 'Porta avanti',
+  layoutSendBackward: 'Manda indietro',
+  layoutAlignTitle: 'Allinea',
+  layoutAlignLeft: 'Allinea a sinistra',
+  layoutAlignHCenter: 'Centra orizzontalmente',
+  layoutAlignRight: 'Allinea a destra',
+  layoutAlignTop: 'Allinea in alto',
+  layoutAlignVCenter: 'Centra verticalmente',
+  layoutAlignBottom: 'Allinea in basso',
+  layoutMobileOverride: 'Override mobile',
+  layoutCopyDesktop: 'Copia layout desktop su mobile',
+  layoutCopyDesktopDone: 'Layout desktop copiato su mobile.',
+  layoutMoveLocked: 'Questo elemento non può essere spostato.',
+  layoutResizeLocked: 'Questo elemento non può essere ridimensionato.',
+  layoutSizeLimit: 'La dimensione è fuori dal range consentito.',
+  posX: 'X',
+  posY: 'Y',
+  posW: 'L',
+  posH: 'A',
+
+  sectionMoveUp: 'Sposta su',
+  sectionMoveDown: 'Sposta giù',
+  sectionShowHide: 'Mostra / nascondi',
+  sectionDuplicate: 'Duplica',
+  sectionDelete: 'Elimina sezione',
+  sectionDeleteConfirm: 'Elimina',
+  sectionAddTitle: 'Aggiungi sezione',
+  sectionAddButton: 'Aggiungi',
+  sectionMaxInstances: 'Il modello consente solo una sezione di questo tipo.',
+  sectionLockedHint: 'Questa sezione è richiesta dal modello e non può essere rimossa.',
 
   customColour: 'Colore personalizzato',
   hexValue: 'Valore esadecimale',
@@ -1122,6 +1353,11 @@ const it: EditorStrings = {
     invalid:
       'Questa modifica renderebbe l’invito non valido, quindi non è stata applicata.',
     notFound: 'Questo elemento non esiste più.',
+    locked: 'Questa sezione è bloccata.',
+    maxInstances: 'È stato raggiunto il numero massimo di sezioni di questo tipo.',
+    moveLocked: 'Questo elemento non può essere spostato.',
+    resizeLocked: 'Questo elemento non può essere ridimensionato.',
+    sizeLimitViolation: 'La dimensione è fuori dal range consentito.',
   },
 
   tourSkip: 'Salta il tour',
@@ -1237,8 +1473,43 @@ const ar: EditorStrings = {
   iconFixed: 'هذه الأيقونة ثابتة في القالب.',
   sectionBackground: 'لون الخلفية',
   sectionBackgroundFixed: 'يستخدم هذا القسم خلفية من صورة أو تدرّج.',
-  otherElementHint: 'ستتوفر أدوات الصور وعناصر التحكم بالتخطيط في خطوات لاحقة.',
+  otherElementHint: 'حدد عنصراً لرؤية عناصر التحكم في التخطيط.',
   elementToolbar: 'تنسيق النص',
+
+  layoutPosition: 'الموضع',
+  layoutSize: 'الحجم',
+  layoutRotation: 'الدوران',
+  layoutZOrder: 'ترتيب الطبقة',
+  layoutBringForward: 'إلى الأمام',
+  layoutSendBackward: 'إلى الخلف',
+  layoutAlignTitle: 'محاذاة',
+  layoutAlignLeft: 'محاذاة لليسار',
+  layoutAlignHCenter: 'توسيط أفقي',
+  layoutAlignRight: 'محاذاة لليمين',
+  layoutAlignTop: 'محاذاة للأعلى',
+  layoutAlignVCenter: 'توسيط عمودي',
+  layoutAlignBottom: 'محاذاة للأسفل',
+  layoutMobileOverride: 'تجاوز الجوال',
+  layoutCopyDesktop: 'نسخ تخطيط سطح المكتب إلى الجوال',
+  layoutCopyDesktopDone: 'تم نسخ تخطيط سطح المكتب إلى الجوال.',
+  layoutMoveLocked: 'لا يمكن تحريك هذا العنصر.',
+  layoutResizeLocked: 'لا يمكن تغيير حجم هذا العنصر.',
+  layoutSizeLimit: 'الحجم خارج النطاق المسموح به.',
+  posX: 'X',
+  posY: 'Y',
+  posW: 'ع',
+  posH: 'ط',
+
+  sectionMoveUp: 'تحريك للأعلى',
+  sectionMoveDown: 'تحريك للأسفل',
+  sectionShowHide: 'إظهار / إخفاء',
+  sectionDuplicate: 'تكرار',
+  sectionDelete: 'حذف القسم',
+  sectionDeleteConfirm: 'حذف',
+  sectionAddTitle: 'إضافة قسم',
+  sectionAddButton: 'إضافة',
+  sectionMaxInstances: 'يسمح القالب بنوع واحد فقط من هذا القسم.',
+  sectionLockedHint: 'هذا القسم مطلوب من القالب ولا يمكن إزالته.',
 
   customColour: 'لون مخصص',
   hexValue: 'قيمة Hex',
@@ -1323,6 +1594,11 @@ const ar: EditorStrings = {
     scheduleFull: 'لا يتسع هذا القالب لمزيد من بنود البرنامج.',
     invalid: 'سيجعل هذا التغيير الدعوة غير صالحة، لذلك لم يُطبَّق.',
     notFound: 'هذا العنصر لم يعد موجوداً.',
+    locked: 'هذا القسم مقفل ولا يمكن تغييره.',
+    maxInstances: 'تم الوصول إلى الحد الأقصى من هذا النوع من الأقسام.',
+    moveLocked: 'لا يمكن تحريك هذا العنصر.',
+    resizeLocked: 'لا يمكن تغيير حجم هذا العنصر.',
+    sizeLimitViolation: 'الحجم خارج النطاق المسموح به.',
   },
 
   tourSkip: 'تخطي الجولة',

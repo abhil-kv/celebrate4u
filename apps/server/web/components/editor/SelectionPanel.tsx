@@ -1,9 +1,10 @@
 'use client';
 
-// Properties for the current selection: text styling, button label, icon, section background.
+// Properties for the current selection: text styling, button label, icon, section background,
+// layout (position, size, rotation, z-order, alignment) and mobile override.
 
-import { useId, useMemo } from 'react';
-import type { InvitationElement } from '@lets-celebrate/shared';
+import { useId, useMemo, useState } from 'react';
+import type { InvitationElement, LayoutBox } from '@lets-celebrate/shared';
 import {
   editText,
   findElement,
@@ -12,6 +13,13 @@ import {
   setButtonLabel,
   setIcon,
   setSectionBackgroundColor,
+  moveElement,
+  resizeElement,
+  rotateElement,
+  setElementZ,
+  alignElement,
+  copyDesktopToMobile,
+  type AlignTarget,
 } from '@/lib/editor/commands';
 import { fontWeights } from '@/lib/fonts';
 import {
@@ -23,7 +31,8 @@ import {
   toggledWeight,
 } from '@/lib/editor/textStyle';
 import { useEditorStrings } from '@/lib/i18n/useEditorStrings';
-import { useEditor } from './EditorContext';
+import { useEditor, useEditorApi } from './EditorContext';
+import { resolveLayout } from '../template/SectionRenderer';
 import {
   ColorField,
   Field,
@@ -81,6 +90,196 @@ function SectionProps({ sectionId }: { sectionId: string }) {
         )}
       </Group>
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Layout panel (position / size / rotation / z-order / align / mobile)
+// ---------------------------------------------------------------------------
+
+function LayoutPanel({ element }: { element: InvitationElement }) {
+  const { s } = useEditorStrings();
+  const api = useEditorApi();
+  const device = useEditor((st) => st.device);
+  const isMobile = device === 'mobile';
+
+  const layout: LayoutBox = resolveLayout(element, isMobile);
+  const manifest = useEditor((st) => st.manifest);
+
+  const canMove = element.editable.move;
+  const canResize = element.editable.resize;
+
+  const limits =
+    (element.slot && manifest.slotSizeLimits?.[element.slot]) ||
+    manifest.sizeLimits[element.kind];
+
+  const [copyDone, setCopyDone] = useState(false);
+
+  function dispatch(cmd: Parameters<ReturnType<typeof api.getState>['dispatch']>[0]) {
+    api.getState().dispatch(cmd);
+  }
+
+  const alignButtons: { target: AlignTarget; label: string; glyph: string }[] = [
+    { target: 'left', label: s.layoutAlignLeft, glyph: '⬤' },
+    { target: 'hcenter', label: s.layoutAlignHCenter, glyph: '◎' },
+    { target: 'right', label: s.layoutAlignRight, glyph: '◉' },
+    { target: 'top', label: s.layoutAlignTop, glyph: '⬆' },
+    { target: 'vcenter', label: s.layoutAlignVCenter, glyph: '⬕' },
+    { target: 'bottom', label: s.layoutAlignBottom, glyph: '⬇' },
+  ];
+
+  return (
+    <>
+      {/* Position + Size */}
+      {(canMove || canResize) && (
+        <Group title={`${s.layoutPosition} / ${s.layoutSize}`}>
+          <div className="grid grid-cols-4 gap-2">
+            <NumberField
+              label={s.posX}
+              value={Math.round(layout.x * 10) / 10}
+              min={-50}
+              max={150}
+              step={0.5}
+              disabled={!canMove}
+              onCommit={(v) => dispatch(moveElement(element.id, v, layout.y, isMobile))}
+            />
+            <NumberField
+              label={s.posY}
+              value={Math.round(layout.y * 10) / 10}
+              min={-50}
+              max={150}
+              step={0.5}
+              disabled={!canMove}
+              onCommit={(v) => dispatch(moveElement(element.id, layout.x, v, isMobile))}
+            />
+            <NumberField
+              label={s.posW}
+              value={Math.round(layout.w * 10) / 10}
+              min={limits?.minW ?? 1}
+              max={limits?.maxW ?? 200}
+              step={0.5}
+              disabled={!canResize}
+              onCommit={(v) =>
+                dispatch(
+                  resizeElement(element.id, layout.x, layout.y, v, layout.h, isMobile),
+                )
+              }
+            />
+            <NumberField
+              label={s.posH}
+              value={Math.round(layout.h * 10) / 10}
+              min={limits?.minH ?? 1}
+              max={limits?.maxH ?? 200}
+              step={0.5}
+              disabled={!canResize}
+              onCommit={(v) =>
+                dispatch(
+                  resizeElement(element.id, layout.x, layout.y, layout.w, v, isMobile),
+                )
+              }
+            />
+          </div>
+          {!canMove && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {s.layoutMoveLocked}
+            </p>
+          )}
+          {!canResize && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {s.layoutResizeLocked}
+            </p>
+          )}
+        </Group>
+      )}
+
+      {/* Rotation */}
+      {canMove && (
+        <Group title={s.layoutRotation}>
+          <NumberField
+            label={s.layoutRotation}
+            value={Math.round(layout.rotation)}
+            min={-360}
+            max={360}
+            step={1}
+            onCommit={(v) => dispatch(rotateElement(element.id, v, isMobile))}
+          />
+        </Group>
+      )}
+
+      {/* Z-order */}
+      <Group title={s.layoutZOrder}>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => dispatch(setElementZ(element.id, layout.z + 1))}
+            className="flex-1 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
+          >
+            {s.layoutBringForward}
+          </button>
+          <button
+            type="button"
+            onClick={() => dispatch(setElementZ(element.id, Math.max(0, layout.z - 1)))}
+            className="flex-1 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
+          >
+            {s.layoutSendBackward}
+          </button>
+        </div>
+      </Group>
+
+      {/* Alignment */}
+      {canMove && (
+        <Group title={s.layoutAlignTitle}>
+          <div
+            role="group"
+            aria-label={s.layoutAlignTitle}
+            className="flex flex-wrap gap-1"
+          >
+            {alignButtons.map((a) => (
+              <button
+                key={a.target}
+                type="button"
+                aria-label={a.label}
+                title={a.label}
+                onClick={() => dispatch(alignElement(element.id, a.target, isMobile))}
+                className="flex h-7 w-7 items-center justify-center rounded border border-gray-300 bg-white text-sm hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
+              >
+                {a.glyph}
+              </button>
+            ))}
+          </div>
+        </Group>
+      )}
+
+      {/* Mobile override */}
+      {manifest.supportsMobileLayout && (
+        <Group title={s.layoutMobileOverride}>
+          {isMobile ? (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {s.layoutMobileOverride}
+            </p>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  dispatch(copyDesktopToMobile(element.id));
+                  setCopyDone(true);
+                  setTimeout(() => setCopyDone(false), 2500);
+                }}
+                className="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600 dark:border-gray-700 dark:bg-gray-800"
+              >
+                {s.layoutCopyDesktop}
+              </button>
+              {copyDone && (
+                <p className="text-xs text-green-700 dark:text-green-400" role="status">
+                  {s.layoutCopyDesktopDone}
+                </p>
+              )}
+            </>
+          )}
+        </Group>
+      )}
+    </>
   );
 }
 
@@ -153,9 +352,17 @@ function ElementProps({ element }: { element: InvitationElement }) {
         />
       )}
 
-      {!isStyled && element.kind !== 'icon' && (
-        <p className="text-sm text-gray-600 dark:text-gray-400">{s.otherElementHint}</p>
+      {/* Layout panel for moveable / resizable elements */}
+      {(element.editable.move || element.editable.resize) && (
+        <LayoutPanel element={element} />
       )}
+
+      {!isStyled &&
+        element.kind !== 'icon' &&
+        !element.editable.move &&
+        !element.editable.resize && (
+          <p className="text-sm text-gray-600 dark:text-gray-400">{s.otherElementHint}</p>
+        )}
     </div>
   );
 }

@@ -11,18 +11,30 @@
  *   - Background can be a colour, image or gradient.
  *   - Scroll-reveal animation is applied to the section box via framer-motion.
  *
+ * STEP 8 additions:
+ *   - In edit mode, elements with editable.move or editable.resize are wrapped in
+ *     DraggableElement (react-rnd) for drag/resize/rotate.
+ *   - Snap guides rendered during drag via SnapGuides.
+ *   - The section box is measured with a ResizeObserver so px ↔ % conversions work.
+ *
  * Section visibility: invisible sections are not rendered (the TemplateRenderer handles that).
  */
 
-import React from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import type { Section, InvitationElement, LayoutBox } from '@lets-celebrate/shared';
+import type {
+  Section,
+  InvitationElement,
+  LayoutBox,
+  SizeLimit,
+} from '@lets-celebrate/shared';
 import { TextElement } from './elements/TextElement';
 import { ImageElement } from './elements/ImageElement';
 import { ButtonElement } from './elements/ButtonElement';
 import { DividerElement } from './elements/DividerElement';
 import { IconElement } from './elements/IconElement';
 import { CountdownElement } from './elements/CountdownElement';
+import { DraggableElement } from '@/components/editor/DraggableElement';
 
 /** Props handed to a template's decorative overlay for one section. */
 export interface DecorOverlayProps {
@@ -51,6 +63,11 @@ export interface SectionRendererProps {
   labelFor?: (element: InvitationElement) => string;
   /** Decorative overlay component unique to a template (borders, particles, etc.) */
   DecorOverlay?: React.ComponentType<DecorOverlayProps>;
+  /**
+   * Manifest size limits per element kind (passed from Canvas for DraggableElement).
+   * Keyed by element kind or slot.
+   */
+  sizeLimits?: Record<string, SizeLimit>;
 }
 
 /** Resolve the layout for the current device, merging mobile override when applicable. */
@@ -97,10 +114,26 @@ export function SectionRenderer({
   onStopEditing,
   labelFor,
   DecorOverlay,
+  sizeLimits,
 }: SectionRendererProps) {
   const prefersReduced = useReducedMotion();
   const isEdit = mode === 'edit';
   const isMobile = device === 'mobile';
+
+  // Measure the section box in pixels so DraggableElement can convert % ↔ px.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [boxSize, setBoxSize] = useState({ w: 0, h: 0 });
+
+  useEffect(() => {
+    if (!isEdit) return;
+    const el = boxRef.current;
+    if (!el) return;
+    const update = () => setBoxSize({ w: el.offsetWidth, h: el.offsetHeight });
+    update();
+    const obs = new ResizeObserver(update);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [isEdit]);
 
   const aspectRatio = isMobile
     ? (section.mobileAspectRatio ?? section.aspectRatio)
@@ -145,6 +178,7 @@ export function SectionRenderer({
 
   return (
     <motion.div
+      ref={boxRef}
       style={sectionStyle}
       initial={isEdit ? false : 'hidden'}
       whileInView="visible"
@@ -163,6 +197,54 @@ export function SectionRenderer({
       {/* Elements */}
       {sorted.map((el) => {
         const layout = resolveLayout(el, isMobile);
+        const isSelected = selectedElementId === el.id;
+        const editing = isEdit && editingElementId === el.id;
+
+        // In edit mode with a measured box, use DraggableElement for moveable elements.
+        const useDraggable =
+          isEdit && boxSize.w > 0 && (el.editable.move || el.editable.resize);
+
+        if (useDraggable) {
+          const siblingLayouts = section.elements
+            .filter((e) => e.id !== el.id)
+            .map((e) => resolveLayout(e, isMobile));
+
+          const limit: SizeLimit | undefined =
+            el.slot && sizeLimits?.[el.slot]
+              ? sizeLimits[el.slot]
+              : el.kind in (sizeLimits ?? {})
+                ? sizeLimits![el.kind as keyof typeof sizeLimits]
+                : undefined;
+
+          return (
+            <DraggableElement
+              key={el.id}
+              element={el}
+              layout={layout}
+              mobile={isMobile}
+              sectionW={boxSize.w}
+              sectionH={boxSize.h}
+              siblings={siblingLayouts}
+              sizeLimits={limit}
+              isSelected={isSelected}
+              onSelect={() => onSelectElement?.(el.id)}
+            >
+              {renderElementContent(el, {
+                mode,
+                isSelected,
+                editing,
+                onSelectElement,
+                onEditElement,
+                onTextChange,
+                onStopEditing,
+                labelFor,
+                targetDate,
+              })}
+            </DraggableElement>
+          );
+        }
+
+        // Fallback: static absolute placement (view mode, or non-draggable element).
         const elStyle: React.CSSProperties = {
           position: 'absolute',
           left: `${layout.x}%`,
@@ -173,17 +255,7 @@ export function SectionRenderer({
           transform: layout.rotation ? `rotate(${layout.rotation}deg)` : undefined,
         };
 
-        const isSelected = selectedElementId === el.id;
-
-        const commonProps = {
-          element: el,
-          mode,
-          onSelect: onSelectElement,
-          isSelected,
-        };
-
-        // Edit mode: every element is a keyboard-reachable target (Tab, Enter/Space selects,
-        // Enter on selected text edits). Mouse handling stays on the element components.
+        // Edit mode: every element is a keyboard-reachable target
         const editA11y: React.HTMLAttributes<HTMLDivElement> = isEdit
           ? {
               tabIndex: 0,
@@ -206,8 +278,6 @@ export function SectionRenderer({
             }
           : {};
 
-        const editing = isEdit && editingElementId === el.id;
-
         return (
           <div
             key={el.id}
@@ -215,25 +285,63 @@ export function SectionRenderer({
             data-element-wrapper={el.id}
             {...(editing ? {} : editA11y)}
           >
-            {el.kind === 'text' && (
-              <TextElement
-                {...commonProps}
-                editing={editing}
-                onChange={onTextChange}
-                onStopEditing={onStopEditing}
-                editLabel={labelFor?.(el)}
-              />
-            )}
-            {el.kind === 'image' && <ImageElement {...commonProps} />}
-            {el.kind === 'button' && <ButtonElement {...commonProps} />}
-            {el.kind === 'divider' && <DividerElement {...commonProps} />}
-            {el.kind === 'icon' && <IconElement {...commonProps} />}
-            {el.kind === 'countdown' && (
-              <CountdownElement {...commonProps} targetDate={targetDate} />
-            )}
+            {renderElementContent(el, {
+              mode,
+              isSelected,
+              editing,
+              onSelectElement,
+              onEditElement,
+              onTextChange,
+              onStopEditing,
+              labelFor,
+              targetDate,
+            })}
           </div>
         );
       })}
     </motion.div>
   );
+}
+
+// ---------------------------------------------------------------------------
+// Element content renderer (shared between draggable and static paths)
+// ---------------------------------------------------------------------------
+
+interface RenderContext {
+  mode: 'edit' | 'view';
+  isSelected: boolean;
+  editing: boolean;
+  onSelectElement?: (id: string) => void;
+  onEditElement?: (id: string) => void;
+  onTextChange?: (id: string, value: string) => void;
+  onStopEditing?: () => void;
+  labelFor?: (element: InvitationElement) => string;
+  targetDate?: string;
+}
+
+function renderElementContent(el: InvitationElement, ctx: RenderContext) {
+  const commonProps = {
+    element: el,
+    mode: ctx.mode,
+    onSelect: ctx.onSelectElement,
+    isSelected: ctx.isSelected,
+  };
+
+  if (el.kind === 'text')
+    return (
+      <TextElement
+        {...commonProps}
+        editing={ctx.editing}
+        onChange={ctx.onTextChange}
+        onStopEditing={ctx.onStopEditing}
+        editLabel={ctx.labelFor?.(el)}
+      />
+    );
+  if (el.kind === 'image') return <ImageElement {...commonProps} />;
+  if (el.kind === 'button') return <ButtonElement {...commonProps} />;
+  if (el.kind === 'divider') return <DividerElement {...commonProps} />;
+  if (el.kind === 'icon') return <IconElement {...commonProps} />;
+  if (el.kind === 'countdown')
+    return <CountdownElement {...commonProps} targetDate={ctx.targetDate} />;
+  return null;
 }

@@ -4,7 +4,7 @@
 // and zoom, with a floating text toolbar over the selected element.
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { Device, InvitationElement } from '@lets-celebrate/shared';
+import type { Device, InvitationElement, SizeLimit } from '@lets-celebrate/shared';
 import { TemplateRenderer } from '@/components/template';
 import { editText, findElement } from '@/lib/editor/commands';
 import { ZOOM_MAX, ZOOM_MIN } from '@/lib/editor/store';
@@ -26,10 +26,22 @@ export function Canvas() {
   const { s, format } = useEditorStrings();
   const api = useEditorApi();
   const metadata = useEditor((st) => st.metadata);
+  const manifest = useEditor((st) => st.manifest);
   const device = useEditor((st) => st.device);
   const zoom = useEditor((st) => st.zoom);
   const selection = useEditor((st) => st.selection);
   const editingElementId = useEditor((st) => st.editingElementId);
+
+  // Build a merged size-limits map: kind → SizeLimit + slot overrides
+  const sizeLimits = useMemo<Record<string, SizeLimit>>(() => {
+    const out: Record<string, SizeLimit> = {
+      ...(manifest.sizeLimits as Record<string, SizeLimit>),
+    };
+    if (manifest.slotSizeLimits) {
+      Object.assign(out, manifest.slotSizeLimits);
+    }
+    return out;
+  }, [manifest.sizeLimits, manifest.slotSizeLimits]);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -138,6 +150,7 @@ export function Canvas() {
                 onTextChange={(id, value) => api.getState().dispatch(editText(id, value))}
                 onStopEditing={() => api.getState().stopEditing()}
                 labelFor={labelFor}
+                sizeLimits={sizeLimits}
               />
             </div>
             {selectedText && (
