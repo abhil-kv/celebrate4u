@@ -17,6 +17,8 @@ import { ensureCsrfCookie, verifyCsrf } from './middleware/csrf.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { healthRouter } from './api/health.js';
 import { createAuthRouter, type AuthRouterOptions } from './api/auth.js';
+import { createCatalogRouter } from './api/catalog.js';
+import { createDraftsRouter } from './api/drafts.js';
 
 export interface CreateAppOptions {
   dev: boolean;
@@ -82,6 +84,8 @@ export function createApp({ dev, auth, fallback }: CreateAppOptions): Express {
 
   app.use('/api/health', healthRouter);
   app.use('/api', verifyCsrf, createAuthRouter(auth));
+  app.use('/api', createCatalogRouter());
+  app.use('/api/drafts', verifyCsrf, createDraftsRouter());
 
   // Unknown /api routes get JSON 404 instead of falling through to Next.
   app.use('/api', (_req, res) => {

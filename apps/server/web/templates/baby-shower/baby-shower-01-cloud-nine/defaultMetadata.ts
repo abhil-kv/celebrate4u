@@ -13,7 +13,7 @@ import {
   footerSection,
   venueSection,
   metaSkeleton,
-} from '@/templates/_shared/factory';
+} from '../../_shared/factory';
 
 export function createDefaultMetadata(draftId: string): InvitationMetadata {
   return {

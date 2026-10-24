@@ -23,7 +23,7 @@ import {
   icon,
   countdown,
   metaSkeleton,
-} from '@/templates/_shared/factory';
+} from '../../_shared/factory';
 
 // ── Palette ─────────────────────────────────────────────────────────────────
 const BG = '#3B0910'; // background

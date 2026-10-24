@@ -1,0 +1,162 @@
+// apps/server/src/api/drafts.ts
+// POST /api/drafts, GET|PUT|DELETE /api/drafts/:id  (all require auth + ownership)
+
+import { Router, type Request } from 'express';
+import { Types, isValidObjectId } from 'mongoose';
+import {
+  createDraftSchema,
+  parseStoredMetadata,
+  updateDraftSchema,
+  validateMetadata,
+  type CreateDraftInput,
+  type CreateDraftResponse,
+  type DraftResponse,
+  type UpdateDraftInput,
+  type UpdateDraftResponse,
+} from '@lets-celebrate/shared';
+
+import { getTemplate, type TemplateEntry } from '../../web/templates/index.js';
+import { asyncHandler } from '../lib/asyncHandler.js';
+import { httpError } from '../lib/httpError.js';
+import { requireAuth } from '../middleware/requireAuth.js';
+import { validateBody } from '../middleware/validate.js';
+import { Draft, type DraftDoc } from '../models/Draft.js';
+
+function toDraftDto(draft: DraftDoc): DraftResponse {
+  // Stored documents go through migrate() so old drafts keep opening after a schema bump.
+  const parsed = parseStoredMetadata(draft.metadata);
+  if (!parsed.success) {
+    throw httpError(500, 'Stored draft is invalid', 'DRAFT_CORRUPT');
+  }
+  return {
+    draft: {
+      id: draft.id as string,
+      eventType: draft.eventType,
+      templateId: draft.templateId,
+      templateNo: draft.templateNo,
+      metadata: parsed.data,
+      updatedAt: draft.updatedAt.toISOString(),
+    },
+  };
+}
+
+/** Loads a draft owned by the caller. Unknown, malformed and foreign ids all give the same 404. */
+async function findOwnedDraft(req: Request): Promise<DraftDoc> {
+  const id = req.params.id;
+  const draft =
+    typeof id === 'string' && isValidObjectId(id)
+      ? await Draft.findOne({ _id: id, userId: req.user?._id })
+      : null;
+  if (!draft) throw httpError(404, 'Draft not found', 'NOT_FOUND');
+  return draft;
+}
+
+function resolveTemplate(input: CreateDraftInput): TemplateEntry {
+  let entry: TemplateEntry;
+  try {
+    entry = getTemplate(input.templateId);
+  } catch {
+    throw httpError(400, 'Unknown template', 'UNKNOWN_TEMPLATE');
+  }
+  if (entry.manifest.eventType !== input.eventType) {
+    throw httpError(
+      400,
+      'Template does not belong to this event type',
+      'TEMPLATE_MISMATCH',
+    );
+  }
+  return entry;
+}
+
+export function createDraftsRouter(): Router {
+  const router = Router();
+  router.use(requireAuth);
+
+  router.post(
+    '/',
+    validateBody(createDraftSchema),
+    asyncHandler(async (req, res) => {
+      const input = req.body as CreateDraftInput;
+      const entry = resolveTemplate(input);
+
+      // The metadata carries its own draftId, so allocate the id before building it.
+      const _id = new Types.ObjectId();
+      const metadata = entry.createDefaultMetadata(_id.toHexString());
+      const checked = validateMetadata(metadata);
+      if (!checked.success) {
+        throw httpError(500, 'Template default metadata is invalid', 'TEMPLATE_INVALID');
+      }
+
+      await Draft.create({
+        _id,
+        userId: req.user?._id,
+        eventType: entry.manifest.eventType,
+        templateId: entry.manifest.templateId,
+        templateNo: entry.manifest.templateNo,
+        metadata: checked.data,
+      });
+      const body: CreateDraftResponse = { draftId: _id.toHexString() };
+      res.status(201).json(body);
+    }),
+  );
+
+  router.get(
+    '/:id',
+    asyncHandler(async (req, res) => {
+      res.json(toDraftDto(await findOwnedDraft(req)));
+    }),
+  );
+
+  router.put(
+    '/:id',
+    validateBody(updateDraftSchema),
+    asyncHandler(async (req, res) => {
+      const draft = await findOwnedDraft(req);
+      const { metadata } = req.body as UpdateDraftInput;
+
+      const checked = validateMetadata(metadata);
+      if (!checked.success) {
+        res.status(400).json({
+          error: 'Validation failed',
+          issues: checked.issues.map((i) => ({
+            path: i.path.join('.'),
+            message: i.message,
+          })),
+        });
+        return;
+      }
+
+      // A draft can never change identity: the template and draft id are fixed at creation.
+      const { meta } = checked.data;
+      if (
+        meta.draftId !== draft.id ||
+        meta.eventType !== draft.eventType ||
+        meta.templateId !== draft.templateId ||
+        meta.templateNo !== draft.templateNo
+      ) {
+        throw httpError(
+          400,
+          'Metadata does not match this draft',
+          'DRAFT_IDENTITY_MISMATCH',
+        );
+      }
+
+      draft.metadata = checked.data;
+      draft.markModified('metadata');
+      await draft.save();
+      const body: UpdateDraftResponse = { updatedAt: draft.updatedAt.toISOString() };
+      res.json(body);
+    }),
+  );
+
+  router.delete(
+    '/:id',
+    asyncHandler(async (req, res) => {
+      const draft = await findOwnedDraft(req);
+      await draft.deleteOne();
+      res.status(204).end();
+    }),
+  );
+
+  return router;
+}

@@ -19,8 +19,9 @@ async function bootstrap() {
   await connectDb(env.MONGO_URI);
 
   // ── Next.js ──────────────────────────────────────────────────────────────
-  // `dir` is relative to the working directory (apps/server).
-  const nextApp = next({ dev, dir: path.join(__dirname, '..', 'web') });
+  // Source (tsx): apps/server/src. Compiled: apps/server/dist/src (tsc keeps web/templates in dist).
+  const serverRoot = path.resolve(__dirname, dev ? '..' : '../..');
+  const nextApp = next({ dev, dir: path.join(serverRoot, 'web') });
   const nextHandler = nextApp.getRequestHandler();
 
   logger.info({ dev }, 'Preparing Next.js…');

@@ -52,7 +52,7 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD curl -f http://localhost:3000/api/health || exit 1
 
-CMD ["node", "apps/server/dist/server.js"]
+CMD ["node", "apps/server/dist/src/server.js"]
 
 # ── Stage 4: Development (used by docker-compose) ────────────────────────────
 FROM base AS development

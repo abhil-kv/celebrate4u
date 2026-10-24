@@ -1,19 +1,108 @@
 'use client';
 
+import Link from 'next/link';
 import { AppHeader } from '@/components/AppHeader';
 import { RequireUser } from '@/components/RequireUser';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Button } from '@/components/ui/Button';
+import { useEventTypes } from '@/lib/create';
 
-// Placeholder: the event-type selection grid is built in Step 6.
+/** Registry icon names -> emoji (decorative; the label carries the meaning). */
+const ICONS: Record<string, string> = {
+  rings: '💍',
+  ring: '💎',
+  cake: '🎂',
+  heart: '💞',
+  sparkles: '✨',
+  glass: '🥃',
+  baby: '🍼',
+  'help-circle': '❓',
+  flower: '🪷',
+  home: '🏡',
+  lamp: '🪔',
+  'graduation-cap': '🎓',
+  sunset: '🌅',
+  briefcase: '💼',
+  'party-popper': '🎉',
+};
+
 export default function CreatePage() {
+  const { data, isLoading, isError, refetch } = useEventTypes();
+
   return (
     <>
       <AppHeader />
       <RequireUser>
         <main className="mx-auto max-w-6xl px-6 py-10">
-          <h1 className="text-2xl font-bold text-gray-900">Create an invitation</h1>
-          <p className="mt-2 text-sm text-gray-500">
-            Event type selection arrives in Step 6.
+          <nav aria-label="Breadcrumb" className="text-sm text-gray-500">
+            <ol className="flex items-center gap-2">
+              <li>
+                <Link href="/dashboard" className="hover:text-purple-700">
+                  Dashboard
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="font-medium text-gray-800">
+                Create
+              </li>
+            </ol>
+          </nav>
+
+          <h1 className="mt-4 text-2xl font-bold text-gray-900">
+            What are you celebrating?
+          </h1>
+          <p className="mt-1 text-sm text-gray-500">
+            Pick an event type to see its templates.
           </p>
+
+          {isError ? (
+            <div
+              role="alert"
+              className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-6"
+            >
+              <p className="text-sm text-red-800">Could not load event types.</p>
+              <Button variant="secondary" className="mt-3" onClick={() => refetch()}>
+                Try again
+              </Button>
+            </div>
+          ) : (
+            <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {isLoading || !data
+                ? Array.from({ length: 6 }, (_, i) => (
+                    <li key={i}>
+                      <Skeleton className="h-36 w-full" />
+                    </li>
+                  ))
+                : data.eventTypes.map((e) => (
+                    <li key={e.id}>
+                      <Link
+                        href={`/create/${e.id}`}
+                        data-testid={`event-card-${e.id}`}
+                        style={{ ['--accent' as string]: e.accentColor }}
+                        className="group relative block h-full overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 transition duration-200 hover:-translate-y-1 hover:border-[var(--accent)] hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 top-0 h-1.5 bg-[var(--accent)]"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="flex h-12 w-12 items-center justify-center rounded-xl text-2xl"
+                          style={{ backgroundColor: `${e.accentColor}26` }}
+                        >
+                          {ICONS[e.icon] ?? '🎊'}
+                        </span>
+                        <span className="mt-4 block text-lg font-semibold text-gray-900">
+                          {e.label}
+                        </span>
+                        <span className="mt-1 block text-sm text-gray-600">
+                          {e.description}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+            </ul>
+          )}
         </main>
       </RequireUser>
     </>

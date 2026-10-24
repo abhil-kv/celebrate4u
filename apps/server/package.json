@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "npm run build --workspace=../../packages/shared && tsc --project tsconfig.server.json && next build web",
-    "start": "node dist/server.js",
+    "start": "node dist/src/server.js",
     "lint": "eslint src && next lint web",
     "test": "vitest run"
   },

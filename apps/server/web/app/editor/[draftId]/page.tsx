@@ -1,0 +1,49 @@
+'use client';
+
+import { use } from 'react';
+import Link from 'next/link';
+import { AppHeader } from '@/components/AppHeader';
+import { RequireUser } from '@/components/RequireUser';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { ApiError } from '@/lib/api';
+import { useDraft } from '@/lib/create';
+
+// Placeholder: the real editor (canvas, panels, autosave) is built in Step 7.
+// It already loads the draft so the create flow can be verified end to end.
+export default function EditorPage({ params }: { params: Promise<{ draftId: string }> }) {
+  const { draftId } = use(params);
+  const { data, isLoading, error } = useDraft(draftId);
+
+  return (
+    <>
+      <AppHeader />
+      <RequireUser>
+        <main className="mx-auto max-w-6xl px-6 py-10">
+          {isLoading ? (
+            <Skeleton className="h-8 w-64" />
+          ) : error ? (
+            <div role="alert">
+              <p className="text-sm text-red-800">
+                {error instanceof ApiError && error.status === 404
+                  ? 'This draft does not exist.'
+                  : 'Could not load this draft.'}
+              </p>
+              <Link href="/create" className="mt-2 inline-block text-sm text-purple-700">
+                Start a new invitation
+              </Link>
+            </div>
+          ) : data ? (
+            <>
+              <h1 className="text-2xl font-bold text-gray-900">
+                Editing: {data.draft.metadata.meta.title || data.draft.templateId}
+              </h1>
+              <p className="mt-2 text-sm text-gray-500" data-testid="draft-template">
+                Template {data.draft.templateId}. The editor arrives in Step 7.
+              </p>
+            </>
+          ) : null}
+        </main>
+      </RequireUser>
+    </>
+  );
+}
