@@ -4,10 +4,12 @@
 
 import type {
   EventData,
+  ImageContent,
   InvitationElement,
   InvitationMetadata,
   Layout,
   LayoutBox,
+  Music,
   Palette,
   Section,
   SectionType,
@@ -136,6 +138,174 @@ export function patchStyle(elementId: string, patch: Partial<TextStyle>): Comman
         }
         return { ...el, style: style as TextStyle };
       }),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Image commands
+// ---------------------------------------------------------------------------
+
+export function setElementImage(
+  elementId: string,
+  patch: Partial<ImageContent> | null,
+  coalesceKey?: string,
+): Command {
+  return {
+    coalesceKey,
+    run: (m) =>
+      mapElement(m, elementId, (el) => {
+        if (el.kind !== 'image') return el;
+        if (patch === null) {
+          return {
+            ...el,
+            image: {
+              assetId: `placeholder-${elementId.slice(0, 40)}`,
+              url: '/samples/placeholder.png',
+              naturalWidth: 800,
+              naturalHeight: 800,
+              fit: 'cover',
+              focalPoint: { x: 0.5, y: 0.5 },
+              shape: el.image?.shape ?? 'rect',
+              alt: '',
+              orientation: 'landscape',
+            },
+          };
+        }
+        const current = el.image ?? {
+          assetId: `placeholder-${elementId.slice(0, 40)}`,
+          url: '/samples/placeholder.png',
+          naturalWidth: 800,
+          naturalHeight: 800,
+          fit: 'cover',
+          focalPoint: { x: 0.5, y: 0.5 },
+          shape: 'rect',
+          alt: '',
+          orientation: 'landscape',
+        };
+        return {
+          ...el,
+          image: {
+            ...current,
+            ...patch,
+          } as ImageContent,
+        };
+      }),
+  };
+}
+
+export function removeElementImage(elementId: string): Command {
+  return setElementImage(elementId, null);
+}
+
+export function fillGallery(sectionId: string, newImages: ImageContent[]): Command {
+  return {
+    run: (m) => {
+      const section = findSection(m, sectionId);
+      if (!section) return fail('notFound');
+
+      const remaining = [...newImages];
+      const nextElements: InvitationElement[] = [];
+
+      for (const el of section.elements) {
+        if (
+          el.kind === 'image' &&
+          (!el.image?.url || !el.image?.assetId) &&
+          remaining.length > 0
+        ) {
+          const nextImg = remaining.shift()!;
+          nextElements.push({
+            ...el,
+            image: { ...el.image, ...nextImg },
+          });
+        } else {
+          nextElements.push(el);
+        }
+      }
+
+      // If there are still images left, append them with calculated grid positions
+      const existingImages = nextElements.filter((e) => e.kind === 'image');
+      while (remaining.length > 0) {
+        const nextImg = remaining.shift()!;
+        const idx = existingImages.length;
+        const cols = 2;
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const w = 45;
+        const h = 35;
+        const x = col === 0 ? 3 : 52;
+        const y = 16 + row * (h + 4);
+
+        const newEl: InvitationElement = {
+          id: `${sectionId}-img-${idx + 1}-${Date.now().toString(36)}`,
+          kind: 'image',
+          image: nextImg,
+          layout: { x, y, w, h, z: 1, rotation: 0 },
+          editable: { text: false, move: true, resize: true, delete: true },
+        };
+        nextElements.push(newEl);
+        existingImages.push(newEl);
+      }
+
+      return ok({
+        ...m,
+        sections: m.sections.map((s) =>
+          s.id === sectionId ? { ...s, elements: nextElements } : s,
+        ),
+      });
+    },
+  };
+}
+
+export function reorderGalleryImages(
+  sectionId: string,
+  orderedElementIds: string[],
+): Command {
+  return {
+    run: (m) => {
+      const section = findSection(m, sectionId);
+      if (!section) return fail('notFound');
+
+      const imageMap = new Map<string, InvitationElement>();
+      section.elements.forEach((e) => {
+        if (e.kind === 'image') imageMap.set(e.id, e);
+      });
+
+      const existingImages = section.elements.filter((e) => e.kind === 'image');
+      const layouts = existingImages.map((e) => ({ ...e.layout }));
+
+      const reorderedImages: InvitationElement[] = [];
+      orderedElementIds.forEach((id, idx) => {
+        const el = imageMap.get(id);
+        if (el) {
+          const targetLayout = layouts[idx] ?? el.layout;
+          reorderedImages.push({
+            ...el,
+            layout: targetLayout,
+          });
+        }
+      });
+
+      let imgIdx = 0;
+      const nextElements = section.elements.map((e) => {
+        if (e.kind === 'image') {
+          return reorderedImages[imgIdx++] ?? e;
+        }
+        return e;
+      });
+
+      return ok({
+        ...m,
+        sections: m.sections.map((s) =>
+          s.id === sectionId ? { ...s, elements: nextElements } : s,
+        ),
+      });
+    },
+  };
+}
+
+export function setThemeMusic(music: Music | undefined): Command {
+  return {
+    run: (m) => ok({ ...m, music }),
   };
 }
 

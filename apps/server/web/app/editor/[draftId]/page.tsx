@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { RequireUser } from '@/components/RequireUser';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ApiError } from '@/lib/api';
+import { useMe } from '@/lib/auth';
 import { useDraft } from '@/lib/create';
 import { useTranslation } from '@/lib/i18n';
 import { useEditorStrings } from '@/lib/i18n/useEditorStrings';
@@ -29,6 +30,7 @@ function EditorLoading() {
 
 export default function EditorPage({ params }: { params: Promise<{ draftId: string }> }) {
   const { draftId } = use(params);
+  const { data: user } = useMe();
   const { data, isLoading, error } = useDraft(draftId);
   const { t } = useTranslation();
 
@@ -56,7 +58,7 @@ export default function EditorPage({ params }: { params: Promise<{ draftId: stri
           </div>
         </main>
       ) : data ? (
-        <EditorShell key={data.draft.id} draft={data.draft} />
+        <EditorShell key={data.draft.id} draft={data.draft} userId={user?.id} />
       ) : null}
     </RequireUser>
   );

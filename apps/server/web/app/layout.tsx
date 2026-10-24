@@ -27,6 +27,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: languageInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <link
+          rel="icon"
+          href={`data:image/svg+xml,${encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🎉</text></svg>',
+          )}`}
+        />
       </head>
       <body className="min-h-screen bg-white text-gray-900 antialiased transition-colors duration-150 dark:bg-gray-950 dark:text-gray-100">
         <Providers>{children}</Providers>

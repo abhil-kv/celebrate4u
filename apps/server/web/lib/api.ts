@@ -76,6 +76,24 @@ export async function api<T>(
   return body as T;
 }
 
+api.get = <T>(path: string, init?: RequestInit & { skipRefresh?: boolean }) =>
+  api<T>(path, { ...init, method: 'GET' });
+
+api.post = <T>(
+  path: string,
+  json?: unknown,
+  init?: RequestInit & { skipRefresh?: boolean },
+) => api<T>(path, { ...init, method: 'POST', json });
+
+api.put = <T>(
+  path: string,
+  json?: unknown,
+  init?: RequestInit & { skipRefresh?: boolean },
+) => api<T>(path, { ...init, method: 'PUT', json });
+
+api.delete = <T>(path: string, init?: RequestInit & { skipRefresh?: boolean }) =>
+  api<T>(path, { ...init, method: 'DELETE' });
+
 export const authApi = {
   me: () => api<AuthResponse>('/api/me'),
   login: (json: { email: string; password: string }) =>

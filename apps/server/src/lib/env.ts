@@ -27,9 +27,45 @@ const envSchema = z.object({
   // S3_ENDPOINT is optional in production (uses AWS), required for local MinIO
   S3_ENDPOINT: z.string().url().optional(),
 
+  // S3_PUBLIC_ENDPOINT is what browser calls for presigned PUTs (e.g. http://localhost:9000)
+  S3_PUBLIC_ENDPOINT: z.string().url().optional(),
+
+  AWS_ACCESS_KEY_ID: z.string().optional(),
+  AWS_SECRET_ACCESS_KEY: z.string().optional(),
+
   CDN_BASE_URL: z.string().url('CDN_BASE_URL must be a valid URL'),
 
   APP_BASE_URL: z.string().url('APP_BASE_URL must be a valid URL'),
+
+  UPLOAD_MAX_IMAGE_MB: z
+    .string()
+    .default('10')
+    .transform((v) => parseInt(v, 10))
+    .pipe(z.number().min(1).max(50)),
+
+  UPLOAD_MAX_AUDIO_MB: z
+    .string()
+    .default('10')
+    .transform((v) => parseInt(v, 10))
+    .pipe(z.number().min(1).max(50)),
+
+  USER_STORAGE_QUOTA_MB: z
+    .string()
+    .default('500')
+    .transform((v) => parseInt(v, 10))
+    .pipe(z.number().min(10)),
+
+  MAX_ASSETS_PER_DRAFT: z
+    .string()
+    .default('60')
+    .transform((v) => parseInt(v, 10))
+    .pipe(z.number().min(1).max(500)),
+
+  PRESIGN_TTL_SECONDS: z
+    .string()
+    .default('300')
+    .transform((v) => parseInt(v, 10))
+    .pipe(z.number().min(30).max(3600)),
 
   // Optional — only required for Google OAuth (Step 3)
   GOOGLE_CLIENT_ID: z.string().optional(),

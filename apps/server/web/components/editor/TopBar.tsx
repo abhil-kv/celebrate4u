@@ -17,7 +17,12 @@ const DEVICES: Device[] = ['desktop', 'tablet', 'mobile'];
 const barButton =
   'inline-flex h-9 items-center justify-center rounded-full border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:border-purple-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100';
 
-export function TopBar({ onRetry }: { onRetry: () => void }) {
+export interface TopBarProps {
+  onRetry: () => void;
+  onResetToDefaults?: () => void;
+}
+
+export function TopBar({ onRetry, onResetToDefaults }: TopBarProps) {
   const { s } = useEditorStrings();
   const device = useEditor((st) => st.device);
   const setDevice = useEditor((st) => st.setDevice);
@@ -30,7 +35,16 @@ export function TopBar({ onRetry }: { onRetry: () => void }) {
   const savedRevision = useEditor((st) => st.savedRevision);
   const saving = useEditor((st) => st.saving);
   const saveFailed = useEditor((st) => st.saveFailed);
-  const status = syncStatus({ revision, savedRevision, saving, saveFailed });
+  const savedLocally = useEditor((st) => st.savedLocally);
+  const isOffline = useEditor((st) => st.isOffline);
+  const status = syncStatus({
+    revision,
+    savedRevision,
+    saving,
+    saveFailed,
+    savedLocally,
+    isOffline,
+  });
   const [confirmReset, setConfirmReset] = useState(false);
 
   const deviceLabels: Record<Device, string> = {
@@ -40,6 +54,8 @@ export function TopBar({ onRetry }: { onRetry: () => void }) {
   };
   const statusText = {
     saved: s.statusSaved,
+    saved_locally: s.statusSavedLocal,
+    offline: s.statusOffline,
     saving: s.statusSaving,
     unsaved: s.statusUnsaved,
     error: s.statusError,
@@ -141,6 +157,7 @@ export function TopBar({ onRetry }: { onRetry: () => void }) {
           <Button
             onClick={() => {
               dispatch(resetToDefaults());
+              onResetToDefaults?.();
               setConfirmReset(false);
             }}
           >

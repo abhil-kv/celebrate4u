@@ -48,12 +48,15 @@ export interface EditorState {
   savedRevision: number;
   saving: boolean;
   saveFailed: boolean;
+  savedLocally: boolean;
+  isOffline: boolean;
 }
 
 export interface EditorActions {
   dispatch(command: Command): boolean;
   undo(): void;
   redo(): void;
+  replaceMetadata(metadata: InvitationMetadata): void;
 
   selectElement(id: string): void;
   selectSection(id: string): void;
@@ -67,6 +70,8 @@ export interface EditorActions {
   markSaving(): void;
   markSaved(revision: number): void;
   markSaveFailed(): void;
+  markSavedLocally(): void;
+  setIsOffline(offline: boolean): void;
 }
 
 export type EditorStore = StoreApi<EditorState & EditorActions>;
@@ -122,6 +127,22 @@ export function createEditorStore(
       savedRevision: 0,
       saving: false,
       saveFailed: false,
+      savedLocally: false,
+      isOffline: false,
+
+      replaceMetadata(metadata) {
+        const checked = validateMetadata(metadata);
+        if (!checked.success) return;
+        set({
+          metadata: checked.data,
+          past: [],
+          future: [],
+          lastCommit: null,
+          revision: get().revision + 1,
+          saveFailed: false,
+        });
+        prune(checked.data);
+      },
 
       dispatch(command) {
         const state = get();
@@ -250,16 +271,29 @@ export function createEditorStore(
       markSaveFailed() {
         set({ saving: false, saveFailed: true });
       },
+      markSavedLocally() {
+        set({ savedLocally: true });
+      },
+      setIsOffline(offline) {
+        set({ isOffline: offline });
+      },
     };
   });
 }
 
-export type SyncStatus = 'saved' | 'saving' | 'unsaved' | 'error';
+export type SyncStatus =
+  'saved' | 'saved_locally' | 'offline' | 'saving' | 'unsaved' | 'error';
 
 export function syncStatus(
-  s: Pick<EditorState, 'revision' | 'savedRevision' | 'saving' | 'saveFailed'>,
+  s: Pick<
+    EditorState,
+    'revision' | 'savedRevision' | 'saving' | 'saveFailed' | 'savedLocally' | 'isOffline'
+  >,
 ): SyncStatus {
   if (s.saving) return 'saving';
+  if (s.isOffline) return 'offline';
   if (s.saveFailed) return 'error';
-  return s.revision === s.savedRevision ? 'saved' : 'unsaved';
+  if (s.revision === s.savedRevision) return 'saved';
+  if (s.savedLocally) return 'saved_locally';
+  return 'unsaved';
 }

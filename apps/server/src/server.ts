@@ -12,11 +12,13 @@ import { env } from './lib/env.js';
 import { logger } from './lib/logger.js';
 import { connectDb } from './lib/db.js';
 import { createApp } from './app.js';
+import { scheduleAssetCleanup } from './jobs/cleanupAssets.js';
 
 async function bootstrap() {
   const dev = env.NODE_ENV !== 'production';
 
   await connectDb(env.MONGO_URI);
+  scheduleAssetCleanup();
 
   // ── Next.js ──────────────────────────────────────────────────────────────
   // Source (tsx): apps/server/src. Compiled: apps/server/dist/src (tsc keeps web/templates in dist).

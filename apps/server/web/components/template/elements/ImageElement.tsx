@@ -1,14 +1,16 @@
+// apps/server/web/components/template/elements/ImageElement.tsx
+
 'use client';
 
 /**
  * ImageElement — renders an image node (kind="image").
- * Supports all ImageShape masks: rect, rounded, circle, arch, heart.
- * Focal point is applied via object-position.
- * In edit mode, the element is selectable.
+ * Supports all ImageShape masks: rect, rounded, circle, arch, diamond, heart.
+ * Supports focal point, crop percentage regions, filters, and live upload previews.
  */
 
 import React from 'react';
 import type { InvitationElement } from '@lets-celebrate/shared';
+import { useUploadStore } from '@/lib/upload/uploadStore';
 
 interface ImageElementProps {
   element: InvitationElement;
@@ -18,27 +20,51 @@ interface ImageElementProps {
 }
 
 /** Returns CSS clip-path / border-radius CSS for each shape. */
-function getShapeStyle(shape: string): React.CSSProperties {
+export function getShapeStyle(shape: string): React.CSSProperties {
   switch (shape) {
     case 'circle':
       return { borderRadius: '50%' };
     case 'rounded':
-      return { borderRadius: '12px' };
+      return { borderRadius: '16px' };
     case 'arch':
-      return { borderRadius: '50% 50% 0 0 / 60% 60% 0 0' };
+      return { borderRadius: '999px 999px 0 0' };
+    case 'diamond':
+      return { clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)' };
     case 'heart':
       return {
-        // CSS-only heart via clip-path
-        clipPath:
-          "path('M50 85 C50 85 5 55 5 30 A20 20 0 0 1 50 18 A20 20 0 0 1 95 30 C95 55 50 85 50 85Z')",
-        // percentage-based path; works in conjunction with viewBox
+        clipPath: 'url(#clip-heart)',
       };
     default:
       return {};
   }
 }
 
+/** crop = {x,y,w,h} in % of natural image. Shows only that subregion, filling the container. */
+export function getCropStyle(c: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}): React.CSSProperties {
+  const w = Math.max(1, c.w);
+  const h = Math.max(1, c.h);
+  return {
+    position: 'absolute',
+    maxWidth: 'none',
+    width: `${10000 / w}%`,
+    height: `${10000 / h}%`,
+    left: `${(-100 * c.x) / w}%`,
+    top: `${(-100 * c.y) / h}%`,
+    objectFit: 'cover',
+  };
+}
+
 export function ImageElement({ element, mode, onSelect, isSelected }: ImageElementProps) {
+  const pending = useUploadStore((s) => {
+    const id = s.byElement[element.id];
+    return id ? s.items[id] : undefined;
+  });
+
   if (element.kind !== 'image' || !element.image) return null;
 
   const img = element.image;
@@ -46,24 +72,29 @@ export function ImageElement({ element, mode, onSelect, isSelected }: ImageEleme
   const focalX = img.focalPoint?.x ?? 0.5;
   const focalY = img.focalPoint?.y ?? 0.5;
 
-  const style: React.CSSProperties = {
-    width: '100%',
-    height: '100%',
-    objectFit: img.fit ?? 'cover',
-    objectPosition: `${focalX * 100}% ${focalY * 100}%`,
+  const src = pending?.previewUrl || img.url || img.thumbUrl || '';
+
+  const imgStyle: React.CSSProperties = {
+    ...(img.crop
+      ? getCropStyle(img.crop)
+      : {
+          width: '100%',
+          height: '100%',
+          objectFit: img.fit ?? 'cover',
+          objectPosition: `${focalX * 100}% ${focalY * 100}%`,
+        }),
     display: 'block',
     filter: buildFilterString(img.filter),
-    outline: isSelected ? '2px solid var(--t-accent, #3b82f6)' : 'none',
-    outlineOffset: '2px',
-    cursor: mode === 'edit' ? 'pointer' : 'default',
-    ...shapeStyle,
   };
 
-  // Container inherits the shape clip/border too, so nothing bleeds.
   const containerStyle: React.CSSProperties = {
+    position: 'relative',
     width: '100%',
     height: '100%',
     overflow: 'hidden',
+    outline: isSelected ? '2px solid var(--t-accent, #7c3aed)' : 'none',
+    outlineOffset: '2px',
+    cursor: mode === 'edit' ? 'pointer' : 'default',
     ...shapeStyle,
   };
 
@@ -74,8 +105,6 @@ export function ImageElement({ element, mode, onSelect, isSelected }: ImageEleme
     }
   }
 
-  const src = img.url ?? img.thumbUrl ?? '';
-
   return (
     <div
       style={containerStyle}
@@ -83,25 +112,78 @@ export function ImageElement({ element, mode, onSelect, isSelected }: ImageEleme
       data-element-id={element.id}
       data-kind="image"
     >
+      <ImageClipDefs />
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={img.alt ?? ''} style={style} loading="lazy" />
+        <img
+          src={src}
+          alt={img.alt ?? ''}
+          style={imgStyle}
+          loading={mode === 'view' ? 'lazy' : 'eager'}
+          decoding="async"
+          draggable={false}
+        />
       ) : (
         <div
           style={{
-            ...style,
+            width: '100%',
+            height: '100%',
             background: 'var(--t-surface, #f3f4f6)',
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
             color: 'var(--t-muted, #6b7280)',
             fontSize: '0.75rem',
+            gap: '4px',
           }}
         >
-          Photo
+          <svg
+            className="h-6 w-6 stroke-current opacity-60"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth="1.5"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
+            />
+          </svg>
+          <span>Photo slot</span>
+        </div>
+      )}
+
+      {pending && (
+        <div
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/60 p-2 text-center text-xs font-medium text-white"
+          aria-live="polite"
+        >
+          <span>
+            {pending.status === 'processing' ? 'Processing…' : `${pending.progress}%`}
+          </span>
+          <div className="mt-1 h-1 w-3/4 overflow-hidden rounded-full bg-white/20">
+            <div
+              className="h-full bg-white transition-all duration-150 ease-out"
+              style={{ width: `${pending.progress}%` }}
+            />
+          </div>
         </div>
       )}
     </div>
+  );
+}
+
+/** SVG Heart clip definition */
+export function ImageClipDefs() {
+  return (
+    <svg width="0" height="0" className="absolute" aria-hidden="true">
+      <defs>
+        <clipPath id="clip-heart" clipPathUnits="objectBoundingBox">
+          <path d="M 0.5,0.95 C 0.1,0.65 0,0.4 0,0.28 C 0,0.12 0.12,0 0.27,0 C 0.37,0 0.46,0.06 0.5,0.15 C 0.54,0.06 0.63,0 0.73,0 C 0.88,0 1,0.12 1,0.28 C 1,0.4 0.9,0.65 0.5,0.95 Z" />
+        </clipPath>
+      </defs>
+    </svg>
   );
 }
 
@@ -110,8 +192,14 @@ function buildFilterString(
 ): string | undefined {
   if (!filter) return undefined;
   const parts: string[] = [];
-  if (filter.brightness !== undefined) parts.push(`brightness(${filter.brightness})`);
-  if (filter.contrast !== undefined) parts.push(`contrast(${filter.contrast})`);
-  if (filter.grayscale !== undefined) parts.push(`grayscale(${filter.grayscale})`);
+  if (filter.brightness !== undefined && filter.brightness !== 1) {
+    parts.push(`brightness(${filter.brightness})`);
+  }
+  if (filter.contrast !== undefined && filter.contrast !== 1) {
+    parts.push(`contrast(${filter.contrast})`);
+  }
+  if (filter.grayscale !== undefined && filter.grayscale > 0) {
+    parts.push(`grayscale(${filter.grayscale})`);
+  }
   return parts.length ? parts.join(' ') : undefined;
 }

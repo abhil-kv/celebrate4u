@@ -91,7 +91,14 @@ export const IMAGE_ORIENTATIONS = ['landscape', 'portrait', 'square'] as const;
 export const ImageOrientationSchema = z.enum(IMAGE_ORIENTATIONS);
 export type ImageOrientation = z.infer<typeof ImageOrientationSchema>;
 
-export const IMAGE_SHAPES = ['rect', 'circle', 'arch', 'rounded', 'heart'] as const;
+export const IMAGE_SHAPES = [
+  'rect',
+  'circle',
+  'arch',
+  'rounded',
+  'heart',
+  'diamond',
+] as const;
 export const ImageShapeSchema = z.enum(IMAGE_SHAPES);
 export type ImageShape = z.infer<typeof ImageShapeSchema>;
 

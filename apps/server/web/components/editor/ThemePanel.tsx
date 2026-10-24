@@ -9,8 +9,13 @@ import {
   patchTheme,
   setPaletteColor,
   setThemeFont,
+  setThemeMusic,
   type FontRole,
 } from '@/lib/editor/commands';
+import { useRef, useState } from 'react';
+import { useAssetUpload } from '@/lib/upload/useAssetUpload';
+import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/Toast';
 import { normHex } from '@/lib/editor/color';
 import { PALETTE_KEYS, PALETTE_PRESETS, PALETTE_PRESET_IDS } from '@/lib/editor/palettes';
 import { useEditorStrings } from '@/lib/i18n/useEditorStrings';
@@ -24,9 +29,41 @@ function samePalette(a: Palette, b: Palette): boolean {
 export function ThemePanel() {
   const { s } = useEditorStrings();
   const theme = useEditor((st) => st.metadata.theme);
+  const music = useEditor((st) => st.metadata.music);
+  const draftId = useEditor((st) => st.metadata.meta.draftId);
   const defaults = useEditor((st) => st.defaults);
   const manifest = useEditor((st) => st.manifest);
   const dispatch = useEditor((st) => st.dispatch);
+
+  const { upload } = useAssetUpload(draftId);
+  const { toast } = useToast();
+  const [uploadingAudio, setUploadingAudio] = useState(false);
+  const audioInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploadingAudio(true);
+      const asset = await upload(file, { kind: 'audio' });
+      if (asset) {
+        dispatch(
+          setThemeMusic({
+            assetId: asset.assetId,
+            url: asset.url,
+            loop: true,
+            title: file.name.slice(0, 100),
+          }),
+        );
+        toast('Background music updated', 'success');
+      }
+    } catch (err: unknown) {
+      toast((err as Error)?.message || 'Audio upload failed', 'error');
+    } finally {
+      setUploadingAudio(false);
+      if (audioInputRef.current) audioInputRef.current.value = '';
+    }
+  };
 
   const presets: { id: string; name: string; palette: Palette }[] = [
     { id: 'template', name: s.paletteTemplate, palette: defaults.theme.palette },
@@ -164,6 +201,54 @@ export function ThemePanel() {
             )
           }
         />
+      </Group>
+
+      <Group title="Background Music">
+        <div className="space-y-3">
+          <input
+            ref={audioInputRef}
+            type="file"
+            accept="audio/mpeg,audio/mp4,audio/x-m4a"
+            onChange={handleAudioUpload}
+            className="hidden"
+          />
+          {music?.url ? (
+            <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-800/50">
+              <div className="flex items-center justify-between text-xs font-medium text-gray-900 dark:text-gray-100">
+                <span className="truncate">{music.title || 'Background Music'}</span>
+                <button
+                  type="button"
+                  onClick={() => dispatch(setThemeMusic(undefined))}
+                  className="text-xs text-red-600 hover:underline"
+                >
+                  Remove
+                </button>
+              </div>
+              <audio controls src={music.url} className="h-8 w-full" preload="none" />
+              <p className="text-[10px] text-gray-400">
+                Music plays via a player button on the public invitation page (autoplay
+                disabled).
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <Button
+                variant="secondary"
+                disabled={uploadingAudio}
+                onClick={() => audioInputRef.current?.click()}
+                className="w-full py-2 text-xs"
+              >
+                {uploadingAudio
+                  ? 'Uploading audio…'
+                  : 'Upload background music (.mp3/.m4a)'}
+              </Button>
+              <p className="text-[10px] text-gray-400">
+                Optional audio track (max 10 MB) played for guests with an unobtrusive
+                toggle.
+              </p>
+            </div>
+          )}
+        </div>
       </Group>
     </div>
   );

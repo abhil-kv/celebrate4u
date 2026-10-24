@@ -23,10 +23,19 @@ export interface EditorStrings {
 
   // Save status
   statusSaved: string;
+  statusSavedLocal: string;
+  statusOffline: string;
   statusSaving: string;
   statusUnsaved: string;
   statusError: string;
   retry: string;
+
+  // Conflicts and multi-tab warnings
+  conflictTitle: string;
+  conflictBody: string;
+  conflictKeepLocal: string;
+  conflictKeepCloud: string;
+  multiTabWarning: string;
 
   // Reset dialog
   resetTitle: string;
@@ -191,10 +200,20 @@ const en: EditorStrings = {
   zoomLevel: 'Zoom {percent}%',
 
   statusSaved: 'Saved to cloud',
+  statusSavedLocal: 'Saved locally',
+  statusOffline: 'Offline, will sync',
   statusSaving: 'Saving...',
   statusUnsaved: 'Unsaved changes',
   statusError: 'Could not save',
   retry: 'Retry',
+
+  conflictTitle: 'Conflicting edits found',
+  conflictBody:
+    'A different version of this draft was found in your browser cache from another session. Which version would you like to keep?',
+  conflictKeepLocal: 'Keep browser version',
+  conflictKeepCloud: 'Keep cloud version',
+  multiTabWarning:
+    'This draft is open in another tab. Edits in other tabs may overwrite each other.',
 
   resetTitle: 'Reset to template defaults?',
   resetBody:
@@ -432,10 +451,19 @@ const hi: EditorStrings = {
   zoomLevel: 'ज़ूम {percent}%',
 
   statusSaved: 'क्लाउड में सहेजा गया',
+  statusSavedLocal: 'स्थानीय रूप से सहेजा गया',
+  statusOffline: 'ऑफ़लाइन, बाद में सिंक होगा',
   statusSaving: 'सहेजा जा रहा है...',
   statusUnsaved: 'बिना सहेजे बदलाव',
   statusError: 'सहेजा नहीं जा सका',
   retry: 'फिर कोशिश करें',
+
+  conflictTitle: 'विरोधाभासी संपादन मिले',
+  conflictBody:
+    'आपके ब्राउज़र में इस ड्राफ्ट का एक अन्य संस्करण मिला। आप कौन सा संस्करण रखना चाहते हैं?',
+  conflictKeepLocal: 'ब्राउज़र संस्करण रखें',
+  conflictKeepCloud: 'क्लाउड संस्करण रखें',
+  multiTabWarning: 'यह ड्राफ्ट किसी अन्य टैब में खुला है।',
 
   resetTitle: 'टेम्पलेट के डिफ़ॉल्ट पर रीसेट करें?',
   resetBody:
@@ -673,10 +701,19 @@ const de: EditorStrings = {
   zoomLevel: 'Zoom {percent} %',
 
   statusSaved: 'In der Cloud gespeichert',
+  statusSavedLocal: 'Lokal gespeichert',
+  statusOffline: 'Offline, Synchronisierung folgt',
   statusSaving: 'Wird gespeichert...',
   statusUnsaved: 'Ungespeicherte Änderungen',
   statusError: 'Speichern fehlgeschlagen',
   retry: 'Erneut versuchen',
+
+  conflictTitle: 'Widersprüchliche Bearbeitungen gefunden',
+  conflictBody:
+    'In Ihrem Browser wurde eine andere Version dieses Entwurfs gefunden. Welche Version möchten Sie behalten?',
+  conflictKeepLocal: 'Browser-Version behalten',
+  conflictKeepCloud: 'Cloud-Version behalten',
+  multiTabWarning: 'Dieser Entwurf ist in einem anderen Tab geöffnet.',
 
   resetTitle: 'Auf Vorlagenstandard zurücksetzen?',
   resetBody:
@@ -917,10 +954,19 @@ const es: EditorStrings = {
   zoomLevel: 'Zoom {percent} %',
 
   statusSaved: 'Guardado en la nube',
+  statusSavedLocal: 'Guardado localmente',
+  statusOffline: 'Sin conexión, se sincronizará',
   statusSaving: 'Guardando...',
   statusUnsaved: 'Cambios sin guardar',
   statusError: 'No se pudo guardar',
   retry: 'Reintentar',
+
+  conflictTitle: 'Se encontraron ediciones conflictivas',
+  conflictBody:
+    'Se encontró una versión diferente de este borrador en su navegador. ¿Qué versión desea conservar?',
+  conflictKeepLocal: 'Conservar versión del navegador',
+  conflictKeepCloud: 'Conservar versión en la nube',
+  multiTabWarning: 'Este borrador está abierto en otra pestaña.',
 
   resetTitle: '¿Restablecer los valores de la plantilla?',
   resetBody:
@@ -1160,10 +1206,19 @@ const it: EditorStrings = {
   zoomLevel: 'Zoom {percent}%',
 
   statusSaved: 'Salvato nel cloud',
+  statusSavedLocal: 'Salvato localmente',
+  statusOffline: 'Offline, sincronizzazione in sospeso',
   statusSaving: 'Salvataggio...',
   statusUnsaved: 'Modifiche non salvate',
   statusError: 'Salvataggio non riuscito',
   retry: 'Riprova',
+
+  conflictTitle: 'Rilevate modifiche in conflitto',
+  conflictBody:
+    'È stata trovata una versione diversa di questa bozza nella cache del browser. Quale versione desideri mantenere?',
+  conflictKeepLocal: 'Mantieni versione browser',
+  conflictKeepCloud: 'Mantieni versione cloud',
+  multiTabWarning: 'Questa bozza è aperta in un’altra scheda.',
 
   resetTitle: 'Ripristinare i valori del modello?',
   resetBody:
@@ -1402,10 +1457,19 @@ const ar: EditorStrings = {
   zoomLevel: 'التكبير {percent}%',
 
   statusSaved: 'تم الحفظ في السحابة',
+  statusSavedLocal: 'تم الحفظ محلياً',
+  statusOffline: 'غير متصل، ستتم المزامنة لاحقاً',
   statusSaving: 'جارٍ الحفظ...',
   statusUnsaved: 'تغييرات غير محفوظة',
   statusError: 'تعذر الحفظ',
   retry: 'إعادة المحاولة',
+
+  conflictTitle: 'تم العثور على تعديلات متضاربة',
+  conflictBody:
+    'تم العثور على نسخة مختلفة من هذه المسودة في المتصفح. ما هي النسخة التي ترغب في الاحتفاظ بها؟',
+  conflictKeepLocal: 'الاحتفاظ بنسخة المتصفح',
+  conflictKeepCloud: 'الاحتفاظ بنسخة السحابة',
+  multiTabWarning: 'هذه المسودة مفتوحة في علامة تبويب أخرى.',
 
   resetTitle: 'إعادة الضبط إلى إعدادات القالب؟',
   resetBody:

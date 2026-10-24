@@ -19,6 +19,7 @@ import { healthRouter } from './api/health.js';
 import { createAuthRouter, type AuthRouterOptions } from './api/auth.js';
 import { createCatalogRouter } from './api/catalog.js';
 import { createDraftsRouter } from './api/drafts.js';
+import { createUploadsRouter } from './api/uploads.js';
 
 export interface CreateAppOptions {
   dev: boolean;
@@ -33,9 +34,26 @@ export function createApp({ dev, auth, fallback }: CreateAppOptions): Express {
   // Trust the first proxy hop (rate limiting + real client IPs).
   app.set('trust proxy', 1);
 
+  const s3Origin = new URL(
+    env.S3_PUBLIC_ENDPOINT ||
+      (env.S3_ENDPOINT
+        ? env.S3_ENDPOINT
+        : `https://${env.S3_BUCKET}.s3.${env.AWS_REGION}.amazonaws.com`),
+  ).origin;
+  const cdnOrigin = new URL(env.CDN_BASE_URL).origin;
+
   app.use(
     helmet({
-      contentSecurityPolicy: dev ? false : undefined,
+      contentSecurityPolicy: dev
+        ? false
+        : {
+            directives: {
+              ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+              'img-src': ["'self'", 'data:', 'blob:', cdnOrigin],
+              'connect-src': ["'self'", s3Origin],
+              'media-src': ["'self'", 'blob:', cdnOrigin],
+            },
+          },
     }),
   );
 
@@ -86,6 +104,7 @@ export function createApp({ dev, auth, fallback }: CreateAppOptions): Express {
   app.use('/api', verifyCsrf, createAuthRouter(auth));
   app.use('/api', createCatalogRouter());
   app.use('/api/drafts', verifyCsrf, createDraftsRouter());
+  app.use('/api/uploads', verifyCsrf, createUploadsRouter());
 
   // Unknown /api routes get JSON 404 instead of falling through to Next.
   app.use('/api', (_req, res) => {

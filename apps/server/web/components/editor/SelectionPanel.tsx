@@ -44,6 +44,8 @@ import {
   fieldInputClass,
 } from './controls';
 import { sectionLabel } from './labels';
+import { ImageProperties } from './ImageProperties';
+import { GalleryUploader } from './GalleryUploader';
 
 export function SelectionPanel() {
   const { s } = useEditorStrings();
@@ -71,10 +73,19 @@ function SectionProps({ sectionId }: { sectionId: string }) {
   const swatches = Object.values(metadata.theme.palette);
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
-        {sectionLabel(section, s)}
-      </h2>
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+          {sectionLabel(section, s)}
+        </h2>
+      </div>
+
+      {section.type === 'gallery' && (
+        <div className="border-b border-gray-200 pb-4 dark:border-gray-800">
+          <GalleryUploader sectionId={section.id} />
+        </div>
+      )}
+
       <Group title={s.sectionBackground}>
         {section.background.type === 'color' ? (
           <ColorField
@@ -342,6 +353,8 @@ function ElementProps({ element }: { element: InvitationElement }) {
       )}
 
       {element.kind === 'icon' && element.icon && <IconProps element={element} />}
+
+      {element.kind === 'image' && <ImageProperties element={element} />}
 
       {isStyled && (
         <StyleControls
