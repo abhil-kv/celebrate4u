@@ -14,6 +14,13 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     languageSelectLabel: 'Select language',
     themeSwitchToLight: 'Switch to light theme',
     themeSwitchToDark: 'Switch to dark theme',
+    themeLightLabel: 'Light',
+    themeDarkLabel: 'Dark',
+
+    profileModalTitle: 'Profile & Preferences',
+    profileThemeSection: 'Theme',
+    profileLanguageSection: 'Language',
+    profileCloseBtn: 'Close',
 
     homeBadge: '15 event types · 30 hand-crafted templates',
     homeHeroTitle1: 'Beautiful invitations,',
@@ -154,6 +161,13 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     languageSelectLabel: 'भाषा चुनें',
     themeSwitchToLight: 'लाइट थीम पर स्विच करें',
     themeSwitchToDark: 'डार्क थीम पर स्विच करें',
+    themeLightLabel: 'लाइट',
+    themeDarkLabel: 'डार्क',
+
+    profileModalTitle: 'प्रोफ़ाइल और प्राथमिकताएं',
+    profileThemeSection: 'थीम',
+    profileLanguageSection: 'भाषा',
+    profileCloseBtn: 'बंद करें',
 
     homeBadge: '15 समारोह प्रकार · 30 विशेष टेम्पलेट',
     homeHeroTitle1: 'खूबसूरत निमंत्रण पत्र,',
@@ -297,6 +311,13 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     languageSelectLabel: 'Sprache wählen',
     themeSwitchToLight: 'Zum hellen Design wechseln',
     themeSwitchToDark: 'Zum dunklen Design wechseln',
+    themeLightLabel: 'Hell',
+    themeDarkLabel: 'Dunkel',
+
+    profileModalTitle: 'Profil & Einstellungen',
+    profileThemeSection: 'Design',
+    profileLanguageSection: 'Sprache',
+    profileCloseBtn: 'Schließen',
 
     homeBadge: '15 Event-Arten · 30 handgefertigte Vorlagen',
     homeHeroTitle1: 'Wunderschöne Einladungen,',
@@ -441,6 +462,13 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     languageSelectLabel: 'Seleccionar idioma',
     themeSwitchToLight: 'Cambiar a tema claro',
     themeSwitchToDark: 'Cambiar a tema oscuro',
+    themeLightLabel: 'Claro',
+    themeDarkLabel: 'Oscuro',
+
+    profileModalTitle: 'Perfil y Preferencias',
+    profileThemeSection: 'Tema',
+    profileLanguageSection: 'Idioma',
+    profileCloseBtn: 'Cerrar',
 
     homeBadge: '15 tipos de eventos · 30 plantillas artesanales',
     homeHeroTitle1: 'Invitaciones hermosas,',
@@ -583,6 +611,13 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     languageSelectLabel: 'Seleziona lingua',
     themeSwitchToLight: 'Passa al tema chiaro',
     themeSwitchToDark: 'Passa al tema scuro',
+    themeLightLabel: 'Chiaro',
+    themeDarkLabel: 'Scuro',
+
+    profileModalTitle: 'Profilo e Preferenze',
+    profileThemeSection: 'Tema',
+    profileLanguageSection: 'Lingua',
+    profileCloseBtn: 'Chiudi',
 
     homeBadge: '15 tipi di eventi · 30 modelli artigianali',
     homeHeroTitle1: 'Inviti splendidi,',
@@ -724,6 +759,13 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     languageSelectLabel: 'اختر اللغة',
     themeSwitchToLight: 'التبديل إلى المظهر الفاتح',
     themeSwitchToDark: 'التبديل إلى المظهر الداكن',
+    themeLightLabel: 'فاتح',
+    themeDarkLabel: 'داكن',
+
+    profileModalTitle: 'الملف الشخصي والتفضيلات',
+    profileThemeSection: 'المظهر',
+    profileLanguageSection: 'اللغة',
+    profileCloseBtn: 'إغلاق',
 
     homeBadge: '15 نوعاً من المناسبات · 30 قالباً مصمماً بعناية',
     homeHeroTitle1: 'بطاقات دعوة راقية،',

@@ -34,6 +34,14 @@ export interface TranslationDictionary {
   languageSelectLabel: string;
   themeSwitchToLight: string;
   themeSwitchToDark: string;
+  themeLightLabel: string;
+  themeDarkLabel: string;
+
+  // Profile Modal
+  profileModalTitle: string;
+  profileThemeSection: string;
+  profileLanguageSection: string;
+  profileCloseBtn: string;
 
   // Home Page
   homeBadge: string;

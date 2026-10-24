@@ -75,6 +75,18 @@ describe('i18n language management and dictionaries', () => {
     }
   });
 
+  it('contains profile modal translation keys for all languages', () => {
+    for (const lang of ['en', 'hi', 'de', 'es', 'it', 'ar'] as const) {
+      const dict = translations[lang];
+      expect(dict.profileModalTitle).toBeTruthy();
+      expect(dict.profileThemeSection).toBeTruthy();
+      expect(dict.profileLanguageSection).toBeTruthy();
+      expect(dict.profileCloseBtn).toBeTruthy();
+      expect(dict.themeLightLabel).toBeTruthy();
+      expect(dict.themeDarkLabel).toBeTruthy();
+    }
+  });
+
   it('formats templates with parameters accurately', () => {
     const format = (template: string, params: Record<string, string | number>) => {
       let result = template;
