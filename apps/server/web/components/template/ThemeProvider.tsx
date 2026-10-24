@@ -15,26 +15,13 @@
 
 import React, { useEffect, useRef } from 'react';
 import type { Theme } from '@lets-celebrate/shared';
+import { loadGoogleFont } from '@/lib/fonts';
 
 interface ThemeProviderProps {
   theme: Theme;
   children: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
-}
-
-/** Families already enqueued in this page session (avoids duplicate <link> tags). */
-const loadedFonts = new Set<string>();
-
-function loadGoogleFont(family: string, weight: string | number = 400) {
-  const key = `${family}:${weight}`;
-  if (loadedFonts.has(key) || typeof document === 'undefined') return;
-  loadedFonts.add(key);
-  const href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@${weight}&display=swap`;
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = href;
-  document.head.appendChild(link);
 }
 
 /**

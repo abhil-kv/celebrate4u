@@ -37,8 +37,18 @@ export interface SectionRendererProps {
   /** ISO date string for countdown elements */
   targetDate?: string;
   selectedElementId?: string;
+  /** Edit mode: this section is the selected one. */
+  isSelected?: boolean;
+  /** Edit mode: the text element currently being typed into. */
+  editingElementId?: string | null;
   onSelectElement?: (id: string) => void;
   onSelectSection?: (id: string) => void;
+  /** Edit mode: double-click / Enter on a text element starts inline editing. */
+  onEditElement?: (id: string) => void;
+  onTextChange?: (id: string, value: string) => void;
+  onStopEditing?: () => void;
+  /** Accessible-name builder for edit-mode targets, e.g. element -> "Edit text: Hello". */
+  labelFor?: (element: InvitationElement) => string;
   /** Decorative overlay component unique to a template (borders, particles, etc.) */
   DecorOverlay?: React.ComponentType<DecorOverlayProps>;
 }
@@ -78,11 +88,18 @@ export function SectionRenderer({
   mode,
   targetDate,
   selectedElementId,
+  isSelected: sectionSelected,
+  editingElementId,
   onSelectElement,
   onSelectSection,
+  onEditElement,
+  onTextChange,
+  onStopEditing,
+  labelFor,
   DecorOverlay,
 }: SectionRendererProps) {
   const prefersReduced = useReducedMotion();
+  const isEdit = mode === 'edit';
   const isMobile = device === 'mobile';
 
   const aspectRatio = isMobile
@@ -109,15 +126,19 @@ export function SectionRenderer({
     aspectRatio: String(aspectRatio),
     overflow: 'hidden',
     ...bg,
+    // Edit mode: ring drawn inside the box (the box clips outside outlines).
+    ...(isEdit && sectionSelected ? { boxShadow: 'inset 0 0 0 3px #7c3aed' } : {}),
   };
 
-  const variants = prefersReduced ? { hidden: {}, visible: {} } : sectionVariants;
+  // The editor shows content immediately: a scroll-reveal would leave sections invisible.
+  const variants =
+    prefersReduced || isEdit ? { hidden: {}, visible: {} } : sectionVariants;
 
   // Sort elements by z-index for rendering order.
   const sorted = [...section.elements].sort((a, b) => a.layout.z - b.layout.z);
 
   function handleSectionClick() {
-    if (mode === 'edit' && onSelectSection) {
+    if (isEdit && onSelectSection) {
       onSelectSection(section.id);
     }
   }
@@ -125,7 +146,7 @@ export function SectionRenderer({
   return (
     <motion.div
       style={sectionStyle}
-      initial="hidden"
+      initial={isEdit ? false : 'hidden'}
       whileInView="visible"
       viewport={{ once: true, amount: 0.15 }}
       variants={variants}
@@ -161,9 +182,48 @@ export function SectionRenderer({
           isSelected,
         };
 
+        // Edit mode: every element is a keyboard-reachable target (Tab, Enter/Space selects,
+        // Enter on selected text edits). Mouse handling stays on the element components.
+        const editA11y: React.HTMLAttributes<HTMLDivElement> = isEdit
+          ? {
+              tabIndex: 0,
+              role: 'button',
+              'aria-label': labelFor?.(el),
+              'aria-pressed': isSelected,
+              onKeyDown: (e) => {
+                if (e.target !== e.currentTarget) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  if (isSelected && el.kind === 'text') onEditElement?.(el.id);
+                  else onSelectElement?.(el.id);
+                }
+              },
+              onDoubleClick: (e) => {
+                if (el.kind !== 'text') return;
+                e.stopPropagation();
+                onEditElement?.(el.id);
+              },
+            }
+          : {};
+
+        const editing = isEdit && editingElementId === el.id;
+
         return (
-          <div key={el.id} style={elStyle} data-element-wrapper={el.id}>
-            {el.kind === 'text' && <TextElement {...commonProps} />}
+          <div
+            key={el.id}
+            style={elStyle}
+            data-element-wrapper={el.id}
+            {...(editing ? {} : editA11y)}
+          >
+            {el.kind === 'text' && (
+              <TextElement
+                {...commonProps}
+                editing={editing}
+                onChange={onTextChange}
+                onStopEditing={onStopEditing}
+                editLabel={labelFor?.(el)}
+              />
+            )}
             {el.kind === 'image' && <ImageElement {...commonProps} />}
             {el.kind === 'button' && <ButtonElement {...commonProps} />}
             {el.kind === 'divider' && <DividerElement {...commonProps} />}

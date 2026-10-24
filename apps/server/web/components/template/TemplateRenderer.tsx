@@ -14,22 +14,30 @@
  *                   selectedElementId={id} onSelectElement={fn} onSelectSection={fn} />
  */
 
-import React from 'react';
-import type { InvitationMetadata } from '@lets-celebrate/shared';
+import React, { useEffect } from 'react';
+import type { InvitationElement, InvitationMetadata } from '@lets-celebrate/shared';
 import { getTemplateDecors } from '@/templates/decors';
 import { zonedDateTimeToIso } from '@/lib/zonedTime';
+import { loadGoogleFont } from '@/lib/fonts';
 import { ThemeProvider } from './ThemeProvider';
 import { SectionRenderer } from './SectionRenderer';
 import type { SectionRendererProps } from './SectionRenderer';
+import { patternImage, patternSize } from './patterns';
 
 export interface TemplateRendererProps {
   metadata: InvitationMetadata;
   mode: 'edit' | 'view';
   device?: 'desktop' | 'tablet' | 'mobile';
-  // Edit-mode callbacks
+  // Edit-mode state and callbacks
   selectedElementId?: string;
+  selectedSectionId?: string;
+  editingElementId?: string | null;
   onSelectElement?: (elementId: string) => void;
   onSelectSection?: (sectionId: string) => void;
+  onEditElement?: (elementId: string) => void;
+  onTextChange?: (elementId: string, value: string) => void;
+  onStopEditing?: () => void;
+  labelFor?: (element: InvitationElement) => string;
   /**
    * Per-section decorative overlays from the template itself.
    * Keyed by section id (stable uuid), section type, or "*" (any section).
@@ -44,13 +52,35 @@ export function TemplateRenderer({
   mode,
   device = 'desktop',
   selectedElementId,
+  selectedSectionId,
+  editingElementId,
   onSelectElement,
   onSelectSection,
+  onEditElement,
+  onTextChange,
+  onStopEditing,
+  labelFor,
   decors,
   className,
 }: TemplateRendererProps) {
   const { theme, sections, eventData } = metadata;
+  const pattern = theme.backgroundPattern;
+  const patternUrl =
+    pattern && pattern.opacity > 0
+      ? patternImage(pattern.type, theme.palette.secondary)
+      : undefined;
   const templateDecors = decors ?? getTemplateDecors(metadata.meta.templateId);
+
+  // Elements may use fonts that are not theme fonts (the editor lets users pick any allowed
+  // family per element), so load every family the document uses, at the weight it asks for.
+  useEffect(() => {
+    for (const section of sections) {
+      for (const el of section.elements) {
+        const family = el.style?.fontFamily;
+        if (family) loadGoogleFont(family, el.style?.fontWeight ?? 400);
+      }
+    }
+  }, [sections]);
 
   // Absolute instant (ISO) of the event, for countdown elements.
   const targetDate = eventData.date
@@ -69,6 +99,7 @@ export function TemplateRenderer({
     >
       <div
         style={{
+          position: 'relative',
           background: 'var(--t-bg)',
           color: 'var(--t-text)',
           fontFamily: 'var(--t-font-body)',
@@ -87,8 +118,14 @@ export function TemplateRenderer({
               mode={mode}
               targetDate={targetDate}
               selectedElementId={selectedElementId}
+              isSelected={selectedSectionId === section.id}
+              editingElementId={editingElementId}
               onSelectElement={onSelectElement}
               onSelectSection={onSelectSection}
+              onEditElement={onEditElement}
+              onTextChange={onTextChange}
+              onStopEditing={onStopEditing}
+              labelFor={labelFor}
               DecorOverlay={
                 templateDecors?.[section.id] ??
                 templateDecors?.[section.type] ??
@@ -96,6 +133,21 @@ export function TemplateRenderer({
               }
             />
           ))}
+        {patternUrl && pattern && (
+          <div
+            aria-hidden="true"
+            data-theme-pattern={pattern.type}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              pointerEvents: 'none',
+              zIndex: 1,
+              backgroundImage: patternUrl,
+              backgroundSize: `${patternSize(pattern.type)}px`,
+              opacity: pattern.opacity,
+            }}
+          />
+        )}
       </div>
     </ThemeProvider>
   );

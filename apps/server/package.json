@@ -32,7 +32,8 @@
     "react-dom": "^19.1.0",
     "react-hook-form": "^7.90.0",
     "uuid": "^11.0.3",
-    "zod": "^3.23.8"
+    "zod": "^3.23.8",
+    "zustand": "^5.0.16"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.8",

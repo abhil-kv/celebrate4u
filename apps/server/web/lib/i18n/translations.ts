@@ -79,7 +79,6 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     galleryCreatingDraft: 'Creating draft...',
 
     editorEditing: 'Editing: {title}',
-    editorPlaceholder: 'Template {id}. The editor arrives in Step 7.',
     editorNotFound: 'This draft does not exist.',
     editorLoadError: 'Could not load this draft.',
     editorStartNew: 'Start a new invitation',
@@ -228,7 +227,6 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     galleryCreatingDraft: 'ड्राफ्ट तैयार हो रहा है...',
 
     editorEditing: 'संपादन: {title}',
-    editorPlaceholder: 'टेम्पलेट {id}। संपादक चरण 7 में उपलब्ध होगा।',
     editorNotFound: 'यह ड्राफ्ट मौजूद नहीं है।',
     editorLoadError: 'इस ड्राफ्ट को लोड नहीं किया जा सका।',
     editorStartNew: 'नया निमंत्रण शुरू करें',
@@ -378,7 +376,6 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     galleryCreatingDraft: 'Entwurf wird erstellt...',
 
     editorEditing: 'Bearbeiten: {title}',
-    editorPlaceholder: 'Vorlage {id}. Der Editor folgt in Schritt 7.',
     editorNotFound: 'Dieser Entwurf existiert nicht.',
     editorLoadError: 'Entwurf konnte nicht geladen werden.',
     editorStartNew: 'Neue Einladung erstellen',
@@ -529,7 +526,6 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     galleryCreatingDraft: 'Creando borrador...',
 
     editorEditing: 'Editando: {title}',
-    editorPlaceholder: 'Plantilla {id}. El editor estará listo en el Paso 7.',
     editorNotFound: 'Este borrador no existe.',
     editorLoadError: 'No se pudo cargar este borrador.',
     editorStartNew: 'Crear una nueva invitación',
@@ -677,7 +673,6 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     galleryCreatingDraft: 'Creazione bozza...',
 
     editorEditing: 'Modifica: {title}',
-    editorPlaceholder: 'Modello {id}. L’editor sarà disponibile al Passaggio 7.',
     editorNotFound: 'Questa bozza non esiste.',
     editorLoadError: 'Impossibile caricare la bozza.',
     editorStartNew: 'Crea un nuovo invito',
@@ -824,7 +819,6 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     galleryCreatingDraft: 'جارٍ تجهيز المسودة...',
 
     editorEditing: 'تعديل: {title}',
-    editorPlaceholder: 'القالب {id}. المحرر الكامل سيكون متاحاً في الخطوة 7.',
     editorNotFound: 'هذه المسودة غير موجودة.',
     editorLoadError: 'تعذر تحميل هذه المسودة.',
     editorStartNew: 'بدء دعوة جديدة',

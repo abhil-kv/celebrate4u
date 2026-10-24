@@ -103,7 +103,6 @@ export interface TranslationDictionary {
 
   // Editor
   editorEditing: string; // "Editing: {title}"
-  editorPlaceholder: string; // "Template {id}. The editor arrives in Step 7."
   editorNotFound: string;
   editorLoadError: string;
   editorStartNew: string;

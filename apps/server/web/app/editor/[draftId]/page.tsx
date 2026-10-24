@@ -1,62 +1,63 @@
 'use client';
 
 import { use } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { AppHeader } from '@/components/AppHeader';
 import { RequireUser } from '@/components/RequireUser';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ApiError } from '@/lib/api';
 import { useDraft } from '@/lib/create';
 import { useTranslation } from '@/lib/i18n';
+import { useEditorStrings } from '@/lib/i18n/useEditorStrings';
 
-// Placeholder: the real editor (canvas, panels, autosave) is built in Step 7.
-// It already loads the draft so the create flow can be verified end to end.
+// The editor pulls in every template and its decor, so it is loaded only on this page.
+const EditorShell = dynamic(() => import('@/components/editor/EditorShell'), {
+  ssr: false,
+  loading: () => <EditorLoading />,
+});
+
+function EditorLoading() {
+  const { s } = useEditorStrings();
+  return (
+    <div role="status" className="space-y-4 p-8">
+      <span className="sr-only">{s.loadingEditor}</span>
+      <Skeleton className="h-10 w-full" />
+      <Skeleton className="h-96 w-full" />
+    </div>
+  );
+}
+
 export default function EditorPage({ params }: { params: Promise<{ draftId: string }> }) {
   const { draftId } = use(params);
   const { data, isLoading, error } = useDraft(draftId);
-  const { t, format } = useTranslation();
+  const { t } = useTranslation();
 
   return (
-    <>
-      <AppHeader />
-      <RequireUser>
-        <main className="mx-auto max-w-6xl px-6 py-10">
-          {isLoading ? (
-            <Skeleton className="h-8 w-64" />
-          ) : error ? (
-            <div
-              role="alert"
-              className="rounded-2xl border border-red-200 bg-red-50 p-6 dark:border-red-900/50 dark:bg-red-950/50"
+    <RequireUser>
+      {isLoading ? (
+        <EditorLoading />
+      ) : error ? (
+        <main className="mx-auto max-w-2xl px-6 py-10">
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-200 bg-red-50 p-6 dark:border-red-900/50 dark:bg-red-950/50"
+          >
+            <p className="text-sm text-red-800 dark:text-red-300">
+              {error instanceof ApiError && error.status === 404
+                ? t.editorNotFound
+                : t.editorLoadError}
+            </p>
+            <Link
+              href="/create"
+              className="mt-2 inline-block text-sm text-purple-700 hover:underline dark:text-purple-400"
             >
-              <p className="text-sm text-red-800 dark:text-red-300">
-                {error instanceof ApiError && error.status === 404
-                  ? t.editorNotFound
-                  : t.editorLoadError}
-              </p>
-              <Link
-                href="/create"
-                className="mt-2 inline-block text-sm text-purple-700 hover:underline dark:text-purple-400"
-              >
-                {t.editorStartNew}
-              </Link>
-            </div>
-          ) : data ? (
-            <>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                {format(t.editorEditing, {
-                  title: data.draft.metadata.meta.title || data.draft.templateId,
-                })}
-              </h1>
-              <p
-                className="mt-2 text-sm text-gray-500 dark:text-gray-400"
-                data-testid="draft-template"
-              >
-                {format(t.editorPlaceholder, { id: data.draft.templateId })}
-              </p>
-            </>
-          ) : null}
+              {t.editorStartNew}
+            </Link>
+          </div>
         </main>
-      </RequireUser>
-    </>
+      ) : data ? (
+        <EditorShell key={data.draft.id} draft={data.draft} />
+      ) : null}
+    </RequireUser>
   );
 }

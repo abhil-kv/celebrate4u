@@ -1,0 +1,265 @@
+// Vanilla Zustand store for the editor. The metadata is the single source of truth; every change
+// goes through dispatch(command), which validates the result and records undo history.
+
+import { createStore, type StoreApi } from 'zustand/vanilla';
+import {
+  validateMetadata,
+  type Device,
+  type InvitationMetadata,
+  type TemplateManifest,
+} from '@lets-celebrate/shared';
+import { findElement, findSection, type Command, type NoticeCode } from './commands';
+
+/** Undo depth. The spec asks for at least 50 steps. */
+export const HISTORY_LIMIT = 100;
+/** Edits with the same coalesce key closer together than this form one undo step. */
+export const COALESCE_MS = 1000;
+
+export type Selection =
+  { kind: 'element'; id: string } | { kind: 'section'; id: string } | null;
+
+export type Zoom = 'fit' | number;
+export const ZOOM_MIN = 0.4;
+export const ZOOM_MAX = 1.5;
+
+export interface Notice {
+  /** Changes on every notice so repeated identical notices still show. */
+  seq: number;
+  code: NoticeCode;
+}
+
+export interface EditorState {
+  metadata: InvitationMetadata;
+  manifest: TemplateManifest;
+  defaults: InvitationMetadata;
+
+  past: InvitationMetadata[];
+  future: InvitationMetadata[];
+  lastCommit: { key: string; at: number } | null;
+
+  selection: Selection;
+  editingElementId: string | null;
+  device: Device;
+  zoom: Zoom;
+  notice: Notice | null;
+
+  /** Bumped on every applied change; the server sync compares it with `savedRevision`. */
+  revision: number;
+  savedRevision: number;
+  saving: boolean;
+  saveFailed: boolean;
+}
+
+export interface EditorActions {
+  dispatch(command: Command): boolean;
+  undo(): void;
+  redo(): void;
+
+  selectElement(id: string): void;
+  selectSection(id: string): void;
+  clearSelection(): void;
+  startEditing(elementId: string): void;
+  stopEditing(): void;
+  setDevice(device: Device): void;
+  setZoom(zoom: Zoom): void;
+  dismissNotice(): void;
+
+  markSaving(): void;
+  markSaved(revision: number): void;
+  markSaveFailed(): void;
+}
+
+export type EditorStore = StoreApi<EditorState & EditorActions>;
+
+export interface EditorInit {
+  metadata: InvitationMetadata;
+  manifest: TemplateManifest;
+  defaults: InvitationMetadata;
+}
+
+export function createEditorStore(
+  init: EditorInit,
+  now: () => number = Date.now,
+): EditorStore {
+  let noticeSeq = 0;
+
+  return createStore<EditorState & EditorActions>()((set, get) => {
+    const notify = (code: NoticeCode) => set({ notice: { seq: ++noticeSeq, code } });
+
+    /** Drops a selection / edit target that no longer exists after undo, redo or reset. */
+    const prune = (metadata: InvitationMetadata) => {
+      const { selection, editingElementId } = get();
+      const gone =
+        selection &&
+        (selection.kind === 'element'
+          ? !findElement(metadata, selection.id)
+          : !findSection(metadata, selection.id));
+      set({
+        selection: gone ? null : selection,
+        editingElementId:
+          editingElementId && findElement(metadata, editingElementId)
+            ? editingElementId
+            : null,
+      });
+    };
+
+    return {
+      metadata: init.metadata,
+      manifest: init.manifest,
+      defaults: init.defaults,
+
+      past: [],
+      future: [],
+      lastCommit: null,
+
+      selection: null,
+      editingElementId: null,
+      device: 'desktop',
+      zoom: 'fit',
+      notice: null,
+
+      revision: 0,
+      savedRevision: 0,
+      saving: false,
+      saveFailed: false,
+
+      dispatch(command) {
+        const state = get();
+        const result = command.run(state.metadata, {
+          manifest: state.manifest,
+          defaults: state.defaults,
+        });
+        if (!result.ok) {
+          notify(result.code);
+          return false;
+        }
+        if (result.metadata === state.metadata) return true;
+
+        const stamped: InvitationMetadata = {
+          ...result.metadata,
+          meta: { ...result.metadata.meta, updatedAt: new Date(now()).toISOString() },
+        };
+        // The store must never hold a document the server would reject.
+        const checked = validateMetadata(stamped);
+        if (!checked.success) {
+          notify('invalid');
+          return false;
+        }
+
+        const at = now();
+        const key = command.coalesceKey;
+        const merge =
+          key !== undefined &&
+          state.lastCommit?.key === key &&
+          at - state.lastCommit.at < COALESCE_MS &&
+          state.past.length > 0;
+
+        set({
+          metadata: checked.data,
+          past: merge
+            ? state.past
+            : [...state.past, state.metadata].slice(-HISTORY_LIMIT),
+          future: [],
+          lastCommit: key !== undefined ? { key, at } : null,
+          revision: state.revision + 1,
+          saveFailed: false,
+        });
+        prune(checked.data);
+        return true;
+      },
+
+      undo() {
+        const { past, future, metadata, revision } = get();
+        const previous = past[past.length - 1];
+        if (!previous) return;
+        set({
+          metadata: previous,
+          past: past.slice(0, -1),
+          future: [metadata, ...future].slice(0, HISTORY_LIMIT),
+          lastCommit: null,
+          revision: revision + 1,
+          saveFailed: false,
+        });
+        prune(previous);
+      },
+
+      redo() {
+        const { past, future, metadata, revision } = get();
+        const next = future[0];
+        if (!next) return;
+        set({
+          metadata: next,
+          past: [...past, metadata].slice(-HISTORY_LIMIT),
+          future: future.slice(1),
+          lastCommit: null,
+          revision: revision + 1,
+          saveFailed: false,
+        });
+        prune(next);
+      },
+
+      selectElement(id) {
+        const { selection, editingElementId, metadata } = get();
+        if (!findElement(metadata, id)) return;
+        if (selection?.kind === 'element' && selection.id === id) return;
+        set({
+          selection: { kind: 'element', id },
+          editingElementId: editingElementId === id ? id : null,
+        });
+      },
+      selectSection(id) {
+        if (!findSection(get().metadata, id)) return;
+        set({ selection: { kind: 'section', id }, editingElementId: null });
+      },
+      clearSelection() {
+        set({ selection: null, editingElementId: null });
+      },
+      startEditing(elementId) {
+        const found = findElement(get().metadata, elementId);
+        if (!found || found.element.kind !== 'text') return;
+        if (!found.element.editable.text) {
+          notify('textLocked');
+          return;
+        }
+        set({
+          selection: { kind: 'element', id: elementId },
+          editingElementId: elementId,
+        });
+      },
+      stopEditing() {
+        if (get().editingElementId !== null) set({ editingElementId: null });
+      },
+      setDevice(device) {
+        set({ device });
+      },
+      setZoom(zoom) {
+        set({
+          zoom: zoom === 'fit' ? 'fit' : Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom)),
+        });
+      },
+      dismissNotice() {
+        set({ notice: null });
+      },
+
+      markSaving() {
+        set({ saving: true });
+      },
+      markSaved(revision) {
+        set({ saving: false, saveFailed: false, savedRevision: revision });
+      },
+      markSaveFailed() {
+        set({ saving: false, saveFailed: true });
+      },
+    };
+  });
+}
+
+export type SyncStatus = 'saved' | 'saving' | 'unsaved' | 'error';
+
+export function syncStatus(
+  s: Pick<EditorState, 'revision' | 'savedRevision' | 'saving' | 'saveFailed'>,
+): SyncStatus {
+  if (s.saving) return 'saving';
+  if (s.saveFailed) return 'error';
+  return s.revision === s.savedRevision ? 'saved' : 'unsaved';
+}
