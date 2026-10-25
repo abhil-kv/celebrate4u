@@ -63,6 +63,14 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     dashboardEmptyDesc:
       'Pick a celebration, choose a template and share your invitation in minutes.',
     dashboardCreateBtn: 'Create invitation',
+    dashboardEditBtn: 'Edit',
+    dashboardDeleteBtn: 'Delete',
+    dashboardDeleteTitle: 'Delete this invitation?',
+    dashboardDeleteConfirm: 'Delete “{title}”? This cannot be undone.',
+    dashboardCancelBtn: 'Cancel',
+    dashboardDeleteError: 'Unable to delete. Try again.',
+    dashboardLoadError: 'Unable to load your invitations.',
+    dashboardUntitled: 'Untitled',
 
     createBreadcrumbDashboard: 'Dashboard',
     createBreadcrumbCreate: 'Create',
@@ -211,6 +219,14 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     dashboardEmptyDesc:
       'उत्सव चुनें, टेम्पलेट पसंद करें और कुछ ही मिनटों में अपना निमंत्रण साझा करें।',
     dashboardCreateBtn: 'निमंत्रण बनाएं',
+    dashboardEditBtn: 'संपादित करें',
+    dashboardDeleteBtn: 'हटाएं',
+    dashboardDeleteTitle: 'यह निमंत्रण हटाएं?',
+    dashboardDeleteConfirm: '“{title}” हटाएं? इसे वापस नहीं किया जा सकता।',
+    dashboardCancelBtn: 'रद्द करें',
+    dashboardDeleteError: 'हटाया नहीं जा सका। फिर कोशिश करें।',
+    dashboardLoadError: 'आपके निमंत्रण लोड नहीं हो सके।',
+    dashboardUntitled: 'बिना शीर्षक',
 
     createBreadcrumbDashboard: 'डैशबोर्ड',
     createBreadcrumbCreate: 'बनाएं',
@@ -360,6 +376,15 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     dashboardEmptyDesc:
       'Wählen Sie eine Feier, suchen Sie eine Vorlage aus und teilen Sie Ihre Einladung in wenigen Minuten.',
     dashboardCreateBtn: 'Einladung erstellen',
+    dashboardEditBtn: 'Bearbeiten',
+    dashboardDeleteBtn: 'Löschen',
+    dashboardDeleteTitle: 'Diese Einladung löschen?',
+    dashboardDeleteConfirm:
+      '„{title}“ löschen? Dies kann nicht rückgängig gemacht werden.',
+    dashboardCancelBtn: 'Abbrechen',
+    dashboardDeleteError: 'Löschen fehlgeschlagen. Bitte erneut versuchen.',
+    dashboardLoadError: 'Ihre Einladungen konnten nicht geladen werden.',
+    dashboardUntitled: 'Ohne Titel',
 
     createBreadcrumbDashboard: 'Übersicht',
     createBreadcrumbCreate: 'Erstellen',
@@ -509,6 +534,14 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     dashboardEmptyDesc:
       'Elige una celebración, escoge una plantilla y comparte tu invitación en minutos.',
     dashboardCreateBtn: 'Crear invitación',
+    dashboardEditBtn: 'Editar',
+    dashboardDeleteBtn: 'Eliminar',
+    dashboardDeleteTitle: '¿Eliminar esta invitación?',
+    dashboardDeleteConfirm: '¿Eliminar “{title}”? Esta acción no se puede deshacer.',
+    dashboardCancelBtn: 'Cancelar',
+    dashboardDeleteError: 'No se pudo eliminar. Inténtalo de nuevo.',
+    dashboardLoadError: 'No se pudieron cargar tus invitaciones.',
+    dashboardUntitled: 'Sin título',
 
     createBreadcrumbDashboard: 'Panel',
     createBreadcrumbCreate: 'Crear',
@@ -656,6 +689,15 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     dashboardEmptyDesc:
       'Scegli una celebrazione, seleziona un modello e condividi il tuo invito in pochi minuti.',
     dashboardCreateBtn: 'Crea invito',
+    dashboardEditBtn: 'Modifica',
+    dashboardDeleteBtn: 'Elimina',
+    dashboardDeleteTitle: 'Eliminare questo invito?',
+    dashboardDeleteConfirm:
+      'Eliminare “{title}”? Questa azione non può essere annullata.',
+    dashboardCancelBtn: 'Annulla',
+    dashboardDeleteError: 'Impossibile eliminare. Riprova.',
+    dashboardLoadError: 'Impossibile caricare i tuoi inviti.',
+    dashboardUntitled: 'Senza titolo',
 
     createBreadcrumbDashboard: 'Bacheca',
     createBreadcrumbCreate: 'Crea',
@@ -803,6 +845,14 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     dashboardEmptyDesc:
       'اختر مناسبة، وحدد قالباً، وشارك دعوتك الفاخرة خلال دقائق معدودة.',
     dashboardCreateBtn: 'إنشاء دعوة',
+    dashboardEditBtn: 'تعديل',
+    dashboardDeleteBtn: 'حذف',
+    dashboardDeleteTitle: 'حذف هذه الدعوة؟',
+    dashboardDeleteConfirm: 'حذف “{title}”؟ لا يمكن التراجع عن هذا الإجراء.',
+    dashboardCancelBtn: 'إلغاء',
+    dashboardDeleteError: 'تعذر الحذف. حاول مرة أخرى.',
+    dashboardLoadError: 'تعذر تحميل دعواتك.',
+    dashboardUntitled: 'بدون عنوان',
 
     createBreadcrumbDashboard: 'لوحة التحكم',
     createBreadcrumbCreate: 'إنشاء',

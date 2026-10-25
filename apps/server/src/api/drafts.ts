@@ -10,6 +10,7 @@ import {
   validateMetadata,
   type CreateDraftInput,
   type CreateDraftResponse,
+  type DraftListResponse,
   type DraftResponse,
   type UpdateDraftInput,
   type UpdateDraftResponse,
@@ -115,6 +116,29 @@ export function createDraftsRouter(): Router {
       });
       const body: CreateDraftResponse = { draftId: _id.toHexString() };
       res.status(201).json(body);
+    }),
+  );
+
+  router.get(
+    '/',
+    asyncHandler(async (req, res) => {
+      const rows = await Draft.find({ userId: req.user?._id }).sort({ updatedAt: -1 });
+      const drafts: DraftListResponse['drafts'] = [];
+      for (const draft of rows) {
+        // A corrupt stored draft is left out of the list rather than failing the whole page.
+        const parsed = parseStoredMetadata(draft.metadata);
+        if (!parsed.success) continue;
+        drafts.push({
+          id: draft.id as string,
+          eventType: draft.eventType,
+          templateId: draft.templateId,
+          templateNo: draft.templateNo,
+          metadata: parsed.data,
+          updatedAt: draft.updatedAt.toISOString(),
+        });
+      }
+      const body: DraftListResponse = { drafts };
+      res.json(body);
     }),
   );
 

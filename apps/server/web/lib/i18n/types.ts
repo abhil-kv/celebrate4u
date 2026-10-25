@@ -84,6 +84,14 @@ export interface TranslationDictionary {
   dashboardEmptyTitle: string;
   dashboardEmptyDesc: string;
   dashboardCreateBtn: string;
+  dashboardEditBtn: string;
+  dashboardDeleteBtn: string;
+  dashboardDeleteTitle: string;
+  dashboardDeleteConfirm: string; // "Delete “{title}”?"
+  dashboardCancelBtn: string;
+  dashboardDeleteError: string;
+  dashboardLoadError: string;
+  dashboardUntitled: string;
 
   // Create Flow - Step 1: Event Types
   createBreadcrumbDashboard: string;

@@ -62,6 +62,11 @@ export interface DraftDto {
   updatedAt: string;
 }
 
+/** GET /api/drafts: the caller's drafts, newest first (metadata drives the card preview). */
+export interface DraftListResponse {
+  drafts: DraftDto[];
+}
+
 export interface DraftResponse {
   draft: DraftDto;
   /** Present once the draft has been submitted: the link stays the same on later edits. */

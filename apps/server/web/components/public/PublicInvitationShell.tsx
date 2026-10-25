@@ -7,7 +7,7 @@
 // client component that defers to the server-rendered content wherever possible.
 
 import { useEffect, useRef, useState } from 'react';
-import type { InvitationMetadata } from '@lets-celebrate/shared';
+import type { Device, InvitationMetadata } from '@lets-celebrate/shared';
 import { TemplateRenderer } from '@/components/template/TemplateRenderer';
 import { EnvelopeReveal } from './EnvelopeReveal';
 import { MusicPlayer } from './MusicPlayer';
@@ -23,13 +23,30 @@ interface PublicInvitationShellProps {
   appBaseUrl: string;
 }
 
+/** Detect the real device from the browser UA — used to pick the right layout breakpoint. */
+function detectDevice(): Device {
+  const ua = navigator.userAgent;
+  const isTablet =
+    /iPad|Android(?!.*Mobile)|Tablet/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isTablet) return 'tablet';
+  if (/Mobi|iPhone|iPod|Android.*Mobile/i.test(ua)) return 'mobile';
+  return 'desktop';
+}
+
 export function PublicInvitationShell({
   metadata,
   hash,
   appBaseUrl,
 }: PublicInvitationShellProps) {
   const [revealed, setRevealed] = useState(false);
+  // Start as 'desktop' (SSR-safe); swap to real device after hydration.
+  const [device, setDevice] = useState<Device>('desktop');
   const viewFired = useRef(false);
+
+  useEffect(() => {
+    setDevice(detectDevice());
+  }, []);
 
   // Fire-and-forget view POST once the component mounts (never blocks render).
   useEffect(() => {
@@ -58,7 +75,20 @@ export function PublicInvitationShell({
         className={`transition-opacity duration-700 ${revealed ? 'opacity-100' : 'opacity-0'}`}
         aria-label={meta.title || 'Invitation'}
       >
-        <TemplateRenderer metadata={metadata} mode="view" device="mobile" />
+        {/*
+         * TemplateRenderer applies maxWidth + margin:0 auto via inline style on ThemeProvider.
+         * We override both here so the invitation fills the full viewport width.
+         * The template CSS inside is already responsive — device prop just activates
+         * the correct mobile/tablet/desktop breakpoint overrides.
+         */}
+        <div style={{ display: 'contents' }}>
+          <TemplateRenderer
+            metadata={metadata}
+            mode="view"
+            device={device}
+            style={{ maxWidth: '100%', width: '100%', margin: 0 }}
+          />
+        </div>
 
         {/* ── Extras strip ───────────────────────────────────────────────── */}
         <section

@@ -134,6 +134,22 @@ describe('drafts API', () => {
     expect(validateMetadata(got.body.draft.metadata).success).toBe(true);
   });
 
+  it("lists only the caller's drafts", async () => {
+    const owner = await signedInAgent('owner@example.com');
+    const other = await signedInAgent('other@example.com');
+    const a = (await createDraft(owner)).body as { draftId: string };
+    const b = (await createDraft(owner, 'birthday-01', 'birthday')).body as {
+      draftId: string;
+    };
+    await createDraft(other);
+
+    expect((await request(app).get('/api/drafts')).status).toBe(401);
+    const res = await owner.agent.get('/api/drafts');
+    expect(res.status).toBe(200);
+    const ids = (res.body.drafts as { id: string }[]).map((d) => d.id).sort();
+    expect(ids).toEqual([a.draftId, b.draftId].sort());
+  });
+
   it('rejects unknown templates, mismatched event types and unknown keys', async () => {
     const s = await signedInAgent('a@example.com');
     expect((await createDraft(s, 'wedding-99')).status).toBe(400);

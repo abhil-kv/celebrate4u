@@ -51,6 +51,8 @@ export interface TemplateRendererProps {
   /** Manifest size limits forwarded to DraggableElement (edit mode only). */
   sizeLimits?: Record<string, SizeLimit>;
   className?: string;
+  /** Override the inline style applied to the ThemeProvider root (e.g. to clear maxWidth). */
+  style?: React.CSSProperties;
 }
 
 export function TemplateRenderer({
@@ -69,6 +71,7 @@ export function TemplateRenderer({
   decors,
   sizeLimits,
   className,
+  style: styleProp,
 }: TemplateRendererProps) {
   const { theme, sections, eventData } = metadata;
   const pattern = theme.backgroundPattern;
@@ -102,7 +105,7 @@ export function TemplateRenderer({
     <ThemeProvider
       theme={theme}
       className={className}
-      style={{ maxWidth, margin: '0 auto' } as React.CSSProperties}
+      style={{ maxWidth, margin: '0 auto', ...styleProp } as React.CSSProperties}
     >
       <div
         style={{
