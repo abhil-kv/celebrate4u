@@ -15,6 +15,8 @@ export interface IDraft {
   templateId: string;
   templateNo: 1 | 2;
   metadata: InvitationMetadata;
+  /** Set once the draft has been submitted; later submits update that invitation. */
+  invitationId?: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -26,6 +28,7 @@ const draftSchema = new Schema<IDraft>(
     templateId: { type: String, required: true },
     templateNo: { type: Number, enum: [1, 2], required: true },
     metadata: { type: Schema.Types.Mixed, required: true },
+    invitationId: { type: Schema.Types.ObjectId, ref: 'Invitation' },
   },
   { timestamps: true, minimize: false },
 );

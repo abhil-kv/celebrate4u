@@ -18,7 +18,7 @@ import type {
   Theme,
 } from '@lets-celebrate/shared';
 import { nearestWeight } from '../fonts';
-import { propagateBindings } from './bindings';
+import { propagateBindings, reverseBindings } from './bindings';
 import { isHexColor, normHex } from './color';
 import { PALETTE_KEYS } from './palettes';
 
@@ -47,6 +47,8 @@ export type CommandResult =
 export interface Command {
   /** Commands with the same key issued within the coalesce window merge into one undo step. */
   coalesceKey?: string;
+  /** Joins the previous undo step instead of starting one (a follow-up to the last edit). */
+  mergeIntoPrevious?: boolean;
   run(metadata: InvitationMetadata, ctx: CommandContext): CommandResult;
 }
 
@@ -113,6 +115,25 @@ export function editText(elementId: string, value: string): Command {
         if (el.text.value === value) return el;
         return { ...el, text: { ...el.text, value } };
       }),
+  };
+}
+
+/**
+ * Called when the user finishes editing a text on the template. If the edit changed a value that
+ * comes from the event details (date, time, venue, names...), the event data follows and every
+ * other text showing that value is rewritten in the same step. `before` is the text as it was
+ * when editing started.
+ */
+export function syncEventFromText(elementId: string, before: string): Command {
+  return {
+    mergeIntoPrevious: true,
+    run: (m, ctx) => {
+      const found = findElement(m, elementId);
+      const current = found?.element.text;
+      if (!current) return ok(m);
+      const patch = reverseBindings(before, current.value, m.eventData, current.key);
+      return patch ? patchEventData(patch).run(m, ctx) : ok(m);
+    },
   };
 }
 

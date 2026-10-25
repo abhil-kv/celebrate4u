@@ -300,6 +300,8 @@ function ElementProps({ element }: { element: InvitationElement }) {
   const theme = useEditor((st) => st.metadata.theme);
   const dispatch = useEditor((st) => st.dispatch);
   const startEditing = useEditor((st) => st.startEditing);
+  const beginTextEdit = useEditor((st) => st.beginTextEdit);
+  const commitTextEdit = useEditor((st) => st.commitTextEdit);
   const valueId = useId();
 
   const kindLabel = s.elementKinds[element.kind] ?? element.kind;
@@ -319,6 +321,8 @@ function ElementProps({ element }: { element: InvitationElement }) {
               value={element.text.value}
               maxLength={5000}
               disabled={locked}
+              onFocus={() => beginTextEdit(element.id)}
+              onBlur={commitTextEdit}
               onChange={(e) => dispatch(editText(element.id, e.target.value))}
               className={fieldInputClass}
             />

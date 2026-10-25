@@ -3,12 +3,12 @@
 // The editor layout: sections (left), canvas (centre), properties (right).
 // Loaded with next/dynamic so the templates and editor code stay out of other pages' bundles.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { DraftDto } from '@lets-celebrate/shared';
 import { getTemplate } from '@/templates';
 import { useTranslation } from '@/lib/i18n';
 import { useEditorStrings } from '@/lib/i18n/useEditorStrings';
-import { Canvas } from './Canvas';
+import { Canvas, scrollCanvasToSection } from './Canvas';
 import { ConflictModal } from './ConflictModal';
 import { EditorProvider, useEditorApi } from './EditorContext';
 import { NoticeBar } from './NoticeBar';
@@ -19,6 +19,7 @@ import { TopBar } from './TopBar';
 import { useAutosave } from './useAutosave';
 import { useEditorShortcuts } from './useEditorShortcuts';
 import { loadDraftFromStorage } from '@/lib/editor/storage';
+import { readEditorFocus } from '@/lib/publish';
 import type { EditorInit } from '@/lib/editor/store';
 
 export interface LayoutProps {
@@ -40,6 +41,29 @@ function Layout({
   const [showMultiTabAlert, setShowMultiTabAlert] = useState(false);
   const [showConflictModal, setShowConflictModal] = useState(Boolean(initialConflict));
   const api = useEditorApi();
+
+  // Arriving from the submit checklist: select what needs fixing, then drop the query so a
+  // reload does not select it again. The editor only renders in the browser (ssr: false).
+  const [focus] = useState(() => readEditorFocus(window.location.search));
+  useEffect(() => {
+    if (!focus.elementId && !focus.sectionId && !focus.tab) return;
+    const { selectElement, selectSection } = api.getState();
+    if (focus.elementId) selectElement(focus.elementId);
+    else if (focus.sectionId) selectSection(focus.sectionId);
+    const frame = requestAnimationFrame(() => {
+      if (focus.elementId) {
+        document
+          .querySelector<HTMLElement>(
+            `[data-element-id="${CSS.escape(focus.elementId)}"]`,
+          )
+          ?.scrollIntoView({ block: 'center' });
+      } else if (focus.sectionId) {
+        scrollCanvasToSection(focus.sectionId);
+      }
+    });
+    window.history.replaceState(null, '', window.location.pathname);
+    return () => cancelAnimationFrame(frame);
+  }, [api, focus]);
 
   const { saveNow, clearLocal } = useAutosave(draftId, {
     userId,
@@ -76,7 +100,7 @@ function Layout({
           </button>
         </div>
       )}
-      <TopBar onRetry={saveNow} onResetToDefaults={clearLocal} />
+      <TopBar draftId={draftId} onRetry={saveNow} onResetToDefaults={clearLocal} />
       <div className="relative flex min-h-0 flex-1">
         <aside
           aria-label={s.sectionsTitle}
@@ -92,7 +116,7 @@ function Layout({
           aria-label={s.tabSelection}
           className="w-80 shrink-0 border-s border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
         >
-          <PropertiesPanel />
+          <PropertiesPanel initialTab={focus.tab} />
         </aside>
       </div>
       <OnboardingTour />

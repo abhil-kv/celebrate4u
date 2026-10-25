@@ -7,9 +7,17 @@ import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { logger } from '../lib/logger.js';
 
+/** One problem in a rejected request: the same shape Zod validation errors use. */
+export interface ErrorIssue {
+  path: string;
+  message: string;
+}
+
 export interface AppError extends Error {
   status?: number;
   code?: string;
+  /** Field-level details, returned to the client for 4xx errors only. */
+  details?: ErrorIssue[];
 }
 
 export function errorHandler(
@@ -44,6 +52,8 @@ export function errorHandler(
 
   res.status(status).json({
     error: isServerError ? 'Internal server error' : err.message,
+    ...(!isServerError && err.code ? { code: err.code } : {}),
+    ...(!isServerError && err.details ? { issues: err.details } : {}),
     requestId,
   });
 }

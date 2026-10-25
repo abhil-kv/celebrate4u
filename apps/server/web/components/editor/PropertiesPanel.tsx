@@ -12,9 +12,9 @@ import { EventPanel } from './EventPanel';
 type TabId = 'selection' | 'theme' | 'event';
 const TABS: TabId[] = ['selection', 'theme', 'event'];
 
-export function PropertiesPanel() {
+export function PropertiesPanel({ initialTab }: { initialTab?: TabId }) {
   const { s } = useEditorStrings();
-  const [tab, setTab] = useState<TabId>('selection');
+  const [tab, setTab] = useState<TabId>(initialTab ?? 'selection');
   const selection = useEditor((st) => st.selection);
   const refs = useRef<Record<TabId, HTMLButtonElement | null>>({
     selection: null,

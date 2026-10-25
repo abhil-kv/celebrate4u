@@ -4,6 +4,7 @@
 import { z } from 'zod';
 import { EventTypeSchema } from './eventTypes';
 import type { EventType, EventTypeInfo } from './eventTypes';
+import type { DraftInvitationDto } from './invitation';
 import type { InvitationMetadata } from './metadata';
 import type { TemplateManifest } from './manifest';
 
@@ -63,6 +64,8 @@ export interface DraftDto {
 
 export interface DraftResponse {
   draft: DraftDto;
+  /** Present once the draft has been submitted: the link stays the same on later edits. */
+  invitation?: DraftInvitationDto;
 }
 
 export interface UpdateDraftResponse {

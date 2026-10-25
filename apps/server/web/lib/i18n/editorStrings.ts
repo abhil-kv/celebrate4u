@@ -10,7 +10,6 @@ export interface EditorStrings {
   redo: string;
   preview: string;
   submit: string;
-  comingSoon: string;
   resetDefaults: string;
   deviceDesktop: string;
   deviceTablet: string;
@@ -188,7 +187,6 @@ const en: EditorStrings = {
   redo: 'Redo',
   preview: 'Preview',
   submit: 'Submit',
-  comingSoon: 'Available in a later step',
   resetDefaults: 'Reset to template defaults',
   deviceDesktop: 'Desktop',
   deviceTablet: 'Tablet',
@@ -439,7 +437,6 @@ const hi: EditorStrings = {
   redo: 'फिर से करें',
   preview: 'पूर्वावलोकन',
   submit: 'जमा करें',
-  comingSoon: 'बाद के चरण में उपलब्ध होगा',
   resetDefaults: 'टेम्पलेट के डिफ़ॉल्ट पर रीसेट करें',
   deviceDesktop: 'डेस्कटॉप',
   deviceTablet: 'टैबलेट',
@@ -689,7 +686,6 @@ const de: EditorStrings = {
   redo: 'Wiederholen',
   preview: 'Vorschau',
   submit: 'Absenden',
-  comingSoon: 'In einem späteren Schritt verfügbar',
   resetDefaults: 'Auf Vorlagenstandard zurücksetzen',
   deviceDesktop: 'Desktop',
   deviceTablet: 'Tablet',
@@ -942,7 +938,6 @@ const es: EditorStrings = {
   redo: 'Rehacer',
   preview: 'Vista previa',
   submit: 'Enviar',
-  comingSoon: 'Disponible en un paso posterior',
   resetDefaults: 'Restablecer valores de la plantilla',
   deviceDesktop: 'Escritorio',
   deviceTablet: 'Tableta',
@@ -1194,7 +1189,6 @@ const it: EditorStrings = {
   redo: 'Ripeti',
   preview: 'Anteprima',
   submit: 'Invia',
-  comingSoon: 'Disponibile in un passaggio successivo',
   resetDefaults: 'Ripristina i valori del modello',
   deviceDesktop: 'Desktop',
   deviceTablet: 'Tablet',
@@ -1445,7 +1439,6 @@ const ar: EditorStrings = {
   redo: 'إعادة',
   preview: 'معاينة',
   submit: 'إرسال',
-  comingSoon: 'متاح في خطوة لاحقة',
   resetDefaults: 'إعادة الضبط إلى إعدادات القالب',
   deviceDesktop: 'حاسوب',
   deviceTablet: 'جهاز لوحي',

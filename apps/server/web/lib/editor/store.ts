@@ -8,7 +8,13 @@ import {
   type InvitationMetadata,
   type TemplateManifest,
 } from '@lets-celebrate/shared';
-import { findElement, findSection, type Command, type NoticeCode } from './commands';
+import {
+  findElement,
+  findSection,
+  syncEventFromText,
+  type Command,
+  type NoticeCode,
+} from './commands';
 
 /** Undo depth. The spec asks for at least 50 steps. */
 export const HISTORY_LIMIT = 100;
@@ -57,6 +63,12 @@ export interface EditorActions {
   undo(): void;
   redo(): void;
   replaceMetadata(metadata: InvitationMetadata): void;
+  /**
+   * A text is about to be edited / the edit is finished. When the finished edit changed a value
+   * that comes from the event details, the event data (and every other text showing it) follows.
+   */
+  beginTextEdit(elementId: string): void;
+  commitTextEdit(): void;
 
   selectElement(id: string): void;
   selectSection(id: string): void;
@@ -87,8 +99,10 @@ export function createEditorStore(
   now: () => number = Date.now,
 ): EditorStore {
   let noticeSeq = 0;
+  /** The text being edited and its value when the edit started. */
+  let baseline: { id: string; value: string } | null = null;
 
-  return createStore<EditorState & EditorActions>()((set, get) => {
+  const store = createStore<EditorState & EditorActions>()((set, get) => {
     const notify = (code: NoticeCode) => set({ notice: { seq: ++noticeSeq, code } });
 
     /** Drops a selection / edit target that no longer exists after undo, redo or reset. */
@@ -130,6 +144,20 @@ export function createEditorStore(
       savedLocally: false,
       isOffline: false,
 
+      beginTextEdit(elementId) {
+        if (baseline?.id === elementId) return;
+        get().commitTextEdit();
+        const found = findElement(get().metadata, elementId);
+        if (found?.element.text)
+          baseline = { id: elementId, value: found.element.text.value };
+      },
+
+      commitTextEdit() {
+        const done = baseline;
+        baseline = null;
+        if (done) get().dispatch(syncEventFromText(done.id, done.value));
+      },
+
       replaceMetadata(metadata) {
         const checked = validateMetadata(metadata);
         if (!checked.success) return;
@@ -170,10 +198,11 @@ export function createEditorStore(
         const at = now();
         const key = command.coalesceKey;
         const merge =
-          key !== undefined &&
-          state.lastCommit?.key === key &&
-          at - state.lastCommit.at < COALESCE_MS &&
-          state.past.length > 0;
+          state.past.length > 0 &&
+          (command.mergeIntoPrevious === true ||
+            (key !== undefined &&
+              state.lastCommit?.key === key &&
+              at - state.lastCommit.at < COALESCE_MS));
 
         set({
           metadata: checked.data,
@@ -279,6 +308,16 @@ export function createEditorStore(
       },
     };
   });
+
+  // Inline editing on the canvas: remember the text when editing starts, sync when it ends
+  // (blur, Escape, or selecting something else).
+  store.subscribe((state, prev) => {
+    if (state.editingElementId === prev.editingElementId) return;
+    if (state.editingElementId) state.beginTextEdit(state.editingElementId);
+    else state.commitTextEdit();
+  });
+
+  return store;
 }
 
 export type SyncStatus =

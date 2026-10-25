@@ -21,13 +21,20 @@ import { httpError } from '../lib/httpError.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validateBody } from '../middleware/validate.js';
 import { Draft, type DraftDoc } from '../models/Draft.js';
+import { Invitation } from '../models/Invitation.js';
+import { invitationUrl } from './invitations.js';
 
-function toDraftDto(draft: DraftDoc): DraftResponse {
+async function toDraftDto(draft: DraftDoc): Promise<DraftResponse> {
   // Stored documents go through migrate() so old drafts keep opening after a schema bump.
   const parsed = parseStoredMetadata(draft.metadata);
   if (!parsed.success) {
     throw httpError(500, 'Stored draft is invalid', 'DRAFT_CORRUPT');
   }
+  const inv = draft.invitationId
+    ? await Invitation.findOne({ _id: draft.invitationId, userId: draft.userId }).select(
+        'hash version status',
+      )
+    : null;
   return {
     draft: {
       id: draft.id as string,
@@ -37,6 +44,17 @@ function toDraftDto(draft: DraftDoc): DraftResponse {
       metadata: parsed.data,
       updatedAt: draft.updatedAt.toISOString(),
     },
+    ...(inv
+      ? {
+          invitation: {
+            id: inv.id as string,
+            hash: inv.hash,
+            url: invitationUrl(inv.hash),
+            version: inv.version,
+            status: inv.status,
+          },
+        }
+      : {}),
   };
 }
 
@@ -103,7 +121,7 @@ export function createDraftsRouter(): Router {
   router.get(
     '/:id',
     asyncHandler(async (req, res) => {
-      res.json(toDraftDto(await findOwnedDraft(req)));
+      res.json(await toDraftDto(await findOwnedDraft(req)));
     }),
   );
 
@@ -154,6 +172,13 @@ export function createDraftsRouter(): Router {
     asyncHandler(async (req, res) => {
       const draft = await findOwnedDraft(req);
       await draft.deleteOne();
+      // A published invitation outlives its draft; it just loses its editing link.
+      if (draft.invitationId) {
+        await Invitation.updateOne(
+          { _id: draft.invitationId, userId: draft.userId },
+          { $unset: { draftId: 1 } },
+        );
+      }
       res.status(204).end();
     }),
   );

@@ -282,6 +282,75 @@ describe('event data bindings', () => {
     expect(same).toBe(defaults);
   });
 
+  it('typing a date on the canvas updates the form and every other text', () => {
+    const { store } = setup('birthday-01');
+    const s = () => store.getState();
+    const id = 'bday01-hero-date';
+    expect(text(s().metadata, id)).toBe('Saturday, 14 March 2026 · 11 AM');
+
+    s().startEditing(id);
+    s().dispatch(editText(id, 'Sunday, 22 March 2026 · 11 AM'));
+    expect(s().metadata.eventData.date).toBe('2026-03-14'); // not until editing finishes
+    s().stopEditing();
+
+    expect(s().metadata.eventData.date).toBe('2026-03-22');
+    // Another text that showed the old date follows.
+    expect(text(s().metadata, 'bday01-det-info')).toContain('22 March 2026');
+    // One undo reverts the canvas edit and everything it synced.
+    s().undo();
+    expect(s().metadata.eventData.date).toBe('2026-03-14');
+    expect(text(s().metadata, id)).toBe('Saturday, 14 March 2026 · 11 AM');
+  });
+
+  it('editing the time on the canvas updates eventData.time', () => {
+    const { store } = setup('birthday-01');
+    const s = () => store.getState();
+    s().startEditing('bday01-hero-date');
+    s().dispatch(editText('bday01-hero-date', 'Saturday, 14 March 2026 · 4:30 PM'));
+    s().stopEditing();
+    expect(s().metadata.eventData.time).toBe('16:30');
+    expect(text(s().metadata, 'bday01-det-info')).toContain('4:30 PM');
+  });
+
+  it('renaming a venue on the canvas updates the form and the other venue texts', () => {
+    const { store } = setup();
+    const s = () => store.getState();
+    s().startEditing('w01-venue-name');
+    s().dispatch(editText('w01-venue-name', 'Rose Garden'));
+    s().stopEditing();
+    expect(s().metadata.eventData.venue?.name).toBe('Rose Garden');
+  });
+
+  it('editing only the wording around a value leaves the form alone', () => {
+    const { store, defaults } = setup('birthday-01');
+    const s = () => store.getState();
+    s().startEditing('bday01-hero-date');
+    s().dispatch(
+      editText('bday01-hero-date', 'Join us! Saturday, 14 March 2026 · 11 AM'),
+    );
+    s().stopEditing();
+    expect(s().metadata.eventData).toEqual(defaults.eventData);
+  });
+
+  it('a date that is not a real date does not touch the form', () => {
+    const { store, defaults } = setup('birthday-01');
+    const s = () => store.getState();
+    s().startEditing('bday01-hero-date');
+    s().dispatch(editText('bday01-hero-date', 'Saturday, 31 February 2026 · 11 AM'));
+    s().stopEditing();
+    expect(s().metadata.eventData.date).toBe(defaults.eventData.date);
+  });
+
+  it('a form edit also rewrites unkeyed texts (date, time and venue)', () => {
+    const { store } = setup('birthday-01');
+    const s = () => store.getState();
+    s().dispatch(patchEventData({ date: '2026-04-05', time: '15:30' }, 'date'));
+    expect(text(s().metadata, 'bday01-hero-date')).toBe('Sunday, 5 April 2026 · 3:30 PM');
+    expect(text(s().metadata, 'bday01-det-info')).toContain(
+      'Sunday, 5 April 2026 at 3:30 PM',
+    );
+  });
+
   it('caps schedule entries at the manifest maxItems', () => {
     const { store, defaults } = setup();
     const s = () => store.getState();

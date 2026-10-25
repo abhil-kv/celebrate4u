@@ -20,6 +20,7 @@ import { createAuthRouter, type AuthRouterOptions } from './api/auth.js';
 import { createCatalogRouter } from './api/catalog.js';
 import { createDraftsRouter } from './api/drafts.js';
 import { createUploadsRouter } from './api/uploads.js';
+import { createInvitationsRouter } from './api/invitations.js';
 
 export interface CreateAppOptions {
   dev: boolean;
@@ -105,6 +106,7 @@ export function createApp({ dev, auth, fallback }: CreateAppOptions): Express {
   app.use('/api', createCatalogRouter());
   app.use('/api/drafts', verifyCsrf, createDraftsRouter());
   app.use('/api/uploads', verifyCsrf, createUploadsRouter());
+  app.use('/api/invitations', verifyCsrf, createInvitationsRouter());
 
   // Unknown /api routes get JSON 404 instead of falling through to Next.
   app.use('/api', (_req, res) => {

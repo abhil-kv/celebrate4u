@@ -3,6 +3,7 @@
 // Top bar: back link, undo/redo, device switch, save status, reset, preview, submit.
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { Device } from '@lets-celebrate/shared';
 import { Button } from '@/components/ui/Button';
@@ -20,10 +21,13 @@ const barButton =
 export interface TopBarProps {
   onRetry: () => void;
   onResetToDefaults?: () => void;
+  /** Used to open the preview and submit pages for this draft. */
+  draftId: string;
 }
 
-export function TopBar({ onRetry, onResetToDefaults }: TopBarProps) {
+export function TopBar({ onRetry, onResetToDefaults, draftId }: TopBarProps) {
   const { s } = useEditorStrings();
+  const router = useRouter();
   const device = useEditor((st) => st.device);
   const setDevice = useEditor((st) => st.setDevice);
   const canUndo = useEditor((st) => st.past.length > 0);
@@ -46,6 +50,13 @@ export function TopBar({ onRetry, onResetToDefaults }: TopBarProps) {
     isOffline,
   });
   const [confirmReset, setConfirmReset] = useState(false);
+
+  // Saves first (browser immediately, server in the background), then leaves the editor. The
+  // preview and submit pages pick up whichever copy is newer.
+  const leaveTo = (page: 'preview' | 'submit') => {
+    onRetry();
+    router.push(`/${page}/${encodeURIComponent(draftId)}` as never);
+  };
 
   const deviceLabels: Record<Device, string> = {
     desktop: s.deviceDesktop,
@@ -131,17 +142,10 @@ export function TopBar({ onRetry, onResetToDefaults }: TopBarProps) {
         <button type="button" className={barButton} onClick={() => setConfirmReset(true)}>
           {s.resetDefaults}
         </button>
-        <Button
-          variant="secondary"
-          disabled
-          title={s.comingSoon}
-          aria-label={`${s.preview}. ${s.comingSoon}`}
-        >
+        <Button variant="secondary" onClick={() => leaveTo('preview')}>
           {s.preview}
         </Button>
-        <Button disabled title={s.comingSoon} aria-label={`${s.submit}. ${s.comingSoon}`}>
-          {s.submit}
-        </Button>
+        <Button onClick={() => leaveTo('submit')}>{s.submit}</Button>
       </div>
 
       <Modal

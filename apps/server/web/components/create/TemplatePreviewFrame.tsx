@@ -4,15 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { InvitationMetadata } from '@lets-celebrate/shared';
 import { TemplateRenderer } from '@/components/template';
 
-const BASE_WIDTH = { desktop: 1200, mobile: 390 } as const;
+const BASE_WIDTH = { desktop: 1200, tablet: 768, mobile: 390 } as const;
 
 export interface TemplatePreviewFrameProps {
   metadata: InvitationMetadata;
-  device: 'desktop' | 'mobile';
+  device: 'desktop' | 'tablet' | 'mobile';
   /** Accessible name, e.g. "Royal Mandap preview". */
   label: string;
-  /** Visible height of the frame in px; the invitation scrolls inside it. */
-  height?: number;
+  /** Visible height of the frame (px, or any CSS length); the invitation scrolls inside it. */
+  height?: number | string;
 }
 
 /**
