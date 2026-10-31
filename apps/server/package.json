@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx watch --exclude \"web/**\" src/server.ts",
     "build": "npm run build --workspace=../../packages/shared && tsc --project tsconfig.server.json && next build web",
     "start": "node dist/src/server.js",
     "lint": "eslint src && next lint web",
