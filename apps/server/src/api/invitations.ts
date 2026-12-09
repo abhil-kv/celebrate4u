@@ -52,7 +52,7 @@ function toSummary(inv: {
   hash: string;
   eventType: InvitationSummaryDto['eventType'];
   templateId: string;
-  templateNo: 1 | 2;
+  templateNo: number;
   draftId?: Types.ObjectId | null;
   metadata?: { meta?: { title?: string } } | null;
   status: InvitationSummaryDto['status'];

@@ -43,7 +43,7 @@ export const TemplateManifestSchema = z
   .object({
     templateId: z.string().min(1).max(64),
     eventType: EventTypeSchema,
-    templateNo: z.union([z.literal(1), z.literal(2)]),
+    templateNo: z.number().int().min(1).max(99),
     name: z.string().min(1).max(100),
     description: z.string().max(300),
     /** Sections in default display order. */

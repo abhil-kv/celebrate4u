@@ -13,7 +13,7 @@ export interface IDraft {
   userId: Types.ObjectId;
   eventType: EventType;
   templateId: string;
-  templateNo: 1 | 2;
+  templateNo: number;
   metadata: InvitationMetadata;
   /** Set once the draft has been submitted; later submits update that invitation. */
   invitationId?: Types.ObjectId;
@@ -26,7 +26,7 @@ const draftSchema = new Schema<IDraft>(
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     eventType: { type: String, enum: EVENT_TYPES, required: true },
     templateId: { type: String, required: true },
-    templateNo: { type: Number, enum: [1, 2], required: true },
+    templateNo: { type: Number, min: 1, max: 99, required: true },
     metadata: { type: Schema.Types.Mixed, required: true },
     invitationId: { type: Schema.Types.ObjectId, ref: 'Invitation' },
   },

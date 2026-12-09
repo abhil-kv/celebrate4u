@@ -57,7 +57,7 @@ export interface DraftDto {
   id: string;
   eventType: EventType;
   templateId: string;
-  templateNo: 1 | 2;
+  templateNo: number;
   metadata: InvitationMetadata;
   updatedAt: string;
 }

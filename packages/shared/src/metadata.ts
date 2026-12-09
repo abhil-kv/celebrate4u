@@ -465,7 +465,7 @@ export const MetaSchema = z
     eventType: EventTypeSchema,
     /** e.g. "wedding-01". Must equal `${eventType}-0${templateNo}`. */
     templateId: z.string().min(1).max(64),
-    templateNo: z.union([z.literal(1), z.literal(2)]),
+    templateNo: z.number().int().min(1).max(99),
     title: z.string().max(200),
     language: z
       .string()

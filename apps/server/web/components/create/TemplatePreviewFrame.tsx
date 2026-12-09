@@ -53,7 +53,7 @@ export function TemplatePreviewFrame({
       ref={frameRef}
       role="img"
       aria-label={label}
-      className="relative w-full overflow-y-auto overflow-x-hidden bg-gray-100 transition-colors dark:bg-gray-950"
+      className="relative w-full overflow-y-auto overflow-hidden bg-gray-100 transition-colors dark:bg-gray-950"
       style={{ height }}
     >
       {/* Sizer: reserves the scaled height so the frame scrolls through the whole invitation. */}

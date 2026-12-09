@@ -113,7 +113,7 @@ export function TemplateRenderer({
           background: 'var(--t-bg)',
           color: 'var(--t-text)',
           fontFamily: 'var(--t-font-body)',
-          overflowX: 'hidden',
+          overflow: 'hidden',
         }}
         data-template-id={metadata.meta.templateId}
         data-template-mode={mode}

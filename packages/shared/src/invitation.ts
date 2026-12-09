@@ -46,7 +46,7 @@ export interface InvitationSummaryDto {
   url: string;
   eventType: EventType;
   templateId: string;
-  templateNo: 1 | 2;
+  templateNo: number;
   /** The draft this invitation is edited through, if it still exists. */
   draftId?: string;
   title: string;

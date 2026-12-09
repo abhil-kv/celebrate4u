@@ -418,7 +418,7 @@ export interface MetaSkeleton {
   draftId: string;
   eventType: EventType;
   templateId: string;
-  templateNo: 1 | 2;
+  templateNo: number;
   title: string;
   date: string;
 }

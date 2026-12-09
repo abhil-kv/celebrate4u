@@ -18,6 +18,30 @@ import { createDefaultMetadata as createWedding01 } from './wedding/wedding-01-r
 import { manifest as wedding02Manifest } from './wedding/wedding-02-minimal-botanical/manifest';
 import { createDefaultMetadata as createWedding02 } from './wedding/wedding-02-minimal-botanical/defaultMetadata';
 
+import { manifest as wedding03Manifest } from './wedding/wedding-03-neon-mandap/manifest';
+import { createDefaultMetadata as createWedding03 } from './wedding/wedding-03-neon-mandap/defaultMetadata';
+
+import { manifest as wedding04Manifest } from './wedding/wedding-04-cosmic-saptapadi/manifest';
+import { createDefaultMetadata as createWedding04 } from './wedding/wedding-04-cosmic-saptapadi/defaultMetadata';
+
+import { manifest as wedding05Manifest } from './wedding/wedding-05-arabesque-aurora/manifest';
+import { createDefaultMetadata as createWedding05 } from './wedding/wedding-05-arabesque-aurora/defaultMetadata';
+
+import { manifest as wedding06Manifest } from './wedding/wedding-06-midnight-nikah/manifest';
+import { createDefaultMetadata as createWedding06 } from './wedding/wedding-06-midnight-nikah/defaultMetadata';
+
+import { manifest as wedding07Manifest } from './wedding/wedding-07-stained-light/manifest';
+import { createDefaultMetadata as createWedding07 } from './wedding/wedding-07-stained-light/defaultMetadata';
+
+import { manifest as wedding08Manifest } from './wedding/wedding-08-celestial-vows/manifest';
+import { createDefaultMetadata as createWedding08 } from './wedding/wedding-08-celestial-vows/defaultMetadata';
+
+import { manifest as wedding09Manifest } from './wedding/wedding-09-phulkari-neo/manifest';
+import { createDefaultMetadata as createWedding09 } from './wedding/wedding-09-phulkari-neo/defaultMetadata';
+
+import { manifest as wedding10Manifest } from './wedding/wedding-10-anand-karaj-glow/manifest';
+import { createDefaultMetadata as createWedding10 } from './wedding/wedding-10-anand-karaj-glow/defaultMetadata';
+
 // ── Engagement ───────────────────────────────────────────────────────────────
 import { manifest as engagement01Manifest } from './engagement/engagement-01-ring-glow/manifest';
 import { createDefaultMetadata as createEngagement01 } from './engagement/engagement-01-ring-glow/defaultMetadata';
@@ -127,6 +151,14 @@ const registry = new Map<string, TemplateEntry>([
   // Wedding
   ['wedding-01', { manifest: wedding01Manifest, createDefaultMetadata: createWedding01 }],
   ['wedding-02', { manifest: wedding02Manifest, createDefaultMetadata: createWedding02 }],
+  ['wedding-03', { manifest: wedding03Manifest, createDefaultMetadata: createWedding03 }],
+  ['wedding-04', { manifest: wedding04Manifest, createDefaultMetadata: createWedding04 }],
+  ['wedding-05', { manifest: wedding05Manifest, createDefaultMetadata: createWedding05 }],
+  ['wedding-06', { manifest: wedding06Manifest, createDefaultMetadata: createWedding06 }],
+  ['wedding-07', { manifest: wedding07Manifest, createDefaultMetadata: createWedding07 }],
+  ['wedding-08', { manifest: wedding08Manifest, createDefaultMetadata: createWedding08 }],
+  ['wedding-09', { manifest: wedding09Manifest, createDefaultMetadata: createWedding09 }],
+  ['wedding-10', { manifest: wedding10Manifest, createDefaultMetadata: createWedding10 }],
   // Engagement
   [
     'engagement-01',

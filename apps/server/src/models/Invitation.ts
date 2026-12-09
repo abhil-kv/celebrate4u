@@ -28,7 +28,7 @@ export interface IInvitation {
   draftId?: Types.ObjectId;
   eventType: EventType;
   templateId: string;
-  templateNo: 1 | 2;
+  templateNo: number;
   hash: string;
   metadata: InvitationMetadata;
   contentHash: string;
@@ -58,7 +58,7 @@ const invitationSchema = new Schema<IInvitation>(
     draftId: { type: Schema.Types.ObjectId, ref: 'Draft', index: true },
     eventType: { type: String, enum: EVENT_TYPES, required: true },
     templateId: { type: String, required: true },
-    templateNo: { type: Number, enum: [1, 2], required: true },
+    templateNo: { type: Number, min: 1, max: 99, required: true },
     hash: { type: String, required: true, unique: true },
     metadata: { type: Schema.Types.Mixed, required: true },
     contentHash: { type: String, required: true },
