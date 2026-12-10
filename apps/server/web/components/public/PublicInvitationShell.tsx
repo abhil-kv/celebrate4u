@@ -86,6 +86,7 @@ export function PublicInvitationShell({
             metadata={metadata}
             mode="view"
             device={device}
+            fitToViewport
             style={{ maxWidth: '100%', width: '100%', margin: 0 }}
           />
         </div>

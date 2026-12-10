@@ -53,6 +53,8 @@ export interface TemplateRendererProps {
   /** Manifest size limits forwarded to DraggableElement (edit mode only). */
   sizeLimits?: Record<string, SizeLimit>;
   className?: string;
+  /** View mode: keep each section within one viewport height (full-width views). */
+  fitToViewport?: boolean;
   /** Override the inline style applied to the ThemeProvider root (e.g. to clear maxWidth). */
   style?: React.CSSProperties;
 }
@@ -72,6 +74,7 @@ export function TemplateRenderer({
   labelFor,
   decors,
   sizeLimits,
+  fitToViewport,
   className,
   style: styleProp,
 }: TemplateRendererProps) {
@@ -154,6 +157,7 @@ export function TemplateRenderer({
                 onStopEditing={onStopEditing}
                 labelFor={labelFor}
                 sizeLimits={sizeLimits}
+                fitViewport={fitToViewport}
                 reveal={dna ? { durationMs: dna.easingMs, ease: dna.ease } : undefined}
                 DecorOverlay={
                   templateDecors?.[section.id] ??

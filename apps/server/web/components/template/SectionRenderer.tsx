@@ -48,6 +48,11 @@ export interface SectionRendererProps {
   mode: 'edit' | 'view';
   /** ISO date string for countdown elements */
   targetDate?: string;
+  /**
+   * View mode: keep every section within one viewport height. The box narrows to
+   * `100svh * aspectRatio` when it would be taller than the screen, and text scales down with it.
+   */
+  fitViewport?: boolean;
   /** Scroll-reveal timing from the template's motion easing (view mode only). */
   reveal?: { durationMs: number; ease: 'easeOut' | 'easeInOut' | 'circOut' | 'backOut' };
   selectedElementId?: string;
@@ -101,9 +106,13 @@ const sectionVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' as const } },
 };
 
+/** Width the layouts and px font sizes were designed for, per device. */
+const DESIGN_WIDTH = { desktop: 1200, tablet: 768, mobile: 390 } as const;
+
 export function SectionRenderer({
   section,
   reveal,
+  fitViewport,
   device,
   mode,
   targetDate,
@@ -125,6 +134,8 @@ export function SectionRenderer({
 
   // Measure the section box in pixels so DraggableElement can convert % ↔ px.
   const boxRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const fit = !!fitViewport && !isEdit;
   const [boxSize, setBoxSize] = useState({ w: 0, h: 0 });
 
   useEffect(() => {
@@ -137,6 +148,28 @@ export function SectionRenderer({
     obs.observe(el);
     return () => obs.disconnect();
   }, [isEdit]);
+
+  // Fit mode: shrink the text with the box so a narrower hero keeps its proportions.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const box = boxRef.current;
+    if (!fit || !wrap || !box) return;
+    const base = parseFloat(
+      getComputedStyle(wrap.parentElement ?? wrap).getPropertyValue('--t-font-scale'),
+    );
+    const baseScale = Number.isFinite(base) && base > 0 ? base : 1;
+    const update = () => {
+      const k = Math.min(1, box.offsetWidth / DESIGN_WIDTH[device]);
+      wrap.style.setProperty('--t-font-scale', String(+(baseScale * k).toFixed(3)));
+    };
+    update();
+    const obs = new ResizeObserver(update);
+    obs.observe(box);
+    return () => {
+      obs.disconnect();
+      wrap.style.removeProperty('--t-font-scale');
+    };
+  }, [fit, device]);
 
   const aspectRatio = isMobile
     ? (section.mobileAspectRatio ?? section.aspectRatio)
@@ -161,6 +194,9 @@ export function SectionRenderer({
     width: '100%',
     aspectRatio: String(aspectRatio),
     overflow: 'hidden',
+    ...(fit
+      ? { width: `min(100%, calc(100svh * ${aspectRatio}))`, margin: '0 auto' }
+      : {}),
     ...bg,
     // Edit mode: ring drawn inside the box (the box clips outside outlines).
     ...(isEdit && sectionSelected ? { boxShadow: 'inset 0 0 0 3px #7c3aed' } : {}),
@@ -189,7 +225,7 @@ export function SectionRenderer({
     }
   }
 
-  return (
+  const box = (
     <motion.div
       ref={boxRef}
       style={sectionStyle}
@@ -313,6 +349,18 @@ export function SectionRenderer({
         );
       })}
     </motion.div>
+  );
+
+  if (!fit) return box;
+  // The wrapper carries the section background edge to edge behind the narrower box.
+  return (
+    <div
+      ref={wrapRef}
+      style={{ width: '100%', overflow: 'hidden', ...bg }}
+      data-fit-viewport
+    >
+      {box}
+    </div>
   );
 }
 
