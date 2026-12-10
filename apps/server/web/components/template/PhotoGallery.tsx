@@ -192,10 +192,10 @@ export function WheelCarousel({
               onClick={() => (active ? onOpen?.() : onIndexChange(i))}
               style={{
                 position: 'absolute',
-                left: '22%',
-                width: '56%',
-                top: 0,
-                height: '100%',
+                left: '12%',
+                width: '75%',
+                top: 55,
+                height: '80%',
                 boxSizing: 'border-box',
                 borderRadius: 12,
                 overflow: 'hidden',
