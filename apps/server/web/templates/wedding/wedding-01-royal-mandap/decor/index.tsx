@@ -11,6 +11,7 @@ import { GoldDust } from './GoldDust';
 import { MarigoldGarland } from './MarigoldGarland';
 import { ImageFrames } from './ImageFrames';
 import { TimelineRail } from './TimelineRail';
+import { GalleryDecor } from './Gallery';
 import { W01Scene } from './Motion';
 
 const Hero: ComponentType<DecorOverlayProps> = ({ section, device }) => (
@@ -71,7 +72,7 @@ const GarlandOnly: ComponentType<DecorOverlayProps> = ({ section, device }) => (
 export const decors: Record<string, ComponentType<DecorOverlayProps>> = {
   hero: Hero,
   couple: Framed,
-  gallery: Framed,
+  gallery: GalleryDecor,
   schedule: Schedule,
   familyList: Family,
   '*': GarlandOnly,
