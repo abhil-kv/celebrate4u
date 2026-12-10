@@ -4,7 +4,8 @@
 
 /**
  * ImageElement — renders an image node (kind="image").
- * Supports all ImageShape masks: rect, rounded, circle, arch, diamond, heart.
+ * Supports all ImageShape masks: rect, rounded, circle, arch, diamond, heart, squircle,
+ * capsule, octagon, ogee, pane, polaroid.
  * Supports focal point, crop percentage regions, filters, and live upload previews.
  */
 
@@ -33,6 +34,29 @@ export function getShapeStyle(shape: string): React.CSSProperties {
     case 'heart':
       return {
         clipPath: 'url(#clip-heart)',
+      };
+    case 'squircle':
+      return { borderRadius: '28%' };
+    case 'capsule':
+      return { borderRadius: '999px' };
+    case 'octagon':
+      return {
+        clipPath:
+          'polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)',
+      };
+    case 'ogee':
+      return {
+        clipPath:
+          'polygon(0% 100%, 0% 45%, 4% 30%, 14% 18%, 30% 8%, 50% 0%, 70% 8%, 86% 18%, 96% 30%, 100% 45%, 100% 100%)',
+      };
+    case 'pane':
+      return { clipPath: 'polygon(0% 6%, 10% 0%, 100% 0%, 100% 90%, 90% 100%, 0% 100%)' };
+    case 'polaroid':
+      return {
+        boxSizing: 'border-box',
+        border: '8px solid #ffffff',
+        borderBottomWidth: '28px',
+        background: '#ffffff',
       };
     default:
       return {};
@@ -95,6 +119,7 @@ export function ImageElement({ element, mode, onSelect, isSelected }: ImageEleme
     outline: isSelected ? '2px solid var(--t-accent, #7c3aed)' : 'none',
     outlineOffset: '2px',
     cursor: mode === 'edit' ? 'pointer' : 'default',
+    boxShadow: 'var(--t-shadow, none)',
     ...shapeStyle,
   };
 

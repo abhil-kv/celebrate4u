@@ -61,7 +61,7 @@ const headingStyle: TextStyle = {
 };
 
 const bodyStyle: TextStyle = {
-  fontFamily: 'Inter',
+  fontFamily: 'Jost',
   fontSize: 15,
   fontWeight: 400,
   color: TEXT,
@@ -134,7 +134,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
       image('w05-hero-couple', '/samples/wedding/couple-portrait.jpg', [32, 14, 36, 38], {
         slot: 'hero.couple',
         alt: 'Zayd and Amina',
-        shape: 'circle',
+        shape: 'octagon',
         naturalW: 800,
         naturalH: 800,
         focalY: 0.3,
@@ -754,12 +754,12 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
       },
       fonts: {
         heading: { family: 'Cormorant Garamond', weight: 600 },
-        body: { family: 'Inter', weight: 400 },
+        body: { family: 'Jost', weight: 400 },
         script: { family: 'Amiri', weight: 400 },
       },
       baseFontScale: 1,
-      radius: 8,
-      backgroundPattern: { type: 'none', opacity: 0 },
+      radius: 0,
+      backgroundPattern: { type: 'lattice', opacity: 0.1 },
     },
     sections: [hero, verse, couple, nikahDetails, schedule, venue, dua, rsvp, footer],
     eventData: {

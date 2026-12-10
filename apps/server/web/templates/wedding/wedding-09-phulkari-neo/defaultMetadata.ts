@@ -21,14 +21,14 @@ import {
 } from '../../_shared/factory';
 
 // ── Palette ─────────────────────────────────────────────────────────────────
-const BG = '#0C1B4D'; // deep navy
-const SURFACE = '#13286B'; // surface
-const SAFFRON = '#FF9F1C'; // saffron thread
-const MAGENTA = '#E5307A'; // magenta thread
-const TEAL = '#19C3B1'; // turquoise thread
-const CREAM = '#FFF3D6'; // cream text
-const TEXT = '#FFF8E7';
-const MUTED = '#B5BEE6';
+const BG = '#7A2A10'; // deep navy
+const SURFACE = '#6E2610'; // surface
+const SAFFRON = '#FFB627'; // saffron thread
+const MAGENTA = '#FF7AA8'; // magenta thread
+const TEAL = '#4DE0D0'; // turquoise thread
+const CREAM = '#FFF3DC'; // cream text
+const TEXT = '#FFF3DC';
+const MUTED = '#F6D2B0';
 
 // ── Dates ───────────────────────────────────────────────────────────────────
 const MONTHS = [
@@ -60,9 +60,9 @@ const longDate = (d: Date) =>
 const solid = (value: string) => ({ type: 'color' as const, value, overlayOpacity: 0 });
 
 const headingStyle: TextStyle = {
-  fontFamily: 'Poppins',
+  fontFamily: 'Yatra One',
   fontSize: 22,
-  fontWeight: 700,
+  fontWeight: 400,
   color: SAFFRON,
   textAlign: 'center',
 };
@@ -182,7 +182,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
       image('w09-hero-couple', '/samples/wedding/couple-portrait.jpg', [32, 22, 36, 40], {
         slot: 'hero.couple',
         alt: 'Harpreet and Simran',
-        shape: 'rounded',
+        shape: 'diamond',
         naturalW: 800,
         naturalH: 1100,
         focalY: 0.3,
@@ -213,9 +213,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         '&',
         [44, 67, 12, 7],
         {
-          fontFamily: 'Poppins',
+          fontFamily: 'Yatra One',
           fontSize: 28,
-          fontWeight: 700,
+          fontWeight: 400,
           color: MAGENTA,
           textAlign: 'center',
         },
@@ -364,7 +364,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         {
           slot: 'couple.groom',
           alt: 'Harpreet — Groom',
-          shape: 'circle',
+          shape: 'diamond',
           naturalW: 600,
           naturalH: 800,
           focalY: 0.25,
@@ -394,9 +394,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         '&',
         [43, 31, 14, 16],
         {
-          fontFamily: 'Poppins',
+          fontFamily: 'Yatra One',
           fontSize: 50,
-          fontWeight: 700,
+          fontWeight: 400,
           color: MAGENTA,
           textAlign: 'center',
         },
@@ -409,7 +409,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         {
           slot: 'couple.bride',
           alt: 'Simran — Bride',
-          shape: 'circle',
+          shape: 'diamond',
           naturalW: 600,
           naturalH: 800,
           focalY: 0.2,
@@ -557,7 +557,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
           {
             slot: `gallery.${i + 1}`,
             alt: `Wedding photo ${i + 1}`,
-            shape: 'rounded',
+            shape: 'diamond',
             naturalW: 800,
             naturalH: 600,
             focalY: 0.4,
@@ -593,9 +593,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Gurdwara Sri Guru Singh Sabha',
         [10, 26, 80, 10],
         {
-          fontFamily: 'Poppins',
+          fontFamily: 'Yatra One',
           fontSize: 22,
-          fontWeight: 700,
+          fontWeight: 400,
           color: TEXT,
           textAlign: 'center',
         },
@@ -700,9 +700,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Will you be joining us?',
         [15, 12, 70, 20],
         {
-          fontFamily: 'Poppins',
+          fontFamily: 'Yatra One',
           fontSize: 34,
-          fontWeight: 700,
+          fontWeight: 400,
           color: SAFFRON,
           textAlign: 'center',
         },
@@ -819,13 +819,13 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         mutedText: MUTED,
       },
       fonts: {
-        heading: { family: 'Poppins', weight: 700 },
+        heading: { family: 'Yatra One', weight: 400 },
         body: { family: 'Poppins', weight: 400 },
         script: { family: 'Kalam', weight: 400 },
       },
       baseFontScale: 1,
       radius: 14,
-      backgroundPattern: { type: 'none', opacity: 0 },
+      backgroundPattern: { type: 'weave', opacity: 0.14 },
     },
     sections: [
       hero,

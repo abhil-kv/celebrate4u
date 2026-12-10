@@ -63,14 +63,14 @@ const longDate = (d: Date) =>
 
 // ── Shared text styles ──────────────────────────────────────────────────────
 const timelineTitle: TextStyle = {
-  fontFamily: 'Cinzel',
+  fontFamily: 'Cinzel Decorative',
   fontSize: 22,
-  fontWeight: 600,
+  fontWeight: 700,
   color: GOLD,
   textAlign: 'left',
 };
 const timelineDetail: TextStyle = {
-  fontFamily: 'Cormorant Garamond',
+  fontFamily: 'EB Garamond',
   fontSize: 17,
   fontWeight: 500,
   color: TEXT,
@@ -78,15 +78,15 @@ const timelineDetail: TextStyle = {
   lineHeight: 1.5,
 };
 const familyHeading: TextStyle = {
-  fontFamily: 'Cinzel',
+  fontFamily: 'Cinzel Decorative',
   fontSize: 18,
-  fontWeight: 600,
+  fontWeight: 700,
   color: GOLD,
   textAlign: 'center',
   letterSpacing: 0.06,
 };
 const familyBody: TextStyle = {
-  fontFamily: 'Cormorant Garamond',
+  fontFamily: 'EB Garamond',
   fontSize: 17,
   fontWeight: 500,
   color: TEXT,
@@ -221,7 +221,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         `${weddingLong} · Jaipur`,
         [20, 83, 60, 6],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'EB Garamond',
           fontSize: 18,
           fontWeight: 500,
           letterSpacing: 0.12,
@@ -284,7 +284,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'With the blessings of our elders and the love of our families, we invite you to celebrate our wedding.',
         [15, 38, 70, 40],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'EB Garamond',
           fontSize: 24,
           fontWeight: 500,
           fontStyle: 'italic',
@@ -333,9 +333,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Aarav Sharma',
         [13, 68, 35, 9],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Cinzel Decorative',
           fontSize: 20,
-          fontWeight: 600,
+          fontWeight: 700,
           color: GOLD,
           textAlign: 'center',
         },
@@ -378,9 +378,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Meera Patel',
         [52, 68, 35, 9],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Cinzel Decorative',
           fontSize: 20,
-          fontWeight: 600,
+          fontWeight: 700,
           color: GOLD,
           textAlign: 'center',
         },
@@ -412,9 +412,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Wedding Celebrations',
         [10, 3.5, 80, 7],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Cinzel Decorative',
           fontSize: 24,
-          fontWeight: 600,
+          fontWeight: 700,
           color: GOLD,
           textAlign: 'center',
           letterSpacing: 0.06,
@@ -464,7 +464,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Counting down to the big day',
         [20, 14, 60, 20],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'EB Garamond',
           fontSize: 20,
           fontStyle: 'italic',
           color: MUTED,
@@ -568,9 +568,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Venue',
         [30, 8, 40, 12],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Cinzel Decorative',
           fontSize: 24,
-          fontWeight: 600,
+          fontWeight: 700,
           color: GOLD,
           textAlign: 'center',
           letterSpacing: 0.12,
@@ -587,7 +587,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Kesar Mahal Banquets',
         [15, 27, 70, 11],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'EB Garamond',
           fontSize: 28,
           fontWeight: 600,
           color: TEXT,
@@ -605,7 +605,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Amer Road, Jaipur,\nRajasthan 302002',
         [20, 40, 60, 22],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'EB Garamond',
           fontSize: 18,
           color: MUTED,
           textAlign: 'center',
@@ -643,9 +643,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'With Blessings of Our Families',
         [10, 7, 80, 12],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Cinzel Decorative',
           fontSize: 22,
-          fontWeight: 600,
+          fontWeight: 700,
           color: GOLD,
           textAlign: 'center',
           letterSpacing: 0.04,
@@ -706,7 +706,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         `Please respond by ${longDate(rsvpBy)}`,
         [20, 40, 60, 10],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'EB Garamond',
           fontSize: 17,
           color: MUTED,
           textAlign: 'center',
@@ -756,7 +756,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         `#AaravWedsMeera${year}`,
         [25, 52, 50, 10],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'EB Garamond',
           fontSize: 15,
           letterSpacing: 0.08,
           color: GOLD,
@@ -774,7 +774,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         "Made with Let's Celebrate",
         [30, 78, 40, 8],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'EB Garamond',
           fontSize: 12,
           color: MUTED,
           textAlign: 'center',
@@ -811,13 +811,13 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         mutedText: MUTED,
       },
       fonts: {
-        heading: { family: 'Cinzel', weight: 600 },
-        body: { family: 'Cormorant Garamond', weight: 500 },
+        heading: { family: 'Cinzel Decorative', weight: 700 },
+        body: { family: 'EB Garamond', weight: 500 },
         script: { family: 'Great Vibes', weight: 400 },
       },
       baseFontScale: 1,
       radius: 0,
-      backgroundPattern: { type: 'none', opacity: 0 },
+      backgroundPattern: { type: 'damask', opacity: 0.08 },
     },
     sections: [
       hero,

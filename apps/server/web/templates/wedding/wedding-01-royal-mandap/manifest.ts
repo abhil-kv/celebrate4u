@@ -96,7 +96,13 @@ export const manifest: TemplateManifest = {
     },
   ],
   addableSections: ['gifts', 'video', 'dressCode', 'custom'],
-  allowedFonts: ['Cinzel', 'Cormorant Garamond', 'Great Vibes', 'Noto Serif Devanagari'],
+  allowedFonts: [
+    'Cinzel',
+    'Great Vibes',
+    'Noto Serif Devanagari',
+    'Cinzel Decorative',
+    'EB Garamond',
+  ],
   addableElementKinds: ['text', 'image', 'button', 'divider', 'icon'],
   sizeLimits: {
     text: { minW: 5, minH: 2, maxW: 100, maxH: 50 },

@@ -97,11 +97,11 @@ export const manifest: TemplateManifest = {
   ],
   addableSections: ['gifts', 'video', 'dressCode', 'custom'],
   allowedFonts: [
-    'Cinzel',
-    'Marcellus',
     'Pinyon Script',
     'Noto Sans Devanagari',
     'Noto Serif Devanagari',
+    'Inter',
+    'Syne',
   ],
   addableElementKinds: ['text', 'image', 'button', 'divider', 'icon'],
   sizeLimits: {

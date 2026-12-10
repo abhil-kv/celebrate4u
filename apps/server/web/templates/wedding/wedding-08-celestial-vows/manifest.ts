@@ -95,7 +95,7 @@ export const manifest: TemplateManifest = {
     },
   ],
   addableSections: ['countdown', 'gifts', 'video', 'dressCode', 'custom'],
-  allowedFonts: ['Cormorant Garamond', 'Montserrat', 'Great Vibes', 'Playfair Display'],
+  allowedFonts: ['Montserrat', 'Great Vibes', 'Playfair Display'],
   addableElementKinds: ['text', 'image', 'button', 'divider', 'icon'],
   sizeLimits: {
     text: { minW: 5, minH: 2, maxW: 100, maxH: 50 },

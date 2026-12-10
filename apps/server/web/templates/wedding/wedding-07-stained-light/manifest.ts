@@ -89,11 +89,11 @@ export const manifest: TemplateManifest = {
   ],
   addableSections: ['countdown', 'gifts', 'video', 'dressCode', 'custom'],
   allowedFonts: [
-    'Playfair Display',
     'Cinzel',
     'Lora',
     'Pinyon Script',
     'Cormorant Garamond',
+    'Libre Baskerville',
   ],
   addableElementKinds: ['text', 'image', 'button', 'divider', 'icon'],
   sizeLimits: {

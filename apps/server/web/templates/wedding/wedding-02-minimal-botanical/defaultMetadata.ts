@@ -39,13 +39,13 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         mutedText: '#7A8277',
       },
       fonts: {
-        heading: { family: 'Jost', weight: 300 },
-        body: { family: 'Jost', weight: 400 },
+        heading: { family: 'Instrument Serif', weight: 400 },
+        body: { family: 'Inter', weight: 400 },
         script: { family: 'Allura', weight: 400 },
       },
       baseFontScale: 1,
-      radius: 12,
-      backgroundPattern: { type: 'none', opacity: 0 },
+      radius: 0,
+      backgroundPattern: { type: 'botanical', opacity: 0.12 },
     },
     sections: [
       // ── HERO (split 50/50) ──────────────────────────────────────────────
@@ -107,7 +107,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: "We're getting married" },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 11,
               fontWeight: 300,
               letterSpacing: 0.2,
@@ -134,9 +134,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: 'PRIYA' },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Instrument Serif',
               fontSize: 52,
-              fontWeight: 300,
+              fontWeight: 400,
               letterSpacing: 0.12,
               color: '#2B2F2A',
               textAlign: 'left',
@@ -182,9 +182,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: 'ROHAN' },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Instrument Serif',
               fontSize: 52,
-              fontWeight: 300,
+              fontWeight: 400,
               letterSpacing: 0.12,
               color: '#2B2F2A',
               textAlign: 'left',
@@ -208,7 +208,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: '21 March 2026', key: 'hero.date' },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 14,
               fontWeight: 300,
               letterSpacing: 0.15,
@@ -235,7 +235,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: 'The Leela Palace, Bengaluru', key: 'hero.venueName' },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 12,
               fontWeight: 400,
               color: '#7A8277',
@@ -294,7 +294,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
                 "We can't wait to celebrate with you.\n\nPlease join us for our wedding and the festivities surrounding the most important day of our lives.",
             },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 18,
               fontWeight: 300,
               color: '#2B2F2A',
@@ -363,7 +363,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: 'THE DETAILS' },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 13,
               fontWeight: 300,
               letterSpacing: 0.3,
@@ -382,7 +382,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
               value: 'CEREMONY\n\n21 March 2026\n10:00 AM\n\nThe Leela Palace\nBengaluru',
             },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 14,
               fontWeight: 400,
               color: '#2B2F2A',
@@ -409,7 +409,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
                 'RECEPTION\n\n21 March 2026\n7:00 PM\n\nThe Leela Palace\nGrand Ballroom',
             },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 14,
               fontWeight: 400,
               color: '#2B2F2A',
@@ -435,7 +435,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
               value: 'DRESS CODE\n\nElegant &\nFormal\n\nSage, Ivory,\nor Terracotta',
             },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 14,
               fontWeight: 400,
               color: '#2B2F2A',
@@ -489,7 +489,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: 'SCHEDULE' },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 13,
               fontWeight: 300,
               letterSpacing: 0.3,
@@ -509,7 +509,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
                 '10:00 AM — Wedding Ceremony · The Leela Palace\n\n12:30 PM — Wedding Lunch · Garden Pavilion\n\n4:00 PM — Sangeet & Mehendi for guests\n\n7:00 PM — Reception · Grand Ballroom',
             },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 15,
               fontWeight: 400,
               color: '#2B2F2A',
@@ -547,7 +547,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
               fit: 'cover',
               focalPoint: { x: 0.5, y: 0.5 },
               orientation: 'landscape',
-              shape: 'rounded',
+              shape: 'rect',
               alt: 'The Leela Palace, Bengaluru',
             },
             layout: {
@@ -567,9 +567,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: 'The Leela Palace' },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Instrument Serif',
               fontSize: 22,
-              fontWeight: 300,
+              fontWeight: 400,
               letterSpacing: 0.1,
               color: '#2B2F2A',
               textAlign: 'center',
@@ -583,7 +583,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: '23, Old Airport Road, Bengaluru, Karnataka 560008' },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 13,
               fontWeight: 400,
               color: '#7A8277',
@@ -629,7 +629,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: 'RSVP' },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 13,
               fontWeight: 300,
               letterSpacing: 0.3,
@@ -646,7 +646,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: 'Kindly reply by 7 March 2026' },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 16,
               fontWeight: 300,
               color: '#2B2F2A',
@@ -706,7 +706,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: '#PriyaAndRohan2026' },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 12,
               fontWeight: 400,
               letterSpacing: 0.1,
@@ -723,7 +723,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
             kind: 'text',
             text: { value: "Made with Let's Celebrate" },
             style: {
-              fontFamily: 'Jost',
+              fontFamily: 'Inter',
               fontSize: 10,
               color: '#7A8277',
               textAlign: 'center',
@@ -880,7 +880,7 @@ function buildPolaroids() {
         fit: 'cover' as const,
         focalPoint: { x: 0.5, y: 0.35 },
         orientation: 'portrait' as const,
-        shape: 'rounded' as const,
+        shape: 'rect' as const,
         alt: cfg.caption,
       },
       layout: {
@@ -902,7 +902,7 @@ function buildPolaroids() {
       kind: 'text' as const,
       text: { value: cfg.caption },
       style: {
-        fontFamily: 'Jost',
+        fontFamily: 'Inter',
         fontSize: 12 as number,
         fontWeight: 400 as number,
         color: '#7A8277',

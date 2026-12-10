@@ -8,6 +8,8 @@
 
 import React, { useEffect, useState } from 'react';
 import type { InvitationElement } from '@lets-celebrate/shared';
+import type { CountdownVariant } from '@/templates/_shared/dna/weddingTheme';
+import { useTemplateDna } from '../TemplateDnaContext';
 
 interface CountdownElementProps {
   element: InvitationElement;
@@ -39,6 +41,78 @@ function pad(n: number) {
   return String(n).padStart(2, '0');
 }
 
+/** Per-unit box treatment (unique.md part 19). The number and label styles stay shared. */
+function unitStyle(v: CountdownVariant | undefined): React.CSSProperties {
+  switch (v) {
+    case 'medallion':
+      return {
+        borderRadius: '50%',
+        border: 'var(--t-stroke)',
+        width: '4.2em',
+        height: '4.2em',
+        justifyContent: 'center',
+        boxShadow: 'var(--t-shadow)',
+      };
+    case 'flip-tiles':
+      return {
+        background: 'color-mix(in srgb, var(--t-text) 10%, transparent)',
+        border: 'var(--t-stroke)',
+        borderRadius: 'var(--t-radius)',
+        padding: '0.5em 0.6em',
+        boxShadow: 'var(--t-shadow)',
+      };
+    case 'orbit-rings':
+      return {
+        borderRadius: '50%',
+        border: 'var(--t-stroke)',
+        width: '4.4em',
+        height: '4.4em',
+        justifyContent: 'center',
+        boxShadow: 'var(--t-shadow)',
+      };
+    case 'star-markers':
+      return {
+        clipPath:
+          'polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%)',
+        border: 'var(--t-stroke)',
+        width: '4em',
+        height: '4em',
+        justifyContent: 'center',
+        background: 'color-mix(in srgb, var(--t-primary) 10%, transparent)',
+      };
+    case 'lantern-numbers':
+      return {
+        borderRadius: '40% 40% 10px 10px',
+        border: 'var(--t-stroke)',
+        padding: '0.6em 0.7em',
+        boxShadow: 'var(--t-shadow)',
+      };
+    case 'pane-tiles':
+      return {
+        border: 'var(--t-stroke)',
+        padding: '0.5em 0.7em',
+        background: 'color-mix(in srgb, var(--t-accent) 14%, transparent)',
+      };
+    case 'tear-off':
+      return {
+        background: '#ffffff',
+        color: '#2b2f3a',
+        borderTop: '0.5em solid var(--t-primary)',
+        padding: '0.3em 0.7em',
+        boxShadow: 'var(--t-shadow)',
+      };
+    case 'stitched-counters':
+      return {
+        border: 'var(--t-stroke)',
+        borderRadius: 'var(--t-radius)',
+        padding: '0.5em 0.7em',
+        boxShadow: 'var(--t-shadow)',
+      };
+    default:
+      return {};
+  }
+}
+
 export function CountdownElement({
   element,
   targetDate,
@@ -46,6 +120,7 @@ export function CountdownElement({
   onSelect,
   isSelected,
 }: CountdownElementProps) {
+  const { countdown: variant } = useTemplateDna();
   if (element.kind !== 'countdown') return null;
 
   const target = targetDate ? new Date(targetDate) : null;
@@ -68,6 +143,7 @@ export function CountdownElement({
     alignItems: 'center',
     gap: '2px',
     minWidth: '3em',
+    ...unitStyle(variant),
   };
 
   const numStyle: React.CSSProperties = {
@@ -116,6 +192,59 @@ export function CountdownElement({
     { value: timeLeft.minutes, label: 'Mins' },
     { value: timeLeft.seconds, label: 'Secs' },
   ];
+
+  if (variant === 'sentence' || variant === 'days-bar') {
+    const total = 365;
+    const pct = Math.max(0, Math.min(100, 100 - (timeLeft.days / total) * 100));
+    return (
+      <div
+        style={{
+          ...containerStyle,
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '0.5em',
+        }}
+        onClick={handleClick}
+        data-element-id={element.id}
+        data-kind="countdown"
+      >
+        <span
+          style={{
+            ...numStyle,
+            fontSize: variant === 'days-bar' ? '2.4em' : '1.2em',
+            fontWeight: 400,
+          }}
+        >
+          {variant === 'days-bar'
+            ? `${timeLeft.days}`
+            : `${timeLeft.days} days, ${timeLeft.hours} hours and ${timeLeft.minutes} minutes to go`}
+        </span>
+        {variant === 'days-bar' && (
+          <>
+            <span style={labelStyle}>days to go</span>
+            <span
+              aria-hidden="true"
+              style={{
+                display: 'block',
+                width: '60%',
+                height: '1px',
+                background: 'color-mix(in srgb, var(--t-text) 25%, transparent)',
+              }}
+            >
+              <span
+                style={{
+                  display: 'block',
+                  width: `${pct}%`,
+                  height: '1px',
+                  background: 'var(--t-primary)',
+                }}
+              />
+            </span>
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div

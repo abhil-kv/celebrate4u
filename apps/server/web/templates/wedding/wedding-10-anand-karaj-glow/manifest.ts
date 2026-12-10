@@ -96,7 +96,7 @@ export const manifest: TemplateManifest = {
     },
   ],
   addableSections: ['countdown', 'gifts', 'video', 'dressCode', 'custom'],
-  allowedFonts: ['Cormorant Garamond', 'Jost', 'Noto Sans Gurmukhi', 'Anek Gurmukhi'],
+  allowedFonts: ['Jost', 'Noto Sans Gurmukhi', 'Anek Gurmukhi', 'Libre Caslon Display'],
   addableElementKinds: ['text', 'image', 'button', 'divider', 'icon'],
   sizeLimits: {
     text: { minW: 5, minH: 2, maxW: 100, maxH: 50 },

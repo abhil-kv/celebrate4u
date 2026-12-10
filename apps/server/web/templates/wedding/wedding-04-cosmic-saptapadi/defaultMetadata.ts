@@ -12,7 +12,7 @@ import type { InvitationMetadata, Section, TextStyle } from '@lets-celebrate/sha
 import { text, image, button, divider, metaSkeleton } from '../../_shared/factory';
 
 // ── Palette ─────────────────────────────────────────────────────────────────
-const BG = '#07091F'; // deep space
+const BG = '#0D0720'; // deep space
 const SURFACE = '#1B1040'; // nebula surface
 const PRIMARY = '#FFD369'; // star gold
 const SECONDARY = '#FF7AB6'; // nebula pink
@@ -345,7 +345,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
       image('w04-story-img1', '/samples/wedding/story-1.jpg', [34, 14, 30, 40], {
         slot: 'story.photo1',
         alt: 'Story photo 1',
-        shape: 'rounded',
+        shape: 'circle',
         naturalW: 800,
         naturalH: 600,
         animDelay: 100,
@@ -582,7 +582,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
           {
             slot: `gallery.${i + 1}`,
             alt: `Wedding photo ${i + 1}`,
-            shape: 'rounded',
+            shape: 'circle',
             naturalW: 800,
             naturalH: 600,
             focalY: 0.4,
@@ -816,8 +816,8 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         script: { family: 'Space Grotesk', weight: 500 },
       },
       baseFontScale: 1,
-      radius: 16,
-      backgroundPattern: { type: 'none', opacity: 0 },
+      radius: 32,
+      backgroundPattern: { type: 'starfield', opacity: 0.35 },
     },
     sections: [hero, story, sevenSteps, schedule, gallery, venue, rsvp, footer],
     eventData: {

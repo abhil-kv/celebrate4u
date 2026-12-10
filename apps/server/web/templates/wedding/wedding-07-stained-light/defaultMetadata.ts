@@ -12,15 +12,15 @@ import type { InvitationMetadata, Section, TextStyle } from '@lets-celebrate/sha
 import { text, image, button, divider, icon, metaSkeleton } from '../../_shared/factory';
 
 // ── Palette ─────────────────────────────────────────────────────────────────
-const BG = '#0A1230'; // navy
-const SURFACE = '#101B45'; // surface
-const PRIMARY = '#F5E3B3'; // candle gold
-const RUBY = '#C4314B'; // jewel ruby
-const SAPPHIRE = '#2D5BFF'; // jewel sapphire
-const AMBER_PANE = '#F2A93B'; // jewel amber
-const VIOLET_PANE = '#7A4DE0'; // jewel violet
-const TEXT = '#F7F4EA';
-const MUTED = '#A9B3DA';
+const BG = '#F4EFE6'; // navy
+const SURFACE = '#E9E2D4'; // surface
+const PRIMARY = '#1E2A5E'; // candle gold
+const RUBY = '#A8203B'; // jewel ruby
+const SAPPHIRE = '#2145C8'; // jewel sapphire
+const AMBER_PANE = '#8A5200'; // jewel amber
+const VIOLET_PANE = '#5B34B8'; // jewel violet
+const TEXT = '#1F2433';
+const MUTED = '#52586B';
 
 // ── Dates ───────────────────────────────────────────────────────────────────
 const MONTHS = [
@@ -52,9 +52,9 @@ const longDate = (d: Date) =>
 const solid = (value: string) => ({ type: 'color' as const, value, overlayOpacity: 0 });
 
 const headingStyle: TextStyle = {
-  fontFamily: 'Playfair Display',
+  fontFamily: 'Libre Baskerville',
   fontSize: 22,
-  fontWeight: 600,
+  fontWeight: 700,
   color: PRIMARY,
   textAlign: 'center',
 };
@@ -109,7 +109,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
       image('w07-hero-couple', '/samples/wedding/couple-portrait.jpg', [36, 18, 28, 28], {
         slot: 'hero.couple',
         alt: 'Daniel and Grace',
-        shape: 'circle',
+        shape: 'pane',
         naturalW: 800,
         naturalH: 800,
         focalY: 0.3,
@@ -121,9 +121,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Daniel',
         [8, 72, 36, 10],
         {
-          fontFamily: 'Playfair Display',
+          fontFamily: 'Libre Baskerville',
           fontSize: 46,
-          fontWeight: 600,
+          fontWeight: 700,
           color: TEXT,
           textAlign: 'right',
         },
@@ -153,9 +153,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Grace',
         [56, 72, 36, 10],
         {
-          fontFamily: 'Playfair Display',
+          fontFamily: 'Libre Baskerville',
           fontSize: 46,
-          fontWeight: 600,
+          fontWeight: 700,
           color: TEXT,
           textAlign: 'left',
         },
@@ -172,7 +172,8 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         `${weddingLong}`,
         [20, 85, 60, 5],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Lora',
+          fontStyle: 'italic',
           fontSize: 14,
           fontWeight: 400,
           letterSpacing: 0.1,
@@ -258,7 +259,8 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Replace with your preferred reading',
         [25, 78, 50, 5],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Lora',
+          fontStyle: 'italic',
           fontSize: 10,
           fontWeight: 400,
           letterSpacing: 0.12,
@@ -289,7 +291,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         {
           slot: 'couple.groom',
           alt: 'Daniel — Groom',
-          shape: 'arch',
+          shape: 'pane',
           naturalW: 600,
           naturalH: 900,
           focalY: 0.25,
@@ -328,7 +330,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         {
           slot: 'couple.bride',
           alt: 'Grace — Bride',
-          shape: 'arch',
+          shape: 'pane',
           naturalW: 600,
           naturalH: 900,
           focalY: 0.2,
@@ -409,13 +411,13 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Ceremony',
         [8, 16, 38, 7],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Lora',
+          fontStyle: 'italic',
           fontSize: 13,
           fontWeight: 400,
           letterSpacing: 0.16,
           color: RUBY,
           textAlign: 'center',
-          textTransform: 'uppercase',
         },
         { animDelay: 100, mobile: { x: 5, y: 16, w: 90, h: 6 } },
       ),
@@ -441,13 +443,13 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Reception',
         [54, 16, 38, 7],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Lora',
+          fontStyle: 'italic',
           fontSize: 13,
           fontWeight: 400,
           letterSpacing: 0.16,
           color: SAPPHIRE,
           textAlign: 'center',
-          textTransform: 'uppercase',
         },
         { animDelay: 100, mobile: { x: 5, y: 58, w: 90, h: 6 } },
       ),
@@ -504,7 +506,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
           {
             slot: `gallery.${i + 1}`,
             alt: `Wedding photo ${i + 1}`,
-            shape: 'arch',
+            shape: 'pane',
             naturalW: 600,
             naturalH: 900,
             focalY: 0.35,
@@ -540,9 +542,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         "St. Mary's Church",
         [15, 26, 70, 10],
         {
-          fontFamily: 'Playfair Display',
+          fontFamily: 'Libre Baskerville',
           fontSize: 24,
-          fontWeight: 600,
+          fontWeight: 700,
           fontStyle: 'italic',
           color: TEXT,
           textAlign: 'center',
@@ -636,7 +638,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'With love, Daniel & Grace',
         [15, 18, 70, 28],
         {
-          fontFamily: 'Playfair Display',
+          fontFamily: 'Libre Baskerville',
           fontSize: 34,
           fontWeight: 400,
           fontStyle: 'italic',
@@ -650,7 +652,8 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         `#DanielAndGrace${year}`,
         [25, 52, 50, 10],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Lora',
+          fontStyle: 'italic',
           fontSize: 13,
           letterSpacing: 0.08,
           color: AMBER_PANE,
@@ -705,13 +708,13 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         mutedText: MUTED,
       },
       fonts: {
-        heading: { family: 'Playfair Display', weight: 600 },
+        heading: { family: 'Libre Baskerville', weight: 700 },
         body: { family: 'Lora', weight: 400 },
         script: { family: 'Pinyon Script', weight: 400 },
       },
       baseFontScale: 1,
-      radius: 6,
-      backgroundPattern: { type: 'none', opacity: 0 },
+      radius: 0,
+      backgroundPattern: { type: 'stone', opacity: 0.1 },
     },
     sections: [
       hero,

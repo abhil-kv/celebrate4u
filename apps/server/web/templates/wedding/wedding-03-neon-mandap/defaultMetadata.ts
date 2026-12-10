@@ -20,8 +20,8 @@ import {
 } from '../../_shared/factory';
 
 // ── Palette ─────────────────────────────────────────────────────────────────
-const BG = '#0B0A24'; // midnight indigo
-const SURFACE = '#15133A'; // surface
+const BG = '#1A0B2E'; // midnight indigo
+const SURFACE = '#2A1245'; // surface
 const PRIMARY = '#FFB000'; // neon saffron-gold
 const SECONDARY = '#FF4D8D'; // rose neon
 const ACCENT = '#00E5C8'; // cyan-teal highlight
@@ -57,14 +57,14 @@ const longDate = (d: Date) =>
 
 // ── Shared text styles ──────────────────────────────────────────────────────
 const timelineTitle: TextStyle = {
-  fontFamily: 'Cinzel',
+  fontFamily: 'Syne',
   fontSize: 22,
   fontWeight: 600,
   color: PRIMARY,
   textAlign: 'left',
 };
 const timelineDetail: TextStyle = {
-  fontFamily: 'Marcellus',
+  fontFamily: 'Inter',
   fontSize: 16,
   fontWeight: 400,
   color: TEXT,
@@ -72,7 +72,7 @@ const timelineDetail: TextStyle = {
   lineHeight: 1.5,
 };
 const familyHeading: TextStyle = {
-  fontFamily: 'Cinzel',
+  fontFamily: 'Syne',
   fontSize: 18,
   fontWeight: 600,
   color: PRIMARY,
@@ -80,7 +80,7 @@ const familyHeading: TextStyle = {
   letterSpacing: 0.06,
 };
 const familyBody: TextStyle = {
-  fontFamily: 'Marcellus',
+  fontFamily: 'Inter',
   fontSize: 16,
   fontWeight: 400,
   color: TEXT,
@@ -189,7 +189,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
       image('w03-hero-couple', '/samples/wedding/couple-portrait.jpg', [34, 16, 32, 38], {
         slot: 'hero.couple',
         alt: 'Aarav and Meera',
-        shape: 'circle',
+        shape: 'squircle',
         naturalW: 800,
         naturalH: 1100,
         focalY: 0.3,
@@ -201,7 +201,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Aarav',
         [8, 64, 38, 10],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Syne',
           fontSize: 44,
           fontWeight: 600,
           color: TEXT,
@@ -238,7 +238,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Meera',
         [54, 64, 38, 10],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Syne',
           fontSize: 44,
           fontWeight: 600,
           color: TEXT,
@@ -257,7 +257,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         `${weddingLong} · New Delhi`,
         [20, 76, 60, 5],
         {
-          fontFamily: 'Marcellus',
+          fontFamily: 'Inter',
           fontSize: 16,
           fontWeight: 400,
           letterSpacing: 0.1,
@@ -319,7 +319,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'With the blessings of our elders, we invite you to celebrate the beginning of our forever.',
         [15, 38, 70, 40],
         {
-          fontFamily: 'Marcellus',
+          fontFamily: 'Inter',
           fontSize: 22,
           fontWeight: 400,
           fontStyle: 'italic',
@@ -355,7 +355,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         {
           slot: 'couple.groom',
           alt: 'Aarav — Groom',
-          shape: 'circle',
+          shape: 'squircle',
           naturalW: 600,
           naturalH: 800,
           focalY: 0.25,
@@ -367,7 +367,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Aarav Sharma',
         [13, 68, 35, 9],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Syne',
           fontSize: 20,
           fontWeight: 600,
           color: PRIMARY,
@@ -400,7 +400,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         {
           slot: 'couple.bride',
           alt: 'Meera — Bride',
-          shape: 'circle',
+          shape: 'squircle',
           naturalW: 600,
           naturalH: 800,
           focalY: 0.2,
@@ -412,7 +412,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Meera Patel',
         [52, 68, 35, 9],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Syne',
           fontSize: 20,
           fontWeight: 600,
           color: PRIMARY,
@@ -444,7 +444,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Wedding Celebrations',
         [10, 3, 80, 7],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Syne',
           fontSize: 24,
           fontWeight: 600,
           color: PRIMARY,
@@ -495,7 +495,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Counting down to the big day',
         [20, 12, 60, 20],
         {
-          fontFamily: 'Marcellus',
+          fontFamily: 'Inter',
           fontSize: 18,
           fontStyle: 'italic',
           color: MUTED,
@@ -568,7 +568,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
           {
             slot: `gallery.${i + 1}`,
             alt: `Wedding photo ${i + 1}`,
-            shape: 'rounded',
+            shape: 'squircle',
             naturalW: f.w,
             naturalH: f.h,
             orientation: f.o,
@@ -597,7 +597,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Venue',
         [30, 8, 40, 12],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Syne',
           fontSize: 24,
           fontWeight: 600,
           color: PRIMARY,
@@ -616,7 +616,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Grand Palace Banquets',
         [15, 27, 70, 11],
         {
-          fontFamily: 'Marcellus',
+          fontFamily: 'Inter',
           fontSize: 26,
           fontWeight: 400,
           color: TEXT,
@@ -634,7 +634,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Sardar Patel Marg, New Delhi,\nDelhi 110021',
         [20, 40, 60, 22],
         {
-          fontFamily: 'Marcellus',
+          fontFamily: 'Inter',
           fontSize: 17,
           color: MUTED,
           textAlign: 'center',
@@ -671,7 +671,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'With Blessings of Our Families',
         [10, 7, 80, 12],
         {
-          fontFamily: 'Cinzel',
+          fontFamily: 'Syne',
           fontSize: 22,
           fontWeight: 600,
           color: PRIMARY,
@@ -733,7 +733,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         `Please respond by ${longDate(rsvpBy)}`,
         [20, 40, 60, 10],
         {
-          fontFamily: 'Marcellus',
+          fontFamily: 'Inter',
           fontSize: 16,
           color: MUTED,
           textAlign: 'center',
@@ -782,7 +782,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         `#AaravWedsMeera${year}`,
         [25, 52, 50, 10],
         {
-          fontFamily: 'Marcellus',
+          fontFamily: 'Inter',
           fontSize: 14,
           letterSpacing: 0.08,
           color: PRIMARY,
@@ -800,7 +800,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         "Made with Let's Celebrate",
         [30, 78, 40, 8],
         {
-          fontFamily: 'Marcellus',
+          fontFamily: 'Inter',
           fontSize: 11,
           color: MUTED,
           textAlign: 'center',
@@ -837,13 +837,13 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         mutedText: MUTED,
       },
       fonts: {
-        heading: { family: 'Cinzel', weight: 600 },
-        body: { family: 'Marcellus', weight: 400 },
+        heading: { family: 'Syne', weight: 600 },
+        body: { family: 'Inter', weight: 400 },
         script: { family: 'Pinyon Script', weight: 400 },
       },
       baseFontScale: 1,
-      radius: 12,
-      backgroundPattern: { type: 'none', opacity: 0 },
+      radius: 24,
+      backgroundPattern: { type: 'dotgrid', opacity: 0.16 },
     },
     sections: [
       hero,

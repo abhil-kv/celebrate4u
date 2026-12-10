@@ -15,11 +15,11 @@ import { text, image, button, divider, metaSkeleton } from '../../_shared/factor
 // ── Palette ─────────────────────────────────────────────────────────────────
 const BG = '#FBF8F3'; // ivory
 const SURFACE = '#EEF2FA'; // pale sky
-const PRIMARY = '#C7A15A'; // champagne gold
-const SECONDARY = '#8FA8D8'; // soft sky blue
+const PRIMARY = '#7A5A1E'; // champagne gold
+const SECONDARY = '#4A67A3'; // soft sky blue
 const ACCENT = '#E7C9C0'; // blush
 const TEXT = '#2B2F3A';
-const MUTED = '#7C8296';
+const MUTED = '#555B6E';
 
 // ── Dates ───────────────────────────────────────────────────────────────────
 const MONTHS = [
@@ -51,7 +51,7 @@ const longDate = (d: Date) =>
 const solid = (value: string) => ({ type: 'color' as const, value, overlayOpacity: 0 });
 
 const headingStyle: TextStyle = {
-  fontFamily: 'Cormorant Garamond',
+  fontFamily: 'Montserrat',
   fontSize: 22,
   fontWeight: 500,
   color: TEXT,
@@ -106,9 +106,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Joshua',
         [6, 26, 38, 14],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Great Vibes',
           fontSize: 52,
-          fontWeight: 500,
+          fontWeight: 400,
           color: TEXT,
           textAlign: 'right',
         },
@@ -138,9 +138,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Maria',
         [56, 26, 38, 14],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Great Vibes',
           fontSize: 52,
-          fontWeight: 500,
+          fontWeight: 400,
           color: TEXT,
           textAlign: 'left',
         },
@@ -176,7 +176,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
       image('w08-hero-couple', '/samples/wedding/couple-portrait.jpg', [32, 54, 36, 36], {
         slot: 'hero.couple',
         alt: 'Joshua and Maria',
-        shape: 'arch',
+        shape: 'polaroid',
         naturalW: 800,
         naturalH: 1100,
         focalY: 0.3,
@@ -202,9 +202,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Join us as we begin our lives together',
         [10, 10, 80, 14],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Great Vibes',
           fontSize: 30,
-          fontWeight: 500,
+          fontWeight: 400,
           fontStyle: 'italic',
           color: TEXT,
           textAlign: 'center',
@@ -292,7 +292,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
       image('w08-story-img1', '/samples/wedding/story-1.jpg', [48, 14, 44, 44], {
         slot: 'story.photo1',
         alt: 'Story photo',
-        shape: 'rounded',
+        shape: 'polaroid',
         naturalW: 800,
         naturalH: 600,
         animDelay: 100,
@@ -318,7 +318,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         [30, 4, 40, 8],
         {
           ...headingStyle,
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Great Vibes',
           fontSize: 36,
           color: PRIMARY,
           fontStyle: 'italic',
@@ -500,7 +500,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
           {
             slot: `gallery.${i + 1}`,
             alt: `Photo ${i + 1}`,
-            shape: 'rounded',
+            shape: 'polaroid',
             naturalW: 800,
             naturalH: 600,
             focalY: 0.4,
@@ -536,7 +536,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         "St. John's Cathedral",
         [15, 26, 70, 10],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Montserrat',
           fontSize: 24,
           fontWeight: 500,
           fontStyle: 'italic',
@@ -603,7 +603,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
               {
                 slot: `party.photo${i + 1}`,
                 alt: role,
-                shape: 'circle',
+                shape: 'polaroid',
                 naturalW: 400,
                 naturalH: 400,
                 animDelay: i * 60,
@@ -755,13 +755,13 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         mutedText: MUTED,
       },
       fonts: {
-        heading: { family: 'Cormorant Garamond', weight: 500 },
+        heading: { family: 'Great Vibes', weight: 400 },
         body: { family: 'Montserrat', weight: 300 },
         script: { family: 'Great Vibes', weight: 400 },
       },
       baseFontScale: 1,
-      radius: 20,
-      backgroundPattern: { type: 'none', opacity: 0 },
+      radius: 6,
+      backgroundPattern: { type: 'linen', opacity: 0.25 },
     },
     sections: [hero, welcome, story, vows, details, gallery, venue, party, rsvp, footer],
     eventData: {

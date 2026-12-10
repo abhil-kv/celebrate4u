@@ -79,7 +79,13 @@ export const manifest: TemplateManifest = {
     },
   ],
   addableSections: ['countdown', 'gallery', 'gifts', 'dressCode', 'video', 'custom'],
-  allowedFonts: ['Jost', 'Allura', 'Noto Sans', 'Noto Sans Devanagari'],
+  allowedFonts: [
+    'Allura',
+    'Noto Sans',
+    'Noto Sans Devanagari',
+    'Instrument Serif',
+    'Inter',
+  ],
   addableElementKinds: ['text', 'image', 'button', 'divider', 'icon'],
   sizeLimits: {
     text: { minW: 5, minH: 2, maxW: 100, maxH: 50 },

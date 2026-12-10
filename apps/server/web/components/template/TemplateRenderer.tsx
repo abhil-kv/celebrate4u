@@ -27,6 +27,8 @@ import { ThemeProvider } from './ThemeProvider';
 import { SectionRenderer } from './SectionRenderer';
 import type { SectionRendererProps } from './SectionRenderer';
 import { patternImage, patternSize } from './patterns';
+import { TemplateDnaContext } from './TemplateDnaContext';
+import { getWeddingDna, weddingTokenVars } from '@/templates/_shared/dna/weddingTheme';
 
 export interface TemplateRendererProps {
   metadata: InvitationMetadata;
@@ -80,6 +82,7 @@ export function TemplateRenderer({
       ? patternImage(pattern.type, theme.palette.secondary)
       : undefined;
   const templateDecors = decors ?? getTemplateDecors(metadata.meta.templateId);
+  const dna = getWeddingDna(metadata.meta.templateId);
 
   // Elements may use fonts that are not theme fonts (the editor lets users pick any allowed
   // family per element), so load every family the document uses, at the weight it asks for.
@@ -105,61 +108,77 @@ export function TemplateRenderer({
     <ThemeProvider
       theme={theme}
       className={className}
-      style={{ maxWidth, margin: '0 auto', ...styleProp } as React.CSSProperties}
+      style={
+        {
+          maxWidth,
+          margin: '0 auto',
+          ...(dna ? weddingTokenVars(dna) : {}),
+          ...styleProp,
+        } as React.CSSProperties
+      }
     >
-      <div
-        style={{
-          position: 'relative',
-          background: 'var(--t-bg)',
-          color: 'var(--t-text)',
-          fontFamily: 'var(--t-font-body)',
-          overflow: 'hidden',
-        }}
-        data-template-id={metadata.meta.templateId}
-        data-template-mode={mode}
+      <TemplateDnaContext.Provider
+        value={
+          dna
+            ? { button: dna.button, divider: dna.divider, countdown: dna.countdown }
+            : {}
+        }
       >
-        {sections
-          .filter((s) => s.visible)
-          .map((section) => (
-            <SectionRenderer
-              key={section.id}
-              section={section}
-              device={device}
-              mode={mode}
-              targetDate={targetDate}
-              selectedElementId={selectedElementId}
-              isSelected={selectedSectionId === section.id}
-              editingElementId={editingElementId}
-              onSelectElement={onSelectElement}
-              onSelectSection={onSelectSection}
-              onEditElement={onEditElement}
-              onTextChange={onTextChange}
-              onStopEditing={onStopEditing}
-              labelFor={labelFor}
-              sizeLimits={sizeLimits}
-              DecorOverlay={
-                templateDecors?.[section.id] ??
-                templateDecors?.[section.type] ??
-                templateDecors?.['*']
-              }
+        <div
+          style={{
+            position: 'relative',
+            background: 'var(--t-bg)',
+            color: 'var(--t-text)',
+            fontFamily: 'var(--t-font-body)',
+            overflow: 'hidden',
+          }}
+          data-template-id={metadata.meta.templateId}
+          data-template-mode={mode}
+        >
+          {sections
+            .filter((s) => s.visible)
+            .map((section) => (
+              <SectionRenderer
+                key={section.id}
+                section={section}
+                device={device}
+                mode={mode}
+                targetDate={targetDate}
+                selectedElementId={selectedElementId}
+                isSelected={selectedSectionId === section.id}
+                editingElementId={editingElementId}
+                onSelectElement={onSelectElement}
+                onSelectSection={onSelectSection}
+                onEditElement={onEditElement}
+                onTextChange={onTextChange}
+                onStopEditing={onStopEditing}
+                labelFor={labelFor}
+                sizeLimits={sizeLimits}
+                reveal={dna ? { durationMs: dna.easingMs, ease: dna.ease } : undefined}
+                DecorOverlay={
+                  templateDecors?.[section.id] ??
+                  templateDecors?.[section.type] ??
+                  templateDecors?.['*']
+                }
+              />
+            ))}
+          {patternUrl && pattern && (
+            <div
+              aria-hidden="true"
+              data-theme-pattern={pattern.type}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                pointerEvents: 'none',
+                zIndex: 1,
+                backgroundImage: patternUrl,
+                backgroundSize: `${patternSize(pattern.type)}px`,
+                opacity: pattern.opacity,
+              }}
             />
-          ))}
-        {patternUrl && pattern && (
-          <div
-            aria-hidden="true"
-            data-theme-pattern={pattern.type}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              pointerEvents: 'none',
-              zIndex: 1,
-              backgroundImage: patternUrl,
-              backgroundSize: `${patternSize(pattern.type)}px`,
-              opacity: pattern.opacity,
-            }}
-          />
-        )}
-      </div>
+          )}
+        </div>
+      </TemplateDnaContext.Provider>
     </ThemeProvider>
   );
 }

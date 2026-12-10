@@ -99,7 +99,6 @@ export const manifest: TemplateManifest = {
   allowedFonts: [
     'Cormorant Garamond',
     'Jost',
-    'Inter',
     'Amiri',
     'Noto Nastaliq Urdu',
     'Noto Naskh Arabic',

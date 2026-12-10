@@ -25,6 +25,12 @@ const SHAPES: { id: ImageShape; label: string }[] = [
   { id: 'arch', label: 'Arch' },
   { id: 'diamond', label: 'Diamond' },
   { id: 'heart', label: 'Heart' },
+  { id: 'squircle', label: 'Squircle' },
+  { id: 'octagon', label: 'Octagon' },
+  { id: 'ogee', label: 'Ogee arch' },
+  { id: 'pane', label: 'Glass pane' },
+  { id: 'polaroid', label: 'Polaroid' },
+  { id: 'capsule', label: 'Capsule' },
 ];
 
 export function ImageProperties({ element }: ImagePropertiesProps) {

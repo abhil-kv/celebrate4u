@@ -48,6 +48,8 @@ export interface SectionRendererProps {
   mode: 'edit' | 'view';
   /** ISO date string for countdown elements */
   targetDate?: string;
+  /** Scroll-reveal timing from the template's motion easing (view mode only). */
+  reveal?: { durationMs: number; ease: 'easeOut' | 'easeInOut' | 'circOut' | 'backOut' };
   selectedElementId?: string;
   /** Edit mode: this section is the selected one. */
   isSelected?: boolean;
@@ -101,6 +103,7 @@ const sectionVariants = {
 
 export function SectionRenderer({
   section,
+  reveal,
   device,
   mode,
   targetDate,
@@ -165,7 +168,17 @@ export function SectionRenderer({
 
   // The editor shows content immediately: a scroll-reveal would leave sections invisible.
   const variants =
-    prefersReduced || isEdit ? { hidden: {}, visible: {} } : sectionVariants;
+    prefersReduced || isEdit
+      ? { hidden: {}, visible: {} }
+      : reveal
+        ? {
+            hidden: sectionVariants.hidden,
+            visible: {
+              ...sectionVariants.visible,
+              transition: { duration: reveal.durationMs / 1000, ease: reveal.ease },
+            },
+          }
+        : sectionVariants;
 
   // Sort elements by z-index for rendering order.
   const sorted = [...section.elements].sort((a, b) => a.layout.z - b.layout.z);

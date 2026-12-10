@@ -11,12 +11,14 @@ import { GoldDust } from './GoldDust';
 import { MarigoldGarland } from './MarigoldGarland';
 import { ImageFrames } from './ImageFrames';
 import { TimelineRail } from './TimelineRail';
+import { W01Scene } from './Motion';
 
 const Hero: ComponentType<DecorOverlayProps> = ({ section, device }) => (
   <>
     <GoldDust />
     <GoldBorderOverlay />
     <ImageFrames section={section} device={device} />
+    <W01Scene section={section} device={device} />
   </>
 );
 
@@ -24,6 +26,7 @@ const Framed: ComponentType<DecorOverlayProps> = ({ section, device }) => (
   <>
     <MarigoldGarland />
     <ImageFrames section={section} device={device} />
+    <W01Scene section={section} device={device} />
   </>
 );
 
@@ -31,13 +34,15 @@ const Schedule: ComponentType<DecorOverlayProps> = ({ section, device }) => (
   <>
     <MarigoldGarland />
     <TimelineRail section={section} device={device} />
+    <W01Scene section={section} device={device} />
   </>
 );
 
 /** Vertical gold rule between the two family columns (desktop only). */
-const Family: ComponentType<DecorOverlayProps> = ({ device }) => (
+const Family: ComponentType<DecorOverlayProps> = ({ section, device }) => (
   <>
     <MarigoldGarland />
+    <W01Scene section={section} device={device} />
     {device !== 'mobile' && (
       <div
         aria-hidden="true"
@@ -56,7 +61,12 @@ const Family: ComponentType<DecorOverlayProps> = ({ device }) => (
   </>
 );
 
-const GarlandOnly: ComponentType<DecorOverlayProps> = () => <MarigoldGarland />;
+const GarlandOnly: ComponentType<DecorOverlayProps> = ({ section, device }) => (
+  <>
+    <MarigoldGarland />
+    <W01Scene section={section} device={device} />
+  </>
+);
 
 export const decors: Record<string, ComponentType<DecorOverlayProps>> = {
   hero: Hero,

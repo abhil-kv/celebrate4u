@@ -98,6 +98,12 @@ export const IMAGE_SHAPES = [
   'rounded',
   'heart',
   'diamond',
+  'squircle',
+  'octagon',
+  'ogee',
+  'pane',
+  'polaroid',
+  'capsule',
 ] as const;
 export const ImageShapeSchema = z.enum(IMAGE_SHAPES);
 export type ImageShape = z.infer<typeof ImageShapeSchema>;
@@ -119,6 +125,14 @@ export const BACKGROUND_PATTERNS = [
   'confetti',
   'paisley',
   'geometric',
+  'damask',
+  'botanical',
+  'dotgrid',
+  'starfield',
+  'lattice',
+  'stone',
+  'linen',
+  'weave',
 ] as const;
 
 export const RSVP_FIELDS = [

@@ -36,6 +36,45 @@ const TILES: Record<Exclude<PatternType, 'none'>, Tile> = {
     body: (c) =>
       `<g fill="none" stroke="${c}" stroke-width="1.5"><path d="M24 4l20 20-20 20L4 24z"/><path d="M24 14l10 10-10 10-10-10z"/></g>`,
   },
+  damask: {
+    size: 80,
+    body: (c) =>
+      `<g fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round"><path d="M40 6c10 10 10 20 0 30-10-10-10-20 0-30z"/><path d="M40 74c10-10 10-20 0-30-10 10-10 20 0 30z"/><path d="M6 40c10-10 20-10 30 0-10 10-20 10-30 0zM74 40c-10-10-20-10-30 0 10 10 20 10 30 0z"/><circle cx="40" cy="40" r="3" fill="${c}"/></g>`,
+  },
+  botanical: {
+    size: 90,
+    body: (c) =>
+      `<g fill="none" stroke="${c}" stroke-width="1"><path d="M20 78C24 56 32 40 52 24"/><path d="M30 60c-10-2-14-8-14-14 8 0 14 5 14 14zM38 48c-9 0-14-6-15-12 8-1 14 4 15 12zM46 38c8-2 12-8 11-14-8 0-12 6-11 14z"/></g>`,
+  },
+  dotgrid: {
+    size: 24,
+    body: (c) => `<circle cx="12" cy="12" r="1.2" fill="${c}"/>`,
+  },
+  starfield: {
+    size: 120,
+    body: (c) =>
+      `<g fill="${c}"><circle cx="14" cy="18" r="1.2"/><circle cx="72" cy="40" r="0.9"/><circle cx="38" cy="92" r="1.1"/><circle cx="100" cy="100" r="1.4"/><circle cx="96" cy="12" r="0.8"/><circle cx="58" cy="66" r="0.7"/></g>`,
+  },
+  lattice: {
+    size: 56,
+    body: (c) =>
+      `<g fill="none" stroke="${c}" stroke-width="1"><path d="M17 0h22l17 17v22L39 56H17L0 39V17z"/><path d="M28 14l14 14-14 14-14-14z"/></g>`,
+  },
+  stone: {
+    size: 96,
+    body: (c) =>
+      `<g fill="none" stroke="${c}" stroke-width="1"><path d="M0 32h96M0 64h96M48 0v32M24 32v32M72 32v32M48 64v32"/></g>`,
+  },
+  linen: {
+    size: 8,
+    body: (c) =>
+      `<path d="M0 0h8M0 4h8" stroke="${c}" stroke-width="0.5"/><path d="M0 0v8M4 0v8" stroke="${c}" stroke-width="0.35"/>`,
+  },
+  weave: {
+    size: 24,
+    body: (c) =>
+      `<path fill="none" stroke="${c}" stroke-width="0.8" d="M0 3h12M0 6h12M0 9h12M12 15h12M12 18h12M12 21h12M15 0v12M18 0v12M21 0v12M3 12v12M6 12v12M9 12v12"/>`,
+  },
 };
 
 /** CSS `background-image` value for the pattern, or undefined for none. */

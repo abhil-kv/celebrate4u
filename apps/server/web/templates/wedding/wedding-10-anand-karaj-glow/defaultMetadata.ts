@@ -16,11 +16,11 @@ import { text, image, button, divider, icon, metaSkeleton } from '../../_shared/
 // ── Palette ─────────────────────────────────────────────────────────────────
 const BG = '#FFFDF8'; // warm white
 const SURFACE = '#FFF8F0'; // soft surface
-const PRIMARY = '#F28C28'; // kesari saffron
+const PRIMARY = '#A8500A'; // kesari saffron
 const SECONDARY = '#FFD9A0'; // soft saffron
 const ACCENT = '#1E3A8A'; // navy blue accent
 const TEXT = '#2A2623';
-const MUTED = '#8A7F73';
+const MUTED = '#5F564C';
 
 // ── Dates ───────────────────────────────────────────────────────────────────
 const MONTHS = [
@@ -52,9 +52,9 @@ const longDate = (d: Date) =>
 const solid = (value: string) => ({ type: 'color' as const, value, overlayOpacity: 0 });
 
 const headingStyle: TextStyle = {
-  fontFamily: 'Cormorant Garamond',
+  fontFamily: 'Libre Caslon Display',
   fontSize: 22,
-  fontWeight: 500,
+  fontWeight: 400,
   color: PRIMARY,
   textAlign: 'center',
 };
@@ -76,9 +76,9 @@ const labelStyle: TextStyle = {
   textTransform: 'uppercase',
 };
 const timelineTitle: TextStyle = {
-  fontFamily: 'Cormorant Garamond',
+  fontFamily: 'Libre Caslon Display',
   fontSize: 20,
-  fontWeight: 500,
+  fontWeight: 400,
   color: PRIMARY,
   textAlign: 'left',
 };
@@ -153,7 +153,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
       image('w10-hero-couple', '/samples/wedding/couple-portrait.jpg', [40, 22, 20, 24], {
         slot: 'hero.couple',
         alt: 'Gurpreet and Amrit',
-        shape: 'circle',
+        shape: 'capsule',
         naturalW: 800,
         naturalH: 800,
         focalY: 0.3,
@@ -165,9 +165,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Gurpreet',
         [8, 54, 38, 10],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Libre Caslon Display',
           fontSize: 44,
-          fontWeight: 500,
+          fontWeight: 400,
           color: TEXT,
           textAlign: 'right',
         },
@@ -184,7 +184,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         '&',
         [45, 55.5, 10, 7],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Libre Caslon Display',
           fontSize: 30,
           fontWeight: 400,
           fontStyle: 'italic',
@@ -198,9 +198,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Amrit',
         [54, 54, 38, 10],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Libre Caslon Display',
           fontSize: 44,
-          fontWeight: 500,
+          fontWeight: 400,
           color: TEXT,
           textAlign: 'left',
         },
@@ -307,7 +307,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'We joyfully invite you to witness the Anand Karaj of our children.',
         [15, 26, 70, 30],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Libre Caslon Display',
           fontSize: 20,
           fontWeight: 400,
           fontStyle: 'italic',
@@ -399,7 +399,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         '"The True Guru dwells within the mind; true deeds are done."',
         [12, 40, 76, 14],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Libre Caslon Display',
           fontSize: 18,
           fontWeight: 400,
           fontStyle: 'italic',
@@ -449,7 +449,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         {
           slot: 'couple.groom',
           alt: 'Gurpreet — Groom',
-          shape: 'circle',
+          shape: 'capsule',
           naturalW: 600,
           naturalH: 800,
           focalY: 0.25,
@@ -461,9 +461,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Gurpreet Singh',
         [13, 68, 35, 9],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Libre Caslon Display',
           fontSize: 20,
-          fontWeight: 500,
+          fontWeight: 400,
           color: PRIMARY,
           textAlign: 'center',
         },
@@ -479,7 +479,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         '&',
         [43, 32, 14, 14],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Libre Caslon Display',
           fontSize: 48,
           fontWeight: 400,
           fontStyle: 'italic',
@@ -495,7 +495,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         {
           slot: 'couple.bride',
           alt: 'Amrit — Bride',
-          shape: 'circle',
+          shape: 'capsule',
           naturalW: 600,
           naturalH: 800,
           focalY: 0.2,
@@ -507,9 +507,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Amrit Kaur',
         [52, 68, 35, 9],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Libre Caslon Display',
           fontSize: 20,
-          fontWeight: 500,
+          fontWeight: 400,
           color: PRIMARY,
           textAlign: 'center',
         },
@@ -591,9 +591,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Gurdwara Sri Dukh Niwaran Sahib',
         [10, 26, 80, 10],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Libre Caslon Display',
           fontSize: 22,
-          fontWeight: 500,
+          fontWeight: 400,
           fontStyle: 'italic',
           color: TEXT,
           textAlign: 'center',
@@ -696,9 +696,9 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'Bless us with your presence',
         [12, 12, 76, 20],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Libre Caslon Display',
           fontSize: 34,
-          fontWeight: 500,
+          fontWeight: 400,
           fontStyle: 'italic',
           color: PRIMARY,
           textAlign: 'center',
@@ -748,7 +748,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         'With love, Gurpreet & Amrit',
         [15, 18, 70, 28],
         {
-          fontFamily: 'Cormorant Garamond',
+          fontFamily: 'Libre Caslon Display',
           fontSize: 34,
           fontWeight: 400,
           fontStyle: 'italic',
@@ -819,12 +819,12 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         mutedText: MUTED,
       },
       fonts: {
-        heading: { family: 'Cormorant Garamond', weight: 500 },
+        heading: { family: 'Libre Caslon Display', weight: 400 },
         body: { family: 'Jost', weight: 300 },
         script: { family: 'Anek Gurmukhi', weight: 400 },
       },
       baseFontScale: 1,
-      radius: 8,
+      radius: 0,
       backgroundPattern: { type: 'none', opacity: 0 },
     },
     sections: [hero, welcome, shabad, couple, schedule, venue, etiquette, rsvp, footer],

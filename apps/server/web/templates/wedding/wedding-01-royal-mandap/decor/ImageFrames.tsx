@@ -42,6 +42,7 @@ export function ImageFrames({
           return (
             <div
               key={el.id}
+              data-lc-follow={el.id}
               aria-hidden="true"
               style={{
                 position: 'absolute',
