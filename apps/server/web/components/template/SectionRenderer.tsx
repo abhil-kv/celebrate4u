@@ -40,6 +40,8 @@ import { DraggableElement } from '@/components/editor/DraggableElement';
 export interface DecorOverlayProps {
   section: Section;
   device: 'desktop' | 'tablet' | 'mobile';
+  /** Lets a decor skip view-only effects (intro animations) while editing. */
+  mode?: 'edit' | 'view';
 }
 
 export interface SectionRendererProps {
@@ -241,7 +243,7 @@ export function SectionRenderer({
       {section.background.overlayOpacity > 0 && <div style={overlayStyle} />}
 
       {/* Template-specific decorative overlay (borders, particles…) */}
-      {DecorOverlay && <DecorOverlay section={section} device={device} />}
+      {DecorOverlay && <DecorOverlay section={section} device={device} mode={mode} />}
 
       {/* Elements */}
       {sorted.map((el) => {

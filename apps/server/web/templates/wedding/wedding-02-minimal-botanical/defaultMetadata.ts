@@ -97,15 +97,17 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
   const rsvpBy = addDays(wedding, -21);
 
   // ── HERO (split 50/50) ────────────────────────────────────────────────────
-  // Desktop 1200 × 800: photo left, names right. Mobile 390 × 609: photo on top, then text.
+  // Desktop 1200 × 545: photo left, names right. Mobile 390 × 557: photo on top, then text.
+  // Every section stays within one viewport: desktop ratios are >= 2.2 (a 1440 × 760 window
+  // fits a 1440 / 2.2 = 655px box), mobile boxes are at most ~560px tall at 390px wide.
   const hero: Section = {
     id: 'w02-hero',
     type: 'hero',
     visible: true,
     locked: true,
     layoutVariant: 'split-50-50',
-    aspectRatio: 1.5,
-    mobileAspectRatio: 0.64,
+    aspectRatio: 2,
+    mobileAspectRatio: 0.7,
     background: solid(IVORY),
     elements: [
       image('w02-hero-photo', '/samples/wedding/couple-portrait.jpg', [0, 0, 50, 100], {
@@ -114,18 +116,18 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         naturalW: 880,
         naturalH: 1210,
         focalY: 0.3,
-        mobile: m(0, 0, 100, 46),
+        mobile: m(0, 0, 100, 44),
       }),
-      text('w02-hero-tag', "We're getting married", [56, 24, 38, 4], label('left'), {
-        mobile: m(8, 50, 84, 3.5),
+      text('w02-hero-tag', "We're getting married", [56, 18, 38, 5], label('left'), {
+        mobile: m(8, 47, 84, 3.8),
       }),
-      text('w02-hero-name1', 'Priya', [56, 30, 38, 14], display(60, 'left'), {
-        mobile: m(8, 54, 84, 11),
+      text('w02-hero-name1', 'Priya', [56, 25, 38, 17], display(60, 'left'), {
+        mobile: m(8, 51, 84, 12),
       }),
       text(
         'w02-hero-and',
         '&',
-        [56, 44, 38, 8],
+        [56, 42, 38, 9],
         {
           fontFamily: 'Allura',
           fontSize: 36,
@@ -134,32 +136,32 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
           color: TERRACOTTA,
           textAlign: 'left',
         },
-        { locked: true, mobile: m(8, 65, 84, 6.5) },
+        { locked: true, mobile: m(8, 63, 84, 7) },
       ),
-      text('w02-hero-name2', 'Rohan', [56, 52, 38, 14], display(60, 'left'), {
-        mobile: m(8, 71, 84, 11),
+      text('w02-hero-name2', 'Rohan', [56, 51, 38, 17], display(60, 'left'), {
+        mobile: m(8, 70, 84, 12),
       }),
-      divider('w02-hero-rule', [56, 69, 38, 3], {
+      divider('w02-hero-rule', [56, 70, 38, 4], {
         color: SAGE,
         opacity: 0.8,
-        mobile: m(8, 83.5, 84, 3),
+        mobile: m(8, 83, 84, 3),
       }),
       text(
         'w02-hero-date',
         weddingLong,
-        [56, 75, 38, 4],
+        [56, 77, 38, 6],
         {
           ...body(14, 'left', SAGE_DARK),
           fontWeight: 500,
           letterSpacing: 0.15,
           textTransform: 'uppercase',
         },
-        { slot: 'hero.date', key: 'hero.date', mobile: m(8, 87.5, 84, 4) },
+        { slot: 'hero.date', key: 'hero.date', mobile: m(8, 87, 84, 4) },
       ),
       text(
         'w02-hero-venue',
         'The Leela Palace, Bengaluru',
-        [56, 80, 38, 4],
+        [56, 84, 38, 6],
         body(14, 'left', MUTED),
         { key: 'hero.venueName', mobile: m(8, 92, 84, 4) },
       ),
@@ -193,53 +195,71 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
     ],
   };
 
-  // ── OUR STORY (captioned grid) ────────────────────────────────────────────
-  // Desktop 1200 × 600: four columns. Mobile 390 × 629: two-by-two.
+  // ── OUR STORY (framed gallery wall) ───────────────────────────────────────
+  // A compact gallery wall: two tall frames outside, two smaller frames stacked between them.
+  // Desktop 1200 × 600, mobile 390 × 542 (a staggered two-by-two). The black frames and white
+  // mats are drawn by the decor (it reads each photo's box), so they follow any resize.
+  // Frame boxes are [x, y, w, h] in design px; the photo sits inside an 8px mat with a 26px
+  // bottom mat that holds the caption.
   const storyItems = [
     { n: 1, src: 'gallery-1.jpg', caption: 'First met', alt: 'Where we first met' },
     { n: 2, src: 'gallery-3.jpg', caption: 'First trip', alt: 'Our first trip together' },
     { n: 3, src: 'gallery-4.jpg', caption: 'The proposal', alt: 'The proposal' },
     { n: 4, src: 'gallery-5.jpg', caption: 'Saying yes', alt: 'Saying yes' },
   ];
-  const deskX = [5, 28, 51, 74];
-  const mobX = [6, 52];
+  const deskFrames = [
+    [296, 193, 210, 294],
+    [526, 121, 147, 210],
+    [526, 349, 147, 210],
+    [693, 193, 210, 294],
+  ];
+  const mobFrames = [
+    [30, 62, 156, 218],
+    [204, 80, 156, 218],
+    [30, 292, 156, 218],
+    [204, 310, 156, 218],
+  ];
+  const pc = (f: number[], w: number, h: number): [number, number, number, number] => [
+    +((f[0] / w) * 100).toFixed(2),
+    +((f[1] / h) * 100).toFixed(2),
+    +((f[2] / w) * 100).toFixed(2),
+    +((f[3] / h) * 100).toFixed(2),
+  ];
+  const photoBox = (f: number[]) => [f[0] + 8, f[1] + 8, f[2] - 16, f[3] - 34];
+  const captionBox = (f: number[]) => [f[0] + 8, f[1] + f[3] - 25, f[2] - 16, 18];
   const story: Section = {
     id: 'w02-story',
     type: 'story',
     visible: true,
     locked: false,
     layoutVariant: 'captioned-grid-4',
-    aspectRatio: 2.0,
-    mobileAspectRatio: 0.62,
+    aspectRatio: 2,
+    mobileAspectRatio: 0.72,
     background: solid(IVORY),
     elements: [
-      text('w02-story-title', 'Our story', [20, 7, 60, 14], display(44, 'center'), {
+      text('w02-story-title', 'Our story', [20, 3, 60, 12], display(44, 'center'), {
         mobile: m(8, 3, 84, 8),
       }),
       ...storyItems.flatMap((it, i) => {
-        const col = i % 2;
-        const row = Math.floor(i / 2);
-        const imgY = row === 0 ? 13 : 53;
+        const [dx, dy, dw, dh] = pc(photoBox(deskFrames[i]), 1200, 600);
+        const [cx, cy, cw, ch] = pc(captionBox(deskFrames[i]), 1200, 600);
+        const [mx, my, mw, mh] = pc(photoBox(mobFrames[i]), 390, 542);
+        const [mcx, mcy, mcw, mch] = pc(captionBox(mobFrames[i]), 390, 542);
         return [
-          image(
-            `w02-story-p${it.n}`,
-            `/samples/wedding/${it.src}`,
-            [deskX[i], 26, 21, 54],
-            {
-              slot: `story.${it.n}`,
-              alt: it.alt,
-              naturalW: 896,
-              naturalH: 1195,
-              focalY: 0.35,
-              mobile: m(mobX[col], imgY, 42, 32),
-            },
-          ),
+          image(`w02-story-p${it.n}`, `/samples/wedding/${it.src}`, [dx, dy, dw, dh], {
+            slot: `story.${it.n}`,
+            alt: it.alt,
+            naturalW: 896,
+            naturalH: 1195,
+            focalY: 0.35,
+            mobile: m(mx, my, mw, mh),
+          }),
           text(
             `w02-story-p${it.n}-caption`,
             it.caption,
-            [deskX[i], 83, 21, 7],
-            { ...label('left'), color: INK, letterSpacing: 0.12 },
-            { mobile: m(mobX[col], imgY + 33, 42, 4) },
+            [cx, cy, cw, ch],
+            { ...label('center'), color: INK, letterSpacing: 0.12 },
+            { mobile: m(mcx, mcy, mcw, mch) },
           ),
         ];
       }),
@@ -248,12 +268,24 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
 
   // ── DETAILS (three columns on desktop, stacked on mobile) ─────────────────
   // Desktop 1200 × 462, mobile 390 × 520.
-  const columns = [
+  // Ceremony and reception carry a location line (own text element) that the decor turns into a
+  // Google Maps link. The location sits at the column edge; on hover the decor slides it right and
+  // reveals a pin in the freed space.
+  const columns: {
+    key: string;
+    label: string;
+    head: string;
+    body: string;
+    loc?: string;
+    dx: number;
+    my: number;
+  }[] = [
     {
       key: 'ceremony',
       label: 'Ceremony',
       head: '10:00 AM',
-      body: `${weddingLong}\nThe Leela Palace\nBengaluru`,
+      body: weddingLong,
+      loc: 'The Leela Palace\nBengaluru',
       dx: 6,
       my: 12,
     },
@@ -261,7 +293,8 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
       key: 'reception',
       label: 'Reception',
       head: '7:00 PM',
-      body: `${weddingLong}\nThe Leela Palace\nGrand Ballroom`,
+      body: weddingLong,
+      loc: 'The Leela Palace\nGrand Ballroom',
       dx: 37,
       my: 41,
     },
@@ -301,10 +334,21 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         text(
           `w02-details-${c.key}-body`,
           c.body,
-          [c.dx, 47, 26, 36],
+          c.loc ? [c.dx, 47, 26, 6] : [c.dx, 47, 26, 36],
           body(15, 'left', MUTED, 1.65),
-          { mobile: m(8, c.my + 13, 84, 13) },
+          { mobile: m(8, c.my + 13, 84, c.loc ? 4.5 : 13) },
         ),
+        ...(c.loc
+          ? [
+              text(
+                `w02-details-${c.key}-loc`,
+                c.loc,
+                [c.dx, 53.5, 26, 12],
+                body(15, 'left', MUTED, 1.65),
+                { mobile: m(8, c.my + 17.5, 84, 9) },
+              ),
+            ]
+          : []),
       ]),
     ],
   };
@@ -336,25 +380,33 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         mobile: m(8, 4, 84, 8),
       }),
       ...schedule.flatMap((s, i) => {
-        const y = 28 + i * 16;
+        // Desktop: every box is only as tall as its text line and centred on the row's centre
+        // line `cy`, so time, title and location sit on one vertical centre inside the hover card.
+        const cy = 32.5 + i * 16;
         const my = 18 + i * 20;
         return [
           text(
             `w02-sched-${s.id}-time`,
             s.time,
-            [12, y, 18, 9],
+            [12, cy - 2, 18, 4],
             { ...label('left'), color: SAGE_DARK, fontSize: 14 },
             { mobile: m(8, my, 84, 4.5) },
           ),
-          text(`w02-sched-${s.id}-title`, s.title, [32, y, 34, 9], display(24, 'left'), {
-            mobile: m(8, my + 4.5, 84, 7),
-          }),
+          text(
+            `w02-sched-${s.id}-title`,
+            s.title,
+            [32, cy - 2.75, 34, 5.5],
+            display(24, 'left'),
+            {
+              mobile: m(8, my + 4.5, 84, 7),
+            },
+          ),
           text(
             `w02-sched-${s.id}-where`,
             s.where,
-            [68, y, 22, 9],
+            [70, cy - 2.5, 20, 5],
             body(15, 'left', MUTED),
-            { mobile: m(8, my + 11.5, 84, 4.5) },
+            { mobile: m(14.67, my + 11.5, 77.33, 4.5) },
           ),
         ];
       }),
