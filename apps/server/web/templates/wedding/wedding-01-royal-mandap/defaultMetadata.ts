@@ -450,18 +450,20 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
               mobile: { x: 17, y: my + 4.2, w: 78, h: 10 },
             },
           ),
-          // Revealed when the card is hovered (see decor/TimelineRail.tsx).
+          // Revealed when the card is hovered (see decor/TimelineRail.tsx). Vertically centred on
+          // the card (title 5 + details 10.5 desktop, 4.2 + 10 mobile) and flush with its right
+          // edge (82% desktop, 95% mobile).
           button(
             `w01-timeline-${ev.key}-map`,
             'Open in Maps',
             'link',
-            [64, dy, 18, 4.5],
+            [64, dy + 4.6, 18, 4.5],
             {
               href: mapsSearch(ev.location),
               color: GOLD,
               z: 2,
               animDelay: 100 + i * 50,
-              mobile: { x: 60, y: my, w: 36, h: 4.6 },
+              mobile: { x: 65, y: my + 4.2, w: 30, h: 4.6 },
             },
           ),
         ];
