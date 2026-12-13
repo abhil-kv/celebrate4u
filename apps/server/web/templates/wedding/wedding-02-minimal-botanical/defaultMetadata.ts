@@ -2,41 +2,495 @@
  * wedding-02 "Minimal Botanical" — default metadata factory
  *
  * Section order:
- *   Hero (split 50/50) > Welcome note > Our Story (polaroids) > Details >
+ *   Hero (split 50/50) > Welcome note > Our Story (captioned grid) > Details >
  *   Schedule > Venue > RSVP > Footer
  *
  * Layout coordinates: (x, y, w × h) = percentages of the section box.
- * Desktop first; mobile overrides on key elements.
+ * A section box is `width / aspectRatio` tall, so a LOWER aspectRatio means a TALLER section.
+ * Font sizes are px at the design width (1200 desktop, 390 mobile) and are shared by both
+ * layouts, so every box is sized to hold its text on the narrowest layout it appears in.
+ *
+ * Contrast: all text is ink or dark sage on ivory/white (>= 4.5:1). The lighter sage and
+ * terracotta of the palette are only used for hairlines and large display glyphs.
+ *
+ * All dates are derived from "today" so a new draft never opens with a past date.
  */
 
-import type { InvitationMetadata } from '@lets-celebrate/shared';
+import type { InvitationMetadata, Section, TextStyle } from '@lets-celebrate/shared';
+import { text, image, button, divider, metaSkeleton } from '../../_shared/factory';
 
-const NOW = new Date().toISOString();
-const EVENT_DATE = '2026-03-21';
+// ── Palette ─────────────────────────────────────────────────────────────────
+const IVORY = '#FBF8F1'; // background
+const WHITE = '#FFFFFF'; // alternate section background
+const INK = '#1F3328'; // body and display text
+const SAGE = '#4E6B51'; // hairlines and the primary colour
+const SAGE_DARK = '#3F5A42'; // labels, dates
+const MUTED = '#55604F'; // secondary text
+const TERRACOTTA = '#A65C45'; // the script "&" (large text)
+
+// ── Dates ───────────────────────────────────────────────────────────────────
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+/** Placeholder wedding day is this many days after "today". */
+const LEAD_DAYS = 150;
+
+function addDays(base: Date, days: number): Date {
+  const d = new Date(base);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d;
+}
+const isoDate = (d: Date) => d.toISOString().slice(0, 10);
+const longDate = (d: Date) =>
+  `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+
+// ── Shared text styles ──────────────────────────────────────────────────────
+const label = (textAlign: 'left' | 'center'): TextStyle => ({
+  fontFamily: 'Inter',
+  fontSize: 12,
+  fontWeight: 500,
+  letterSpacing: 0.2,
+  color: SAGE_DARK,
+  textAlign,
+  textTransform: 'uppercase',
+});
+const display = (fontSize: number, textAlign: 'left' | 'center'): TextStyle => ({
+  fontFamily: 'Instrument Serif',
+  fontSize,
+  fontWeight: 400,
+  lineHeight: 1.05,
+  color: INK,
+  textAlign,
+});
+const body = (
+  fontSize: number,
+  textAlign: 'left' | 'center',
+  color = INK,
+  lineHeight = 1.6,
+): TextStyle => ({
+  fontFamily: 'Inter',
+  fontSize,
+  fontWeight: 400,
+  lineHeight,
+  color,
+  textAlign,
+});
+
+const solid = (value: string) => ({ type: 'color' as const, value, overlayOpacity: 0 });
+const m = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
 
 export function createDefaultMetadata(draftId: string): InvitationMetadata {
+  const wedding = addDays(new Date(), LEAD_DAYS);
+  const weddingLong = longDate(wedding);
+  const year = wedding.getUTCFullYear();
+  const rsvpBy = addDays(wedding, -21);
+
+  // ── HERO (split 50/50) ────────────────────────────────────────────────────
+  // Desktop 1200 × 800: photo left, names right. Mobile 390 × 609: photo on top, then text.
+  const hero: Section = {
+    id: 'w02-hero',
+    type: 'hero',
+    visible: true,
+    locked: true,
+    layoutVariant: 'split-50-50',
+    aspectRatio: 1.5,
+    mobileAspectRatio: 0.64,
+    background: solid(IVORY),
+    elements: [
+      image('w02-hero-photo', '/samples/wedding/couple-portrait.jpg', [0, 0, 50, 100], {
+        slot: 'hero.photo',
+        alt: 'Priya and Rohan',
+        naturalW: 880,
+        naturalH: 1210,
+        focalY: 0.3,
+        mobile: m(0, 0, 100, 46),
+      }),
+      text('w02-hero-tag', "We're getting married", [56, 24, 38, 4], label('left'), {
+        mobile: m(8, 50, 84, 3.5),
+      }),
+      text('w02-hero-name1', 'Priya', [56, 30, 38, 14], display(60, 'left'), {
+        mobile: m(8, 54, 84, 11),
+      }),
+      text(
+        'w02-hero-and',
+        '&',
+        [56, 44, 38, 8],
+        {
+          fontFamily: 'Allura',
+          fontSize: 36,
+          fontWeight: 400,
+          lineHeight: 1,
+          color: TERRACOTTA,
+          textAlign: 'left',
+        },
+        { locked: true, mobile: m(8, 65, 84, 6.5) },
+      ),
+      text('w02-hero-name2', 'Rohan', [56, 52, 38, 14], display(60, 'left'), {
+        mobile: m(8, 71, 84, 11),
+      }),
+      divider('w02-hero-rule', [56, 69, 38, 3], {
+        color: SAGE,
+        opacity: 0.8,
+        mobile: m(8, 83.5, 84, 3),
+      }),
+      text(
+        'w02-hero-date',
+        weddingLong,
+        [56, 75, 38, 4],
+        {
+          ...body(14, 'left', SAGE_DARK),
+          fontWeight: 500,
+          letterSpacing: 0.15,
+          textTransform: 'uppercase',
+        },
+        { slot: 'hero.date', key: 'hero.date', mobile: m(8, 87.5, 84, 4) },
+      ),
+      text(
+        'w02-hero-venue',
+        'The Leela Palace, Bengaluru',
+        [56, 80, 38, 4],
+        body(14, 'left', MUTED),
+        { key: 'hero.venueName', mobile: m(8, 92, 84, 4) },
+      ),
+    ],
+  };
+
+  // ── WELCOME NOTE (hostMessage) ────────────────────────────────────────────
+  // Desktop 1200 × 462, mobile 390 × 410.
+  const welcome: Section = {
+    id: 'w02-welcome',
+    type: 'hostMessage',
+    visible: true,
+    locked: false,
+    layoutVariant: 'welcome-centred',
+    aspectRatio: 2.6,
+    mobileAspectRatio: 1.15,
+    background: solid(WHITE),
+    elements: [
+      divider('w02-welcome-rule', [40, 12, 20, 5], {
+        color: SAGE,
+        opacity: 0.8,
+        mobile: m(25, 8, 50, 5),
+      }),
+      text(
+        'w02-welcome-text',
+        "We can't wait to celebrate with you.\n\nJoin us for our wedding and the days of festivity around it.",
+        [15, 30, 70, 50],
+        { ...display(26, 'center'), lineHeight: 1.5 },
+        { mobile: m(8, 22, 84, 66) },
+      ),
+    ],
+  };
+
+  // ── OUR STORY (captioned grid) ────────────────────────────────────────────
+  // Desktop 1200 × 600: four columns. Mobile 390 × 629: two-by-two.
+  const storyItems = [
+    { n: 1, src: 'gallery-1.jpg', caption: 'First met', alt: 'Where we first met' },
+    { n: 2, src: 'gallery-3.jpg', caption: 'First trip', alt: 'Our first trip together' },
+    { n: 3, src: 'gallery-4.jpg', caption: 'The proposal', alt: 'The proposal' },
+    { n: 4, src: 'gallery-5.jpg', caption: 'Saying yes', alt: 'Saying yes' },
+  ];
+  const deskX = [5, 28, 51, 74];
+  const mobX = [6, 52];
+  const story: Section = {
+    id: 'w02-story',
+    type: 'story',
+    visible: true,
+    locked: false,
+    layoutVariant: 'captioned-grid-4',
+    aspectRatio: 2.0,
+    mobileAspectRatio: 0.62,
+    background: solid(IVORY),
+    elements: [
+      text('w02-story-title', 'Our story', [20, 7, 60, 14], display(44, 'center'), {
+        mobile: m(8, 3, 84, 8),
+      }),
+      ...storyItems.flatMap((it, i) => {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const imgY = row === 0 ? 13 : 53;
+        return [
+          image(
+            `w02-story-p${it.n}`,
+            `/samples/wedding/${it.src}`,
+            [deskX[i], 26, 21, 54],
+            {
+              slot: `story.${it.n}`,
+              alt: it.alt,
+              naturalW: 896,
+              naturalH: 1195,
+              focalY: 0.35,
+              mobile: m(mobX[col], imgY, 42, 32),
+            },
+          ),
+          text(
+            `w02-story-p${it.n}-caption`,
+            it.caption,
+            [deskX[i], 83, 21, 7],
+            { ...label('left'), color: INK, letterSpacing: 0.12 },
+            { mobile: m(mobX[col], imgY + 33, 42, 4) },
+          ),
+        ];
+      }),
+    ],
+  };
+
+  // ── DETAILS (three columns on desktop, stacked on mobile) ─────────────────
+  // Desktop 1200 × 462, mobile 390 × 520.
+  const columns = [
+    {
+      key: 'ceremony',
+      label: 'Ceremony',
+      head: '10:00 AM',
+      body: `${weddingLong}\nThe Leela Palace\nBengaluru`,
+      dx: 6,
+      my: 12,
+    },
+    {
+      key: 'reception',
+      label: 'Reception',
+      head: '7:00 PM',
+      body: `${weddingLong}\nThe Leela Palace\nGrand Ballroom`,
+      dx: 37,
+      my: 41,
+    },
+    {
+      key: 'dress',
+      label: 'Dress code',
+      head: 'Garden formal',
+      body: 'Sage, ivory or terracotta\nWhite is for the bride',
+      dx: 68,
+      my: 70,
+    },
+  ];
+  const details: Section = {
+    id: 'w02-details',
+    type: 'eventDetails',
+    visible: true,
+    locked: false,
+    layoutVariant: 'three-columns',
+    aspectRatio: 2.6,
+    mobileAspectRatio: 0.68,
+    background: solid(WHITE),
+    elements: [
+      text('w02-details-title', 'The details', [20, 6, 60, 12], display(40, 'center'), {
+        mobile: m(8, 3, 84, 7),
+      }),
+      ...columns.flatMap((c) => [
+        text(`w02-details-${c.key}-label`, c.label, [c.dx, 26, 26, 5], label('left'), {
+          mobile: m(8, c.my + 2, 84, 4),
+        }),
+        text(
+          `w02-details-${c.key}-head`,
+          c.head,
+          [c.dx, 33, 26, 12],
+          display(28, 'left'),
+          { mobile: m(8, c.my + 6, 84, 6.5) },
+        ),
+        text(
+          `w02-details-${c.key}-body`,
+          c.body,
+          [c.dx, 47, 26, 36],
+          body(15, 'left', MUTED, 1.65),
+          { mobile: m(8, c.my + 13, 84, 13) },
+        ),
+      ]),
+    ],
+  };
+
+  // ── SCHEDULE ──────────────────────────────────────────────────────────────
+  // Desktop 1200 × 500: a ruled row per event. Mobile 390 × 609: stacked per event.
+  const schedule = [
+    {
+      id: 'ceremony',
+      time: '10:00 AM',
+      title: 'Wedding ceremony',
+      where: 'The Leela Palace',
+    },
+    { id: 'lunch', time: '12:30 PM', title: 'Wedding lunch', where: 'Garden Pavilion' },
+    { id: 'sangeet', time: '4:00 PM', title: 'Sangeet & mehendi', where: 'Poolside' },
+    { id: 'reception', time: '7:00 PM', title: 'Reception', where: 'Grand Ballroom' },
+  ];
+  const scheduleSection: Section = {
+    id: 'w02-schedule',
+    type: 'schedule',
+    visible: true,
+    locked: false,
+    layoutVariant: 'minimal-list',
+    aspectRatio: 2.4,
+    mobileAspectRatio: 0.8,
+    background: solid(IVORY),
+    elements: [
+      text('w02-sched-title', 'Schedule', [20, 6, 60, 14], display(40, 'center'), {
+        mobile: m(8, 4, 84, 8),
+      }),
+      ...schedule.flatMap((s, i) => {
+        const y = 28 + i * 16;
+        const my = 18 + i * 20;
+        return [
+          text(
+            `w02-sched-${s.id}-time`,
+            s.time,
+            [12, y, 18, 9],
+            { ...label('left'), color: SAGE_DARK, fontSize: 14 },
+            { mobile: m(8, my, 84, 4.5) },
+          ),
+          text(`w02-sched-${s.id}-title`, s.title, [32, y, 34, 9], display(24, 'left'), {
+            mobile: m(8, my + 4.5, 84, 7),
+          }),
+          text(
+            `w02-sched-${s.id}-where`,
+            s.where,
+            [68, y, 22, 9],
+            body(15, 'left', MUTED),
+            { mobile: m(8, my + 11.5, 84, 4.5) },
+          ),
+        ];
+      }),
+    ],
+  };
+
+  // ── VENUE ─────────────────────────────────────────────────────────────────
+  // Desktop 1200 × 545: text left, photo right. Mobile 390 × 487: photo on top.
+  const venue: Section = {
+    id: 'w02-venue',
+    type: 'venue',
+    visible: true,
+    locked: false,
+    layoutVariant: 'photo-address',
+    aspectRatio: 2.2,
+    mobileAspectRatio: 0.8,
+    background: solid(WHITE),
+    elements: [
+      image('w02-venue-photo', '/samples/wedding/gallery-2.jpg', [50, 0, 50, 100], {
+        slot: 'venue.photo',
+        alt: 'The Leela Palace, Bengaluru',
+        naturalW: 1195,
+        naturalH: 896,
+        orientation: 'landscape',
+        focalY: 0.5,
+        mobile: m(0, 0, 100, 42),
+      }),
+      text('w02-venue-label', 'Venue', [8, 22, 38, 5], label('left'), {
+        mobile: m(8, 46, 84, 4),
+      }),
+      text('w02-venue-name', 'The Leela Palace', [8, 29, 38, 14], display(40, 'left'), {
+        key: 'venue.name',
+        mobile: m(8, 51, 84, 10),
+      }),
+      text(
+        'w02-venue-addr',
+        '23, Old Airport Road, Bengaluru, Karnataka 560008',
+        [8, 46, 38, 16],
+        body(16, 'left', MUTED, 1.6),
+        { key: 'venue.address', mobile: m(8, 62, 84, 11) },
+      ),
+      button('w02-venue-map', 'Get directions', 'map', [8, 68, 22, 8], {
+        mobile: m(8, 76, 50, 7),
+      }),
+    ],
+  };
+
+  // ── RSVP ──────────────────────────────────────────────────────────────────
+  // Desktop 1200 × 400, mobile 390 × 459.
+  const rsvp: Section = {
+    id: 'w02-rsvp',
+    type: 'rsvp',
+    visible: true,
+    locked: false,
+    layoutVariant: 'centred-form',
+    aspectRatio: 3.0,
+    mobileAspectRatio: 0.85,
+    background: solid(IVORY),
+    elements: [
+      divider('w02-rsvp-rule', [40, 8, 20, 6], {
+        color: SAGE,
+        opacity: 0.8,
+        mobile: m(25, 8, 50, 4),
+      }),
+      text('w02-rsvp-title', 'Kindly reply', [20, 18, 60, 20], display(44, 'center'), {
+        mobile: m(8, 16, 84, 14),
+      }),
+      text(
+        'w02-rsvp-msg',
+        `Please respond by ${longDate(rsvpBy)}`,
+        [20, 42, 60, 9],
+        body(16, 'center', MUTED),
+        { key: 'rsvp.deadline', mobile: m(8, 33, 84, 8) },
+      ),
+      button('w02-rsvp-btn', 'Respond now', 'rsvp', [38, 60, 24, 12], {
+        mobile: m(25, 52, 50, 9),
+      }),
+    ],
+  };
+
+  // ── FOOTER ────────────────────────────────────────────────────────────────
+  // Desktop 1200 × 267, mobile 390 × 300.
+  const footer: Section = {
+    id: 'w02-footer',
+    type: 'footer',
+    visible: true,
+    locked: true,
+    layoutVariant: 'botanical-footer',
+    aspectRatio: 4.5,
+    mobileAspectRatio: 1.3,
+    background: solid(WHITE),
+    elements: [
+      divider('w02-footer-rule', [40, 12, 20, 8], {
+        color: SAGE,
+        opacity: 0.8,
+        mobile: m(25, 10, 50, 6),
+      }),
+      text('w02-footer-names', 'Priya & Rohan', [15, 24, 70, 34], display(44, 'center'), {
+        mobile: m(5, 24, 90, 22),
+      }),
+      text(
+        'w02-footer-hashtag',
+        `#PriyaAndRohan${year}`,
+        [30, 64, 40, 9],
+        { ...body(13, 'center', MUTED), letterSpacing: 0.08 },
+        { slot: 'footer.hashtag', key: 'footer.hashtag', mobile: m(10, 52, 80, 8) },
+      ),
+      text(
+        'w02-footer-watermark',
+        "Made with Let's Celebrate",
+        [30, 84, 40, 8],
+        { ...body(11, 'center', MUTED), opacity: 0.8 },
+        { locked: true, slot: 'footer.watermark', mobile: m(15, 82, 70, 7) },
+      ),
+    ],
+  };
+
   return {
     schemaVersion: 1,
-    meta: {
+    meta: metaSkeleton({
       draftId,
       eventType: 'wedding',
       templateId: 'wedding-02',
       templateNo: 2,
       title: 'Priya & Rohan — Wedding Invitation',
-      language: 'en',
-      direction: 'ltr',
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
+      date: isoDate(wedding),
+    }),
     theme: {
       palette: {
-        primary: '#5F7A61',
+        primary: SAGE,
         secondary: '#A8B8A0',
         accent: '#C97B63',
-        background: '#FBF8F1',
-        surface: '#FFFFFF',
-        text: '#2B2F2A',
-        mutedText: '#7A8277',
+        background: IVORY,
+        surface: WHITE,
+        text: INK,
+        mutedText: MUTED,
       },
       fonts: {
         heading: { family: 'Instrument Serif', weight: 400 },
@@ -47,701 +501,13 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
       radius: 0,
       backgroundPattern: { type: 'botanical', opacity: 0.12 },
     },
-    sections: [
-      // ── HERO (split 50/50) ──────────────────────────────────────────────
-      {
-        id: 'w02-hero',
-        type: 'hero',
-        visible: true,
-        locked: true,
-        layoutVariant: 'split-50-50',
-        aspectRatio: 0.85,
-        mobileAspectRatio: 1.4,
-        background: { type: 'color', value: '#FBF8F1', overlayOpacity: 0 },
-        elements: [
-          // Left half: full-bleed portrait photo
-          {
-            id: 'w02-hero-photo',
-            slot: 'hero.photo',
-            kind: 'image',
-            image: {
-              assetId: 'sample-w02-couple',
-              url: '/samples/wedding/couple-botanical.jpg',
-              thumbUrl: '/samples/wedding/couple-botanical-thumb.jpg',
-              naturalWidth: 800,
-              naturalHeight: 1100,
-              fit: 'cover',
-              focalPoint: { x: 0.5, y: 0.3 },
-              orientation: 'portrait',
-              shape: 'rect',
-              alt: 'Priya and Rohan',
-            },
-            layout: {
-              x: 0,
-              y: 0,
-              w: 50,
-              h: 100,
-              z: 1,
-              rotation: 0,
-              breakpoints: { mobile: { x: 0, y: 0, w: 100, h: 60 } },
-            },
-            editable: { text: false, move: false, resize: true, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 1000 },
-          },
-
-          // Right half: leaf decor top-right (locked decorative element)
-          {
-            id: 'w02-hero-leaf-tr',
-            slot: 'hero.leaf-decor-tr',
-            kind: 'icon',
-            icon: { name: 'leaf' },
-            style: { color: '#A8B8A0', opacity: 0.5 },
-            layout: { x: 80, y: 4, w: 16, h: 18, z: 2, rotation: -30 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 800, duration: 1200 },
-          },
-
-          // Right half: "We're getting married" small tag
-          {
-            id: 'w02-hero-tag',
-            kind: 'text',
-            text: { value: "We're getting married" },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 11,
-              fontWeight: 300,
-              letterSpacing: 0.2,
-              color: '#7A8277',
-              textAlign: 'left',
-              textTransform: 'uppercase',
-            },
-            layout: {
-              x: 56,
-              y: 28,
-              w: 38,
-              h: 4,
-              z: 2,
-              rotation: 0,
-              breakpoints: { mobile: { x: 8, y: 66, w: 84, h: 4 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 300, duration: 800 },
-          },
-
-          // Names — stacked, large
-          {
-            id: 'w02-hero-name1',
-            kind: 'text',
-            text: { value: 'PRIYA' },
-            style: {
-              fontFamily: 'Instrument Serif',
-              fontSize: 52,
-              fontWeight: 400,
-              letterSpacing: 0.12,
-              color: '#2B2F2A',
-              textAlign: 'left',
-            },
-            layout: {
-              x: 56,
-              y: 34,
-              w: 38,
-              h: 11,
-              z: 2,
-              rotation: 0,
-              breakpoints: { mobile: { x: 8, y: 72, w: 84, h: 11 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 400, duration: 800 },
-          },
-          // Script "&"
-          {
-            id: 'w02-hero-and',
-            kind: 'text',
-            text: { value: '&' },
-            style: {
-              fontFamily: 'Allura',
-              fontSize: 36,
-              fontWeight: 400,
-              color: '#C97B63',
-              textAlign: 'left',
-            },
-            layout: {
-              x: 56,
-              y: 46,
-              w: 12,
-              h: 7,
-              z: 2,
-              rotation: 0,
-              breakpoints: { mobile: { x: 8, y: 84, w: 12, h: 7 } },
-            },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 450, duration: 800 },
-          },
-          {
-            id: 'w02-hero-name2',
-            kind: 'text',
-            text: { value: 'ROHAN' },
-            style: {
-              fontFamily: 'Instrument Serif',
-              fontSize: 52,
-              fontWeight: 400,
-              letterSpacing: 0.12,
-              color: '#2B2F2A',
-              textAlign: 'left',
-            },
-            layout: {
-              x: 56,
-              y: 53,
-              w: 38,
-              h: 11,
-              z: 2,
-              rotation: 0,
-              breakpoints: { mobile: { x: 8, y: 91, w: 84, h: 11 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 500, duration: 800 },
-          },
-
-          // Date
-          {
-            id: 'w02-hero-date',
-            kind: 'text',
-            text: { value: '21 March 2026', key: 'hero.date' },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 14,
-              fontWeight: 300,
-              letterSpacing: 0.15,
-              color: '#5F7A61',
-              textAlign: 'left',
-              textTransform: 'uppercase',
-            },
-            layout: {
-              x: 56,
-              y: 67,
-              w: 38,
-              h: 4,
-              z: 2,
-              rotation: 0,
-              breakpoints: { mobile: { x: 8, y: 102, w: 84, h: 4 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 550, duration: 800 },
-          },
-
-          // Venue line
-          {
-            id: 'w02-hero-venue',
-            kind: 'text',
-            text: { value: 'The Leela Palace, Bengaluru', key: 'hero.venueName' },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 12,
-              fontWeight: 400,
-              color: '#7A8277',
-              textAlign: 'left',
-            },
-            layout: {
-              x: 56,
-              y: 73,
-              w: 38,
-              h: 4,
-              z: 2,
-              rotation: 0,
-              breakpoints: { mobile: { x: 8, y: 107, w: 84, h: 4 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 600, duration: 800 },
-          },
-
-          // Leaf decor bottom-left of right half
-          {
-            id: 'w02-hero-leaf-bl',
-            slot: 'hero.leaf-decor-bl',
-            kind: 'icon',
-            icon: { name: 'leaf' },
-            style: { color: '#A8B8A0', opacity: 0.4 },
-            layout: { x: 52, y: 82, w: 12, h: 15, z: 2, rotation: 140 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 900, duration: 1200 },
-          },
-        ],
-      },
-
-      // ── WELCOME NOTE ───────────────────────────────────────────────────────
-      {
-        id: 'w02-welcome',
-        type: 'hostMessage',
-        visible: true,
-        locked: false,
-        layoutVariant: 'welcome-centred',
-        aspectRatio: 0.45,
-        background: { type: 'color', value: '#FFFFFF', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w02-welcome-decor-top',
-            kind: 'divider',
-            style: { color: '#A8B8A0', opacity: 0.5 },
-            layout: { x: 35, y: 12, w: 30, h: 1, z: 1, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'none', delay: 0, duration: 0 },
-          },
-          {
-            id: 'w02-welcome-text',
-            kind: 'text',
-            text: {
-              value:
-                "We can't wait to celebrate with you.\n\nPlease join us for our wedding and the festivities surrounding the most important day of our lives.",
-            },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 18,
-              fontWeight: 300,
-              color: '#2B2F2A',
-              textAlign: 'center',
-              lineHeight: 1.8,
-            },
-            layout: { x: 10, y: 22, w: 80, h: 56, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 800 },
-          },
-          {
-            id: 'w02-welcome-decor-bot',
-            kind: 'divider',
-            style: { color: '#A8B8A0', opacity: 0.5 },
-            layout: { x: 35, y: 87, w: 30, h: 1, z: 1, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'none', delay: 0, duration: 0 },
-          },
-        ],
-      },
-
-      // ── OUR STORY (polaroids) ─────────────────────────────────────────────
-      {
-        id: 'w02-story',
-        type: 'story',
-        visible: true,
-        locked: false,
-        layoutVariant: 'polaroid-4',
-        aspectRatio: 0.7,
-        mobileAspectRatio: 2.2,
-        background: { type: 'color', value: '#FBF8F1', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w02-story-title',
-            kind: 'text',
-            text: { value: 'Our Story' },
-            style: {
-              fontFamily: 'Allura',
-              fontSize: 44,
-              fontWeight: 400,
-              color: '#5F7A61',
-              textAlign: 'center',
-            },
-            layout: { x: 30, y: 2, w: 40, h: 10, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 600 },
-          },
-          // 4 polaroids
-          ...buildPolaroids(),
-        ],
-      },
-
-      // ── DETAILS (three columns: Ceremony, Reception, Dress code) ─────────
-      {
-        id: 'w02-details',
-        type: 'eventDetails',
-        visible: true,
-        locked: false,
-        layoutVariant: 'three-columns',
-        aspectRatio: 0.55,
-        mobileAspectRatio: 1.3,
-        background: { type: 'color', value: '#FFFFFF', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w02-details-title',
-            kind: 'text',
-            text: { value: 'THE DETAILS' },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 13,
-              fontWeight: 300,
-              letterSpacing: 0.3,
-              color: '#7A8277',
-              textAlign: 'center',
-              textTransform: 'uppercase',
-            },
-            layout: { x: 30, y: 5, w: 40, h: 6, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 600 },
-          },
-          {
-            id: 'w02-details-col1',
-            kind: 'text',
-            text: {
-              value: 'CEREMONY\n\n21 March 2026\n10:00 AM\n\nThe Leela Palace\nBengaluru',
-            },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 14,
-              fontWeight: 400,
-              color: '#2B2F2A',
-              textAlign: 'center',
-              lineHeight: 1.8,
-            },
-            layout: {
-              x: 2,
-              y: 18,
-              w: 30,
-              h: 70,
-              z: 1,
-              rotation: 0,
-              breakpoints: { mobile: { x: 5, y: 18, w: 90, h: 22 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 100, duration: 600 },
-          },
-          {
-            id: 'w02-details-col2',
-            kind: 'text',
-            text: {
-              value:
-                'RECEPTION\n\n21 March 2026\n7:00 PM\n\nThe Leela Palace\nGrand Ballroom',
-            },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 14,
-              fontWeight: 400,
-              color: '#2B2F2A',
-              textAlign: 'center',
-              lineHeight: 1.8,
-            },
-            layout: {
-              x: 35,
-              y: 18,
-              w: 30,
-              h: 70,
-              z: 1,
-              rotation: 0,
-              breakpoints: { mobile: { x: 5, y: 42, w: 90, h: 22 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 150, duration: 600 },
-          },
-          {
-            id: 'w02-details-col3',
-            kind: 'text',
-            text: {
-              value: 'DRESS CODE\n\nElegant &\nFormal\n\nSage, Ivory,\nor Terracotta',
-            },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 14,
-              fontWeight: 400,
-              color: '#2B2F2A',
-              textAlign: 'center',
-              lineHeight: 1.8,
-            },
-            layout: {
-              x: 68,
-              y: 18,
-              w: 30,
-              h: 70,
-              z: 1,
-              rotation: 0,
-              breakpoints: { mobile: { x: 5, y: 66, w: 90, h: 22 } },
-            },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 200, duration: 600 },
-          },
-          // Column dividers
-          {
-            id: 'w02-details-div1',
-            kind: 'divider',
-            style: { color: '#A8B8A0', opacity: 0.5 },
-            layout: { x: 33, y: 18, w: 1, h: 70, z: 2, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'none', delay: 0, duration: 0 },
-          },
-          {
-            id: 'w02-details-div2',
-            kind: 'divider',
-            style: { color: '#A8B8A0', opacity: 0.5 },
-            layout: { x: 66, y: 18, w: 1, h: 70, z: 2, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'none', delay: 0, duration: 0 },
-          },
-        ],
-      },
-
-      // ── SCHEDULE ──────────────────────────────────────────────────────────
-      {
-        id: 'w02-schedule',
-        type: 'schedule',
-        visible: true,
-        locked: false,
-        layoutVariant: 'minimal-list',
-        aspectRatio: 0.55,
-        background: { type: 'color', value: '#FBF8F1', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w02-sched-title',
-            kind: 'text',
-            text: { value: 'SCHEDULE' },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 13,
-              fontWeight: 300,
-              letterSpacing: 0.3,
-              color: '#7A8277',
-              textAlign: 'center',
-              textTransform: 'uppercase',
-            },
-            layout: { x: 30, y: 6, w: 40, h: 6, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 600 },
-          },
-          {
-            id: 'w02-sched-items',
-            kind: 'text',
-            text: {
-              value:
-                '10:00 AM — Wedding Ceremony · The Leela Palace\n\n12:30 PM — Wedding Lunch · Garden Pavilion\n\n4:00 PM — Sangeet & Mehendi for guests\n\n7:00 PM — Reception · Grand Ballroom',
-            },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 15,
-              fontWeight: 400,
-              color: '#2B2F2A',
-              textAlign: 'center',
-              lineHeight: 2.0,
-            },
-            layout: { x: 10, y: 18, w: 80, h: 72, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 100, duration: 800 },
-          },
-        ],
-      },
-
-      // ── VENUE ─────────────────────────────────────────────────────────────
-      {
-        id: 'w02-venue',
-        type: 'venue',
-        visible: true,
-        locked: false,
-        layoutVariant: 'photo-address',
-        aspectRatio: 0.65,
-        mobileAspectRatio: 1.0,
-        background: { type: 'color', value: '#FFFFFF', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w02-venue-photo',
-            slot: 'venue.photo',
-            kind: 'image',
-            image: {
-              assetId: 'sample-w02-venue',
-              url: '/samples/wedding/venue-botanical.jpg',
-              thumbUrl: '/samples/wedding/venue-botanical-thumb.jpg',
-              naturalWidth: 1200,
-              naturalHeight: 600,
-              fit: 'cover',
-              focalPoint: { x: 0.5, y: 0.5 },
-              orientation: 'landscape',
-              shape: 'rect',
-              alt: 'The Leela Palace, Bengaluru',
-            },
-            layout: {
-              x: 5,
-              y: 5,
-              w: 90,
-              h: 45,
-              z: 1,
-              rotation: 0,
-              breakpoints: { mobile: { x: 0, y: 0, w: 100, h: 45 } },
-            },
-            editable: { text: false, move: false, resize: true, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 800 },
-          },
-          {
-            id: 'w02-venue-name',
-            kind: 'text',
-            text: { value: 'The Leela Palace' },
-            style: {
-              fontFamily: 'Instrument Serif',
-              fontSize: 22,
-              fontWeight: 400,
-              letterSpacing: 0.1,
-              color: '#2B2F2A',
-              textAlign: 'center',
-            },
-            layout: { x: 20, y: 56, w: 60, h: 8, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 100, duration: 600 },
-          },
-          {
-            id: 'w02-venue-addr',
-            kind: 'text',
-            text: { value: '23, Old Airport Road, Bengaluru, Karnataka 560008' },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 13,
-              fontWeight: 400,
-              color: '#7A8277',
-              textAlign: 'center',
-            },
-            layout: { x: 15, y: 66, w: 70, h: 8, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 150, duration: 600 },
-          },
-          {
-            id: 'w02-venue-map-btn',
-            kind: 'button',
-            button: { label: 'Get Directions', action: 'map' },
-            style: { color: '#5F7A61' },
-            layout: { x: 35, y: 80, w: 30, h: 8, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 200, duration: 600 },
-          },
-        ],
-      },
-
-      // ── RSVP ─────────────────────────────────────────────────────────────
-      {
-        id: 'w02-rsvp',
-        type: 'rsvp',
-        visible: true,
-        locked: false,
-        layoutVariant: 'centred-form',
-        aspectRatio: 0.45,
-        background: { type: 'color', value: '#FBF8F1', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w02-rsvp-leaf',
-            kind: 'icon',
-            icon: { name: 'leaf' },
-            style: { color: '#A8B8A0', opacity: 0.35 },
-            layout: { x: 44, y: 4, w: 12, h: 12, z: 1, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 600 },
-          },
-          {
-            id: 'w02-rsvp-title',
-            kind: 'text',
-            text: { value: 'RSVP' },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 13,
-              fontWeight: 300,
-              letterSpacing: 0.3,
-              color: '#7A8277',
-              textAlign: 'center',
-              textTransform: 'uppercase',
-            },
-            layout: { x: 40, y: 20, w: 20, h: 6, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 600 },
-          },
-          {
-            id: 'w02-rsvp-msg',
-            kind: 'text',
-            text: { value: 'Kindly reply by 7 March 2026' },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 16,
-              fontWeight: 300,
-              color: '#2B2F2A',
-              textAlign: 'center',
-            },
-            layout: { x: 20, y: 34, w: 60, h: 8, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 100, duration: 600 },
-          },
-          {
-            id: 'w02-rsvp-btn',
-            kind: 'button',
-            button: { label: 'Respond Now', action: 'rsvp' },
-            style: { color: '#5F7A61' },
-            layout: { x: 35, y: 55, w: 30, h: 10, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 200, duration: 600 },
-          },
-        ],
-      },
-
-      // ── FOOTER ────────────────────────────────────────────────────────────
-      {
-        id: 'w02-footer',
-        type: 'footer',
-        visible: true,
-        locked: true,
-        layoutVariant: 'botanical-footer',
-        aspectRatio: 0.28,
-        background: { type: 'color', value: '#FFFFFF', overlayOpacity: 0 },
-        elements: [
-          {
-            id: 'w02-footer-divider',
-            kind: 'divider',
-            style: { color: '#A8B8A0', opacity: 0.4 },
-            layout: { x: 10, y: 10, w: 80, h: 1, z: 1, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'none', delay: 0, duration: 0 },
-          },
-          {
-            id: 'w02-footer-names',
-            kind: 'text',
-            text: { value: 'Priya & Rohan' },
-            style: {
-              fontFamily: 'Allura',
-              fontSize: 38,
-              fontWeight: 400,
-              color: '#5F7A61',
-              textAlign: 'center',
-            },
-            layout: { x: 25, y: 22, w: 50, h: 18, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 0, duration: 600 },
-          },
-          {
-            id: 'w02-footer-hashtag',
-            kind: 'text',
-            text: { value: '#PriyaAndRohan2026' },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 12,
-              fontWeight: 400,
-              letterSpacing: 0.1,
-              color: '#7A8277',
-              textAlign: 'center',
-            },
-            layout: { x: 30, y: 52, w: 40, h: 7, z: 1, rotation: 0 },
-            editable: { text: true, move: false, resize: false, delete: false },
-            animation: { type: 'fadeIn', delay: 100, duration: 600 },
-          },
-          {
-            id: 'w02-footer-watermark',
-            slot: 'footer.watermark',
-            kind: 'text',
-            text: { value: "Made with Let's Celebrate" },
-            style: {
-              fontFamily: 'Inter',
-              fontSize: 10,
-              color: '#7A8277',
-              textAlign: 'center',
-              opacity: 0.5,
-            },
-            layout: { x: 30, y: 78, w: 40, h: 6, z: 1, rotation: 0 },
-            editable: { text: false, move: false, resize: false, delete: false },
-            animation: { type: 'none', delay: 0, duration: 0 },
-          },
-        ],
-      },
-    ],
+    sections: [hero, welcome, story, details, scheduleSection, venue, rsvp, footer],
     eventData: {
       hosts: [
         { name: 'Priya Menon', role: 'Bride' },
         { name: 'Rohan Nair', role: 'Groom' },
       ],
-      date: EVENT_DATE,
+      date: isoDate(wedding),
       time: '10:00',
       timezone: 'Asia/Kolkata',
       venue: {
@@ -751,177 +517,24 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         lng: 77.6495,
         mapUrl: 'https://maps.google.com/?q=The+Leela+Palace+Bengaluru',
       },
-      schedule: [
-        {
-          id: 'w02-sch-ceremony',
-          title: 'Wedding Ceremony',
-          time: '10:00 AM',
-          location: 'The Leela Palace',
-        },
-        {
-          id: 'w02-sch-lunch',
-          title: 'Wedding Lunch',
-          time: '12:30 PM',
-          location: 'Garden Pavilion',
-        },
-        {
-          id: 'w02-sch-sangeet',
-          title: 'Sangeet & Mehendi',
-          time: '4:00 PM',
-          location: 'Poolside',
-        },
-        {
-          id: 'w02-sch-reception',
-          title: 'Reception',
-          time: '7:00 PM',
-          location: 'Grand Ballroom',
-        },
-      ],
+      schedule: schedule.map((s) => ({
+        id: `w02-sch-${s.id}`,
+        title: s.title,
+        time: s.time,
+        location: s.where,
+      })),
       rsvp: {
         enabled: true,
-        deadline: '2026-03-07',
+        deadline: isoDate(rsvpBy),
         fields: ['name', 'attending', 'guests', 'message'],
       },
     },
     seo: {
       ogTitle: 'Priya & Rohan — Wedding Invitation',
-      ogDescription:
-        'Join us for the wedding of Priya Menon and Rohan Nair on 21 March 2026 at The Leela Palace, Bengaluru.',
+      ogDescription: `Join us for the wedding of Priya Menon and Rohan Nair on ${weddingLong} at The Leela Palace, Bengaluru.`,
     },
     privacy: {
       noIndex: false,
     },
   };
-}
-
-// ── helpers ─────────────────────────────────────────────────────────────────
-
-interface PolaroidConfig {
-  id: string;
-  slot: string;
-  imgSrc: string;
-  caption: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  rotation: number;
-  mobileX: number;
-  mobileY: number;
-}
-
-function buildPolaroids() {
-  const configs: PolaroidConfig[] = [
-    {
-      id: 'w02-story-p1',
-      slot: 'story.1',
-      imgSrc: '/samples/wedding/story-1.jpg',
-      caption: 'First met',
-      x: 3,
-      y: 14,
-      w: 21,
-      h: 70,
-      rotation: -4,
-      mobileX: 5,
-      mobileY: 14,
-    },
-    {
-      id: 'w02-story-p2',
-      slot: 'story.2',
-      imgSrc: '/samples/wedding/story-2.jpg',
-      caption: 'First trip',
-      x: 26,
-      y: 14,
-      w: 21,
-      h: 70,
-      rotation: 2,
-      mobileX: 55,
-      mobileY: 14,
-    },
-    {
-      id: 'w02-story-p3',
-      slot: 'story.3',
-      imgSrc: '/samples/wedding/story-3.jpg',
-      caption: 'The proposal',
-      x: 52,
-      y: 14,
-      w: 21,
-      h: 70,
-      rotation: -3,
-      mobileX: 5,
-      mobileY: 57,
-    },
-    {
-      id: 'w02-story-p4',
-      slot: 'story.4',
-      imgSrc: '/samples/wedding/story-4.jpg',
-      caption: 'Forever',
-      x: 76,
-      y: 14,
-      w: 21,
-      h: 70,
-      rotation: 5,
-      mobileX: 55,
-      mobileY: 57,
-    },
-  ];
-
-  return configs.flatMap((cfg, i) => [
-    {
-      id: cfg.id,
-      slot: cfg.slot,
-      kind: 'image' as const,
-      image: {
-        assetId: `sample-w02-story-${i + 1}`,
-        url: cfg.imgSrc,
-        thumbUrl: cfg.imgSrc.replace('.jpg', '-thumb.jpg'),
-        naturalWidth: 600,
-        naturalHeight: 800,
-        fit: 'cover' as const,
-        focalPoint: { x: 0.5, y: 0.35 },
-        orientation: 'portrait' as const,
-        shape: 'rect' as const,
-        alt: cfg.caption,
-      },
-      layout: {
-        x: cfg.x,
-        y: cfg.y,
-        w: cfg.w,
-        h: cfg.h * 0.85,
-        z: 1,
-        rotation: cfg.rotation,
-        breakpoints: {
-          mobile: { x: cfg.mobileX, y: cfg.mobileY, w: 40, h: 36, rotation: 0 },
-        },
-      },
-      editable: { text: false, move: false, resize: true, delete: false },
-      animation: { type: 'fadeIn' as const, delay: i * 100, duration: 600 },
-    },
-    {
-      id: `${cfg.id}-caption`,
-      kind: 'text' as const,
-      text: { value: cfg.caption },
-      style: {
-        fontFamily: 'Inter',
-        fontSize: 12 as number,
-        fontWeight: 400 as number,
-        color: '#7A8277',
-        textAlign: 'center' as const,
-        fontStyle: 'italic' as const,
-      },
-      layout: {
-        x: cfg.x,
-        y: cfg.y + cfg.h * 0.86,
-        w: cfg.w,
-        h: 8,
-        z: 1,
-        rotation: cfg.rotation,
-        breakpoints: {
-          mobile: { x: cfg.mobileX, y: cfg.mobileY + 37, w: 40, h: 8, rotation: 0 },
-        },
-      },
-      editable: { text: true, move: false, resize: false, delete: false },
-      animation: { type: 'fadeIn' as const, delay: i * 100 + 50, duration: 600 },
-    },
-  ]);
 }

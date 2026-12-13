@@ -1,6 +1,6 @@
 /**
  * wedding-02 "Minimal Botanical" — manifest
- * Ivory with sage line-art, split hero, polaroid story gallery, modern sans + script accent.
+ * Ivory with sage line-art, split hero, captioned story grid, editorial serif + script accent.
  */
 
 import type { TemplateManifest } from '@lets-celebrate/shared';
@@ -11,14 +11,14 @@ export const manifest: TemplateManifest = {
   templateNo: 2,
   name: 'Minimal Botanical',
   description:
-    'Modern and airy: ivory with sage line-art, a split hero (photo left, names right), polaroid-style story gallery, and a clean sans heading with a script accent.',
+    'Modern and airy: ivory with sage line-art, a split hero (photo left, names right), a captioned story grid, hairline rules, and an editorial serif heading with a script accent.',
   sections: [
     {
       type: 'hero',
       defaultVisible: true,
       locked: true,
       layoutVariants: ['split-50-50'],
-      lockedSlots: ['hero.leaf-decor-tr', 'hero.leaf-decor-bl'],
+      lockedSlots: [],
       maxInstances: 1,
     },
     {
@@ -33,7 +33,7 @@ export const manifest: TemplateManifest = {
       type: 'story',
       defaultVisible: true,
       locked: false,
-      layoutVariants: ['polaroid-4'],
+      layoutVariants: ['captioned-grid-4'],
       lockedSlots: [],
       maxInstances: 1,
     },

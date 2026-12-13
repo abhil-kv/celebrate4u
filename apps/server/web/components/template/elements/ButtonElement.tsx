@@ -172,10 +172,13 @@ export function ButtonElement({
 
   // In view mode render as an anchor for link/calendar/map actions.
   if (mode === 'view' && btn.href && btn.action === 'link') {
+    // Web links leave the invitation open and load in a new tab; mailto:, tel: and #anchors stay.
+    const external = /^https?:\/\//i.test(btn.href);
     return (
       <a
         href={btn.href}
         style={style}
+        {...(external ? { target: '_blank' } : {})}
         rel="noopener noreferrer"
         data-element-id={element.id}
       >

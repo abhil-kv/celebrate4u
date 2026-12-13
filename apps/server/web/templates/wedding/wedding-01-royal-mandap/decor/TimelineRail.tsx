@@ -13,6 +13,31 @@ import { resolveLayout } from '@/components/template/SectionRenderer';
 /** Half a line of the 22px title, so the node lines up with the first line of text. */
 const NODE_OFFSET_PX = 15;
 
+/**
+ * Each event card has an "Open in Maps" button (`<prefix>-map`) next to its title and details
+ * (`<prefix>-title`, `<prefix>-details`). In the published view the button is hidden until the
+ * card is hovered or the button is focused; touch screens have no hover, so it is always shown
+ * there. The editor never hides it, so its link stays editable.
+ */
+function mapButtonCss(section: Section): string {
+  const wrap = (id: string) => `[data-element-wrapper="${id}"]`;
+  const scope = `[data-template-mode="view"] [data-section-id="${section.id}"]`;
+  const prefixes = section.elements
+    .filter((el) => el.kind === 'button' && el.id.endsWith('-map'))
+    .map((el) => el.id.slice(0, -'-map'.length));
+  if (prefixes.length === 0) return '';
+  const hidden = prefixes.map((p) => `${scope} ${wrap(`${p}-map`)}`).join(',');
+  const shown = prefixes
+    .flatMap((p) => [
+      `${scope}:has(${wrap(`${p}-title`)}:hover, ${wrap(`${p}-details`)}:hover, ${wrap(`${p}-map`)}:hover) ${wrap(`${p}-map`)}`,
+      `${scope} ${wrap(`${p}-map`)}:focus-within`,
+    ])
+    .join(',');
+  return `${hidden}{opacity:0;pointer-events:none;transition:opacity 200ms ease}
+${shown}{opacity:1;pointer-events:auto}
+@media (hover:none){${hidden}{opacity:1;pointer-events:auto}}`;
+}
+
 export function TimelineRail({
   section,
   device,
@@ -36,6 +61,7 @@ export function TimelineRail({
       aria-hidden="true"
       style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
     >
+      <style>{mapButtonCss(section)}</style>
       <div
         style={{
           position: 'absolute',

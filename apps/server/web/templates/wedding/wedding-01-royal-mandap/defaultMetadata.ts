@@ -32,6 +32,14 @@ const GOLD = '#C9A227'; // secondary
 const CREAM = '#F4E2B8'; // accent
 const TEXT = '#FBEFD0';
 const MUTED = '#D9C089';
+/** Google Maps link for the placeholder venue; opened by the "Open in Maps" button. */
+const MAPS_URL =
+  'https://www.google.com/maps/search/?api=1&query=Kesar+Mahal+Banquets+Amer+Road+Jaipur';
+/** Google Maps search link for a place name; used by each event card's "Open in Maps" button. */
+const mapsSearch = (place: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    place.includes('Jaipur') ? place : `${place}, Jaipur`,
+  )}`;
 
 // ── Dates ───────────────────────────────────────────────────────────────────
 const MONTHS = [
@@ -442,6 +450,20 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
               mobile: { x: 17, y: my + 4.2, w: 78, h: 10 },
             },
           ),
+          // Revealed when the card is hovered (see decor/TimelineRail.tsx).
+          button(
+            `w01-timeline-${ev.key}-map`,
+            'Open in Maps',
+            'link',
+            [64, dy, 18, 4.5],
+            {
+              href: mapsSearch(ev.location),
+              color: GOLD,
+              z: 2,
+              animDelay: 100 + i * 50,
+              mobile: { x: 60, y: my, w: 36, h: 4.6 },
+            },
+          ),
         ];
       }),
     ],
@@ -618,7 +640,8 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
           mobile: { x: 5, y: 37, w: 90, h: 24 },
         },
       ),
-      button('w01-venue-map-btn', 'Open in Maps', 'map', [39, 70, 22, 14], {
+      button('w01-venue-map-btn', 'Open in Maps', 'link', [39, 70, 22, 14], {
+        href: MAPS_URL,
         color: GOLD,
         animDelay: 200,
         mobile: { x: 20, y: 68, w: 60, h: 14 },
@@ -844,7 +867,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
         address: 'Amer Road, Jaipur, Rajasthan 302002',
         lat: 26.9124,
         lng: 75.7873,
-        mapUrl: 'https://maps.google.com/?q=Amer+Road+Jaipur',
+        mapUrl: MAPS_URL,
       },
       schedule: events.map((ev) => ({
         id: `w01-sch-${ev.key}`,
