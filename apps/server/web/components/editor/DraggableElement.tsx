@@ -121,6 +121,8 @@ function computeSnap(
 
 export interface DraggableElementProps {
   element: InvitationElement;
+  /** Whether the element can be dragged, nudged and rotated. */
+  canMove: boolean;
   /** Resolved layout for current device (may be mobile override). */
   layout: LayoutBox;
   mobile: boolean;
@@ -142,6 +144,7 @@ export interface DraggableElementProps {
 
 export function DraggableElement({
   element,
+  canMove,
   layout,
   mobile,
   sectionW,
@@ -173,7 +176,6 @@ export function DraggableElement({
     if (!isRotating) setLocalRotation(layout.rotation);
   }, [layout.rotation, isRotating]);
 
-  const canMove = element.editable.move;
   const canResize = element.editable.resize;
 
   // Pixel position/size derived from percentages

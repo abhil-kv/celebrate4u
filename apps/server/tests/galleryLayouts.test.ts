@@ -6,7 +6,15 @@ import { describe, expect, it } from 'vitest';
 import { validateMetadata, type InvitationMetadata } from '@lets-celebrate/shared';
 import { getTemplate, listTemplates } from '@/templates/index';
 import { createEditorStore } from '@/lib/editor/store';
-import { deleteGalleryPhoto, setGalleryLayout } from '@/lib/editor/commands';
+import {
+  alignElement,
+  deleteGalleryPhoto,
+  isElementMovable,
+  moveElement,
+  nudgeElement,
+  rotateElement,
+  setGalleryLayout,
+} from '@/lib/editor/commands';
 import {
   GALLERY_LAYOUTS,
   detectGalleryLayout,
@@ -174,5 +182,62 @@ describe('deleteGalleryPhoto', () => {
       .flatMap((s) => s.elements)
       .find((e) => e.kind === 'image')!;
     expect(store.getState().dispatch(deleteGalleryPhoto(heroImage.id))).toBe(false);
+  });
+});
+
+describe('moving gallery photos', () => {
+  it('lets every gallery photo be dragged on every template, even when flagged locked', () => {
+    for (const entry of listTemplates()) {
+      const defaults = entry.createDefaultMetadata('d');
+      const gallery = defaults.sections.find((s) => s.type === 'gallery');
+      if (!gallery) continue;
+      for (const el of gallery.elements.filter((e) => e.kind === 'image')) {
+        expect(
+          isElementMovable(gallery, el),
+          `${entry.manifest.templateId}/${el.id}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('moves, nudges, rotates and aligns a photo, and can be undone', () => {
+    const { store, photos } = setup('wedding-01');
+    const id = photos()[0].id;
+    const find = () => photos().find((p) => p.id === id)!;
+    const before = find().layout;
+
+    expect(store.getState().dispatch(moveElement(id, 12.5, 20))).toBe(true);
+    expect(find().layout).toMatchObject({ x: 12.5, y: 20, w: before.w, h: before.h });
+
+    expect(store.getState().dispatch(nudgeElement(id, 1, 2))).toBe(true);
+    expect(find().layout).toMatchObject({ x: 13.5, y: 22 });
+
+    expect(store.getState().dispatch(rotateElement(id, 5))).toBe(true);
+    expect(find().layout.rotation).toBe(5);
+
+    expect(store.getState().dispatch(alignElement(id, 'left'))).toBe(true);
+    expect(find().layout.x).toBe(0);
+
+    store.getState().undo();
+    expect(find().layout.x).not.toBe(0);
+  });
+
+  it('stores a mobile move in the mobile breakpoint only', () => {
+    const { store, photos } = setup('wedding-01');
+    const id = photos()[1].id;
+    const desktop = photos().find((p) => p.id === id)!.layout;
+    expect(store.getState().dispatch(moveElement(id, 30, 40, true))).toBe(true);
+    const after = photos().find((p) => p.id === id)!.layout;
+    expect(after.x).toBe(desktop.x);
+    expect(after.breakpoints?.mobile).toMatchObject({ x: 30, y: 40 });
+  });
+
+  it('still refuses to move a non-gallery element that is flagged unmovable', () => {
+    const { store, defaults } = setup('wedding-01');
+    const text = defaults.sections
+      .filter((s) => s.type !== 'gallery')
+      .flatMap((s) => s.elements)
+      .find((e) => e.kind === 'text' && !e.editable.move)!;
+    expect(store.getState().dispatch(moveElement(text.id, 1, 1))).toBe(false);
   });
 });

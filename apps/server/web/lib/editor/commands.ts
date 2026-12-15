@@ -849,6 +849,23 @@ export function addSection(
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
 /**
+ * Whether an element may be dragged, nudged, rotated or aligned. Photos in a gallery section can
+ * always be rearranged freely, whatever the template flags say.
+ */
+export function isElementMovable(
+  section: Pick<Section, 'type'> | null | undefined,
+  element: InvitationElement,
+): boolean {
+  return (
+    element.editable.move || (section?.type === 'gallery' && element.kind === 'image')
+  );
+}
+
+/** Refusal check shared by the move-like commands. */
+const movable = (m: InvitationMetadata, el: InvitationElement) =>
+  isElementMovable(findElement(m, el.id)?.section, el);
+
+/**
  * Updates the layout of an element. When `mobile` is true the change targets
  * `layout.breakpoints.mobile` (for the mobile device view).
  */
@@ -862,7 +879,7 @@ export function moveElement(
     coalesceKey: `move:${elementId}:${mobile ? 'm' : 'd'}`,
     run: (m, ctx) =>
       mapElement(m, elementId, (el) => {
-        if (!el.editable.move) return 'moveLocked';
+        if (!movable(m, el)) return 'moveLocked';
         const patch: Partial<LayoutBox> = { x, y };
         return applyLayoutPatch(el, patch, mobile, ctx.manifest);
       }),
@@ -904,7 +921,7 @@ export function rotateElement(
     coalesceKey: `rotate:${elementId}:${mobile ? 'm' : 'd'}`,
     run: (m, ctx) =>
       mapElement(m, elementId, (el) => {
-        if (!el.editable.move) return 'moveLocked';
+        if (!movable(m, el)) return 'moveLocked';
         return applyLayoutPatch(el, { rotation }, mobile, ctx.manifest);
       }),
   };
@@ -931,7 +948,7 @@ export function nudgeElement(
     coalesceKey: `nudge:${elementId}:${mobile ? 'm' : 'd'}`,
     run: (m, ctx) =>
       mapElement(m, elementId, (el) => {
-        if (!el.editable.move) return 'moveLocked';
+        if (!movable(m, el)) return 'moveLocked';
         const layout = resolveLayoutForDevice(el.layout, mobile);
         return applyLayoutPatch(
           el,
@@ -954,7 +971,7 @@ export function alignElement(
   return {
     run: (m, ctx) =>
       mapElement(m, elementId, (el) => {
-        if (!el.editable.move) return 'moveLocked';
+        if (!movable(m, el)) return 'moveLocked';
         const layout = resolveLayoutForDevice(el.layout, mobile);
         let { x, y } = layout;
         switch (target) {

@@ -19,6 +19,7 @@ import {
   setElementZ,
   alignElement,
   copyDesktopToMobile,
+  isElementMovable,
   type AlignTarget,
 } from '@/lib/editor/commands';
 import { fontWeights } from '@/lib/fonts';
@@ -110,7 +111,13 @@ function SectionProps({ sectionId }: { sectionId: string }) {
 // Layout panel (position / size / rotation / z-order / align / mobile)
 // ---------------------------------------------------------------------------
 
-function LayoutPanel({ element }: { element: InvitationElement }) {
+function LayoutPanel({
+  element,
+  canMove,
+}: {
+  element: InvitationElement;
+  canMove: boolean;
+}) {
   const { s } = useEditorStrings();
   const api = useEditorApi();
   const device = useEditor((st) => st.device);
@@ -119,7 +126,6 @@ function LayoutPanel({ element }: { element: InvitationElement }) {
   const layout: LayoutBox = resolveLayout(element, isMobile);
   const manifest = useEditor((st) => st.manifest);
 
-  const canMove = element.editable.move;
   const canResize = element.editable.resize;
 
   const limits =
@@ -308,6 +314,10 @@ function ElementProps({ element }: { element: InvitationElement }) {
 
   const kindLabel = s.elementKinds[element.kind] ?? element.kind;
   const locked = !element.editable.text;
+  const canMove = useEditor((st) =>
+    isElementMovable(findElement(st.metadata, element.id)?.section, element),
+  );
+
   const isStyled = element.kind === 'text' || element.kind === 'button';
 
   return (
@@ -372,16 +382,13 @@ function ElementProps({ element }: { element: InvitationElement }) {
       )}
 
       {/* Layout panel for moveable / resizable elements */}
-      {(element.editable.move || element.editable.resize) && (
-        <LayoutPanel element={element} />
+      {(canMove || element.editable.resize) && (
+        <LayoutPanel element={element} canMove={canMove} />
       )}
 
-      {!isStyled &&
-        element.kind !== 'icon' &&
-        !element.editable.move &&
-        !element.editable.resize && (
-          <p className="text-sm text-gray-600 dark:text-gray-400">{s.otherElementHint}</p>
-        )}
+      {!isStyled && element.kind !== 'icon' && !canMove && !element.editable.resize && (
+        <p className="text-sm text-gray-600 dark:text-gray-400">{s.otherElementHint}</p>
+      )}
     </div>
   );
 }

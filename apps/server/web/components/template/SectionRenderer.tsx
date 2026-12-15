@@ -35,6 +35,7 @@ import { DividerElement } from './elements/DividerElement';
 import { IconElement } from './elements/IconElement';
 import { CountdownElement } from './elements/CountdownElement';
 import { DraggableElement } from '@/components/editor/DraggableElement';
+import { isElementMovable } from '@/lib/editor/commands';
 
 /** Props handed to a template's decorative overlay for one section. */
 export interface DecorOverlayProps {
@@ -252,8 +253,8 @@ export function SectionRenderer({
         const editing = isEdit && editingElementId === el.id;
 
         // In edit mode with a measured box, use DraggableElement for moveable elements.
-        const useDraggable =
-          isEdit && boxSize.w > 0 && (el.editable.move || el.editable.resize);
+        const canMove = isElementMovable(section, el);
+        const useDraggable = isEdit && boxSize.w > 0 && (canMove || el.editable.resize);
 
         if (useDraggable) {
           const siblingLayouts = section.elements
@@ -271,6 +272,7 @@ export function SectionRenderer({
             <DraggableElement
               key={el.id}
               element={el}
+              canMove={canMove}
               layout={layout}
               mobile={isMobile}
               sectionW={boxSize.w}
