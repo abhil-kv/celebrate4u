@@ -123,6 +123,12 @@ export interface DraggableElementProps {
   element: InvitationElement;
   /** Whether the element can be dragged, nudged and rotated. */
   canMove: boolean;
+  /** A text element being typed into: dragging and nudging are off so the caret works. */
+  editing?: boolean;
+  /** Accessible name, so the element stays a keyboard-reachable target. */
+  label?: string;
+  /** Text only: double-click / Enter on the selected element starts inline editing. */
+  onEdit?: () => void;
   /** Resolved layout for current device (may be mobile override). */
   layout: LayoutBox;
   mobile: boolean;
@@ -145,6 +151,9 @@ export interface DraggableElementProps {
 export function DraggableElement({
   element,
   canMove,
+  editing = false,
+  label,
+  onEdit,
   layout,
   mobile,
   sectionW,
@@ -196,7 +205,15 @@ export function DraggableElement({
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
-      if (!isSelected || !canMove) return;
+      // Keys typed into the inline editor (or any child control) are not nudges.
+      if (e.target !== e.currentTarget) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (isSelected && onEdit) onEdit();
+        else onSelect();
+        return;
+      }
+      if (!isSelected || !canMove || editing) return;
       const dirs: Record<string, [number, number]> = {
         ArrowLeft: [-1, 0],
         ArrowRight: [1, 0],
@@ -212,7 +229,18 @@ export function DraggableElement({
       const nextY = layout.y + dy * step;
       api.getState().dispatch(moveElement(element.id, nextX, nextY, mobile));
     },
-    [api, element.id, isSelected, canMove, layout.x, layout.y, mobile],
+    [
+      api,
+      element.id,
+      isSelected,
+      canMove,
+      editing,
+      onEdit,
+      onSelect,
+      layout.x,
+      layout.y,
+      mobile,
+    ],
   );
 
   // ---------------------------------------------------------------------------
@@ -272,7 +300,7 @@ export function DraggableElement({
       <Rnd
         size={{ width: w, height: h }}
         position={{ x, y }}
-        disableDragging={!canMove}
+        disableDragging={!canMove || editing}
         enableResizing={canResize ? undefined : false}
         minWidth={minW}
         minHeight={minH}
@@ -345,8 +373,17 @@ export function DraggableElement({
         {/* Inner div for rotation + keyboard handling */}
         <div
           ref={elementRef}
-          tabIndex={isSelected ? 0 : -1}
+          tabIndex={0}
+          {...(editing
+            ? {}
+            : { role: 'button', 'aria-label': label, 'aria-pressed': isSelected })}
+          data-element-wrapper={element.id}
           onKeyDown={handleKeyDown}
+          onDoubleClick={(e) => {
+            if (!onEdit) return;
+            e.stopPropagation();
+            onEdit();
+          }}
           style={{ width: '100%', height: '100%' }}
           className={`relative ${
             isSelected ? 'outline outline-2 outline-offset-1 outline-purple-500' : ''

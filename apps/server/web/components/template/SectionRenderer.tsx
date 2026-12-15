@@ -273,6 +273,9 @@ export function SectionRenderer({
               key={el.id}
               element={el}
               canMove={canMove}
+              editing={editing}
+              label={labelFor?.(el)}
+              onEdit={el.kind === 'text' ? () => onEditElement?.(el.id) : undefined}
               layout={layout}
               mobile={isMobile}
               sectionW={boxSize.w}

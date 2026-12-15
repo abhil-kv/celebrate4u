@@ -232,12 +232,73 @@ describe('moving gallery photos', () => {
     expect(after.breakpoints?.mobile).toMatchObject({ x: 30, y: 40 });
   });
 
-  it('still refuses to move a non-gallery element that is flagged unmovable', () => {
+  it('still refuses to move locked text and non-text elements flagged unmovable', () => {
+    const { store, defaults } = setup('wedding-01');
+    const all = defaults.sections
+      .filter((s) => s.type !== 'gallery')
+      .flatMap((s) => s.elements);
+    const locked = all.find((e) => e.kind === 'text' && !e.editable.text)!;
+    expect(store.getState().dispatch(moveElement(locked.id, 1, 1))).toBe(false);
+    const other = all.find((e) => e.kind !== 'text' && !e.editable.move)!;
+    expect(store.getState().dispatch(moveElement(other.id, 1, 1))).toBe(false);
+  });
+});
+
+describe('moving text', () => {
+  it('lets every editable text be dragged on every template, and keeps locked text fixed', () => {
+    for (const entry of listTemplates()) {
+      const defaults = entry.createDefaultMetadata('d');
+      for (const section of defaults.sections) {
+        for (const el of section.elements.filter((e) => e.kind === 'text')) {
+          expect(
+            isElementMovable(section, el),
+            `${entry.manifest.templateId}/${el.id}`,
+          ).toBe(el.editable.text || el.editable.move);
+        }
+      }
+    }
+  });
+
+  it('moves, nudges, rotates and aligns a text, per device, and can be undone', () => {
     const { store, defaults } = setup('wedding-01');
     const text = defaults.sections
-      .filter((s) => s.type !== 'gallery')
       .flatMap((s) => s.elements)
-      .find((e) => e.kind === 'text' && !e.editable.move)!;
-    expect(store.getState().dispatch(moveElement(text.id, 1, 1))).toBe(false);
+      .find((e) => e.kind === 'text' && e.editable.text && !e.editable.move)!;
+    const find = () =>
+      store
+        .getState()
+        .metadata.sections.flatMap((s) => s.elements)
+        .find((e) => e.id === text.id)!;
+    const before = find().layout;
+
+    expect(store.getState().dispatch(moveElement(text.id, 10, 20))).toBe(true);
+    expect(find().layout).toMatchObject({ x: 10, y: 20, w: before.w, h: before.h });
+    expect(store.getState().dispatch(nudgeElement(text.id, 1, 1))).toBe(true);
+    expect(find().layout).toMatchObject({ x: 11, y: 21 });
+    expect(store.getState().dispatch(rotateElement(text.id, 3))).toBe(true);
+    expect(find().layout.rotation).toBe(3);
+    expect(store.getState().dispatch(alignElement(text.id, 'left'))).toBe(true);
+    expect(find().layout.x).toBe(0);
+
+    expect(store.getState().dispatch(moveElement(text.id, 33, 44, true))).toBe(true);
+    expect(find().layout.x).toBe(0);
+    expect(find().layout.breakpoints?.mobile).toMatchObject({ x: 33, y: 44 });
+
+    store.getState().undo();
+    expect(find().layout.breakpoints?.mobile?.x).not.toBe(33);
+  });
+
+  it('keeps the text content and style when it is moved', () => {
+    const { store, defaults } = setup('wedding-01');
+    const text = defaults.sections
+      .flatMap((s) => s.elements)
+      .find((e) => e.kind === 'text' && e.editable.text)!;
+    store.getState().dispatch(moveElement(text.id, 5, 5));
+    const after = store
+      .getState()
+      .metadata.sections.flatMap((s) => s.elements)
+      .find((e) => e.id === text.id)!;
+    expect(after.text).toEqual(text.text);
+    expect(after.style).toEqual(text.style);
   });
 });
