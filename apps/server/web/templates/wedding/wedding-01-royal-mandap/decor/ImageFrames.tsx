@@ -1,14 +1,14 @@
 /**
- * ImageFrames — draws a double gold line around the photo slots (hero arch, couple circles,
- * gallery tiles). It reads each image element's resolved layout, so frames follow the photo when
- * the editor moves or resizes it. Frames never receive pointer events.
+ * ImageFrames — draws a double gold line around the photo slots (hero arch, couple circles).
+ * It reads each image element's resolved layout, so frames follow the photo when the editor
+ * moves or resizes it. Frames never receive pointer events. Gallery photos are not framed.
  */
 
 import React from 'react';
 import type { Section } from '@lets-celebrate/shared';
 import { resolveLayout } from '@/components/template/SectionRenderer';
 
-const FRAMED_SLOT = /^(hero\.couple|couple\.|gallery\.)/;
+const FRAMED_SLOT = /^(hero\.couple|couple\.)/;
 
 function radiusFor(shape: string): string | number {
   switch (shape) {

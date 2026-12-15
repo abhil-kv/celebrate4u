@@ -97,9 +97,8 @@ ${hot} [data-element-wrapper="w02-story-p${n}"], ${hot} [data-element-wrapper="w
 }
 
 /**
- * Gallery-wall mats: a white mat with a soft shadow behind every story photo (no border). Sized
- * from the photo's own box (8px mat at the sides and top, 26px at the bottom for the caption), in
- * container-width units so it scales with the section and follows a resized photo.
+ * Story hover behaviour: the photo and its caption scale together around the shared centre. There
+ * is no frame or mat drawn behind the photos.
  */
 function Story({ section, device }: DecorOverlayProps) {
   const mobile = device === 'mobile';
@@ -107,8 +106,6 @@ function Story({ section, device }: DecorOverlayProps) {
   const designH =
     design /
     (mobile ? (section.mobileAspectRatio ?? section.aspectRatio) : section.aspectRatio);
-  const cq = (px: number) => `${((px / design) * 100).toFixed(3)}cqw`;
-
   // Design-px rectangle of an element, from its layout percentages.
   const rect = (id: string) => {
     const el = section.elements.find((e) => e.id === id);
@@ -147,26 +144,6 @@ function Story({ section, device }: DecorOverlayProps) {
       }}
     >
       <style>{storyHoverCss(frames)}</style>
-      {photos.map((el) => {
-        const l = resolveLayout(el, mobile);
-        const n = el.id.replace('w02-story-p', '');
-        return (
-          <div
-            key={el.id}
-            data-story-mat={n}
-            style={{
-              position: 'absolute',
-              left: `calc(${l.x}% - ${cq(8)})`,
-              top: `calc(${l.y}% - ${cq(8)})`,
-              width: `calc(${l.w}% + ${cq(16)})`,
-              height: `calc(${l.h}% + ${cq(34)})`,
-              background: '#FFFFFF',
-              boxShadow: '0 10px 24px rgba(31,51,40,0.14)',
-              transformOrigin: '50% 50%',
-            }}
-          />
-        );
-      })}
     </div>
   );
 }

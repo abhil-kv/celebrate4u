@@ -18,6 +18,7 @@ import type {
   Theme,
 } from '@lets-celebrate/shared';
 import { nearestWeight } from '../fonts';
+import { GALLERY_LAYOUTS, galleryTopReserve, placeGalleryLayout } from './galleryLayouts';
 import { propagateBindings, reverseBindings } from './bindings';
 import { isHexColor, normHex } from './color';
 import { PALETTE_KEYS } from './palettes';
@@ -318,6 +319,177 @@ export function reorderGalleryImages(
         ...m,
         sections: m.sections.map((s) =>
           s.id === sectionId ? { ...s, elements: nextElements } : s,
+        ),
+      });
+    },
+  };
+}
+
+const GALLERY_SLOT = /^gallery\.(\d+)$/;
+
+const isEmptyFrame = (el: InvitationElement) =>
+  !el.image || el.image.assetId.startsWith('placeholder-');
+
+/**
+ * Rearranges a gallery section into one of the gallery-wall layouts. Photos keep their order and
+ * fill the frames one by one. When the layout has fewer frames, the surplus photos (empty frames
+ * first) are removed; when it has more, empty frames are added. Text in the section keeps its
+ * on-screen size and distance from the top, because the section height changes with the layout.
+ */
+export function setGalleryLayout(sectionId: string, layoutId: string): Command {
+  return {
+    run: (m, ctx) => {
+      const layout = GALLERY_LAYOUTS.find((l) => l.id === layoutId);
+      const section = findSection(m, sectionId);
+      if (!layout || !section || section.type !== 'gallery') return fail('notFound');
+      const spec = ctx.manifest.sections.find((s) => s.type === 'gallery');
+      if (section.locked || spec?.locked) return fail('locked');
+
+      const photos = section.elements.filter((e) => e.kind === 'image');
+      if (photos.some((e) => e.slot && spec?.lockedSlots.includes(e.slot))) {
+        return fail('locked');
+      }
+
+      // Which photos stay: drop empty frames from the end first, then the last photos.
+      const kept = [...photos];
+      while (kept.length > layout.frames.length) {
+        const emptyAt = kept.map(isEmptyFrame).lastIndexOf(true);
+        kept.splice(emptyAt >= 0 ? emptyAt : kept.length - 1, 1);
+      }
+
+      // Frames the layout has and the section lacks start empty.
+      const usedIds = new Set(section.elements.map((e) => e.id));
+      const usedSlots = new Set(kept.map((e) => e.slot));
+      const useSlots = photos.some((e) => GALLERY_SLOT.test(e.slot ?? ''));
+      const model = photos[0];
+      const added: InvitationElement[] = [];
+      let idN = 1;
+      let slotN = 1;
+      while (kept.length + added.length < layout.frames.length) {
+        let id: string;
+        do id = `${section.id.slice(0, 40)}-new-${idN++}`;
+        while (usedIds.has(id));
+        usedIds.add(id);
+        let slot: string | undefined;
+        if (useSlots) {
+          while (usedSlots.has(`gallery.${slotN}`)) slotN++;
+          slot = `gallery.${slotN}`;
+          usedSlots.add(slot);
+        }
+        added.push({
+          id,
+          ...(slot ? { slot } : {}),
+          kind: 'image',
+          image: {
+            assetId: `placeholder-${id.slice(0, 40)}`,
+            url: '/samples/placeholder.png',
+            naturalWidth: 800,
+            naturalHeight: 800,
+            fit: 'cover',
+            focalPoint: { x: 0.5, y: 0.5 },
+            shape: model?.image?.shape ?? 'rect',
+            alt: '',
+            orientation: 'square',
+          },
+          layout: { x: 0, y: 0, w: 10, h: 10, z: model?.layout.z ?? 1, rotation: 0 },
+          ...(model?.animation ? { animation: model.animation } : {}),
+          editable: { text: false, move: false, resize: true, delete: true },
+        });
+      }
+
+      // Section geometry. Without its own mobile ratio the section uses one box on every device.
+      const hasMobile = section.mobileAspectRatio !== undefined;
+      const desktop = placeGalleryLayout(layout, galleryTopReserve(section, false));
+      const mobile = hasMobile
+        ? placeGalleryLayout(layout, galleryTopReserve(section, true))
+        : desktop;
+      const oldMobileRatio = section.mobileAspectRatio ?? section.aspectRatio;
+      const deskScale = desktop.aspectRatio / section.aspectRatio;
+      const mobScale = mobile.aspectRatio / oldMobileRatio;
+
+      const keptSet = new Set(kept);
+      const stay = section.elements
+        .filter((e) => e.kind !== 'image' || keptSet.has(e))
+        .map((e): InvitationElement => {
+          if (e.kind === 'image') return e;
+          const mob = e.layout.breakpoints?.mobile;
+          return {
+            ...e,
+            layout: {
+              ...e.layout,
+              y: e.layout.y * deskScale,
+              h: e.layout.h * deskScale,
+              ...(mob
+                ? {
+                    breakpoints: {
+                      mobile: {
+                        ...mob,
+                        ...(mob.y !== undefined ? { y: mob.y * mobScale } : {}),
+                        ...(mob.h !== undefined ? { h: mob.h * mobScale } : {}),
+                      },
+                    },
+                  }
+                : {}),
+            },
+          };
+        });
+
+      let frame = 0;
+      const elements = [...stay, ...added].map((e): InvitationElement => {
+        if (e.kind !== 'image') return e;
+        const d = desktop.boxes[frame];
+        const mo = mobile.boxes[frame];
+        frame++;
+        return {
+          ...e,
+          layout: {
+            ...d,
+            z: e.layout.z,
+            rotation: 0,
+            ...(hasMobile ? { breakpoints: { mobile: mo } } : {}),
+          },
+        };
+      });
+
+      return ok({
+        ...m,
+        sections: m.sections.map((s) =>
+          s.id === sectionId
+            ? {
+                ...s,
+                aspectRatio: desktop.aspectRatio,
+                ...(hasMobile ? { mobileAspectRatio: mobile.aspectRatio } : {}),
+                elements,
+              }
+            : s,
+        ),
+      });
+    },
+  };
+}
+
+/** Deletes one photo (and its frame) from a gallery section. */
+export function deleteGalleryPhoto(elementId: string): Command {
+  return {
+    run: (m, ctx) => {
+      const found = findElement(m, elementId);
+      if (!found) return fail('notFound');
+      const { section, element } = found;
+      if (section.type !== 'gallery' || element.kind !== 'image') return fail('notFound');
+      const spec = ctx.manifest.sections.find((s) => s.type === 'gallery');
+      if (
+        section.locked ||
+        spec?.locked ||
+        (element.slot && spec?.lockedSlots.includes(element.slot))
+      ) {
+        return fail('locked');
+      }
+      return ok({
+        ...m,
+        sections: m.sections.map((s) =>
+          s === section
+            ? { ...s, elements: s.elements.filter((e) => e.id !== elementId) }
+            : s,
         ),
       });
     },

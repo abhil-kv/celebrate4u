@@ -46,6 +46,7 @@ import {
 import { sectionLabel } from './labels';
 import { ImageProperties } from './ImageProperties';
 import { GalleryUploader } from './GalleryUploader';
+import { GalleryLayoutPicker } from './GalleryLayoutPicker';
 
 export function SelectionPanel() {
   const { s } = useEditorStrings();
@@ -81,7 +82,8 @@ function SectionProps({ sectionId }: { sectionId: string }) {
       </div>
 
       {section.type === 'gallery' && (
-        <div className="border-b border-gray-200 pb-4 dark:border-gray-800">
+        <div className="space-y-6 border-b border-gray-200 pb-4 dark:border-gray-800">
+          <GalleryLayoutPicker sectionId={section.id} />
           <GalleryUploader sectionId={section.id} />
         </div>
       )}

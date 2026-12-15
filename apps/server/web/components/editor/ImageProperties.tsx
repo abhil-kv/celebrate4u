@@ -5,7 +5,12 @@
 import React, { useRef, useState } from 'react';
 import type { ImageContent, ImageShape, InvitationElement } from '@lets-celebrate/shared';
 import { useEditorApi, useEditor } from './EditorContext';
-import { setElementImage, removeElementImage } from '@/lib/editor/commands';
+import {
+  setElementImage,
+  removeElementImage,
+  deleteGalleryPhoto,
+  findElement,
+} from '@/lib/editor/commands';
 import { useAssetUpload } from '@/lib/upload/useAssetUpload';
 import { assetToImage } from '@/lib/upload/assetToImage';
 import { FocalPointPicker } from './FocalPointPicker';
@@ -36,6 +41,10 @@ const SHAPES: { id: ImageShape; label: string }[] = [
 export function ImageProperties({ element }: ImagePropertiesProps) {
   const editorApi = useEditorApi();
   const draftId = useEditor((st) => st.metadata.meta.draftId);
+  const gallerySectionId = useEditor((st) => {
+    const found = findElement(st.metadata, element.id);
+    return found?.section.type === 'gallery' ? found.section.id : null;
+  });
   const { upload } = useAssetUpload(draftId);
   const { toast } = useToast();
 
@@ -75,6 +84,14 @@ export function ImageProperties({ element }: ImagePropertiesProps) {
   const handleRemove = () => {
     editorApi.getState().dispatch(removeElementImage(element.id));
     toast('Image cleared', 'info');
+  };
+
+  const handleDelete = () => {
+    const state = editorApi.getState();
+    if (state.dispatch(deleteGalleryPhoto(element.id)) && gallerySectionId) {
+      state.selectSection(gallerySectionId);
+      toast('Photo deleted. Undo to restore.', 'info');
+    }
   };
 
   const filter = img?.filter ?? { brightness: 1, contrast: 1, grayscale: 0 };
@@ -117,6 +134,15 @@ export function ImageProperties({ element }: ImagePropertiesProps) {
               onClick={handleRemove}
             >
               Remove
+            </Button>
+          )}
+          {gallerySectionId && (
+            <Button
+              variant="secondary"
+              className="px-3 py-1.5 text-xs text-red-700 dark:text-red-400"
+              onClick={handleDelete}
+            >
+              Delete
             </Button>
           )}
         </div>

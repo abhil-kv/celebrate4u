@@ -18,7 +18,6 @@ import {
   type GalleryPhoto,
 } from '@/components/template/PhotoGallery';
 import { MarigoldGarland } from './MarigoldGarland';
-import { ImageFrames } from './ImageFrames';
 import { W01Scene } from './Motion';
 
 const GOLD = '#C9A227';
@@ -119,7 +118,6 @@ export function GalleryDecor({
     <>
       <span ref={anchorRef} aria-hidden="true" style={{ display: 'none' }} />
       <MarigoldGarland />
-      {!carousel && <ImageFrames section={section} device={device} />}
       <W01Scene section={sceneSection} device={device} />
       {carousel && (
         <div
