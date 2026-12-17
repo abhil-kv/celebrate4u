@@ -185,17 +185,42 @@ describe('deleteGalleryPhoto', () => {
   });
 });
 
-describe('moving gallery photos', () => {
-  it('lets every gallery photo be dragged on every template, even when flagged locked', () => {
+describe('moving photos', () => {
+  it('lets every image be dragged on every template, in any section', () => {
     for (const entry of listTemplates()) {
       const defaults = entry.createDefaultMetadata('d');
-      const gallery = defaults.sections.find((s) => s.type === 'gallery');
-      if (!gallery) continue;
-      for (const el of gallery.elements.filter((e) => e.kind === 'image')) {
+      for (const section of defaults.sections) {
+        for (const el of section.elements.filter((e) => e.kind === 'image')) {
+          expect(isElementMovable(el), `${entry.manifest.templateId}/${el.id}`).toBe(
+            true,
+          );
+        }
+      }
+    }
+  });
+
+  it('moves a hero photo and a locked text on every template, and undoes it', () => {
+    for (const entry of listTemplates()) {
+      const defaults = entry.createDefaultMetadata('d');
+      const store = createEditorStore({
+        metadata: defaults,
+        manifest: entry.manifest,
+        defaults,
+      });
+      const els = () => store.getState().metadata.sections.flatMap((s) => s.elements);
+      const targets = [
+        els().find((e) => e.kind === 'image' && !e.editable.move),
+        els().find((e) => e.kind === 'text' && !e.editable.text),
+      ].filter((e): e is NonNullable<typeof e> => !!e);
+      for (const t of targets) {
+        const before = els().find((e) => e.id === t.id)!.layout;
         expect(
-          isElementMovable(gallery, el),
-          `${entry.manifest.templateId}/${el.id}`,
+          store.getState().dispatch(moveElement(t.id, 7, 9)),
+          `${entry.manifest.templateId}/${t.id}`,
         ).toBe(true);
+        expect(els().find((e) => e.id === t.id)!.layout).toMatchObject({ x: 7, y: 9 });
+        store.getState().undo();
+        expect(els().find((e) => e.id === t.id)!.layout.x).toBe(before.x);
       }
     }
   });
@@ -232,28 +257,25 @@ describe('moving gallery photos', () => {
     expect(after.breakpoints?.mobile).toMatchObject({ x: 30, y: 40 });
   });
 
-  it('still refuses to move locked text and non-text elements flagged unmovable', () => {
+  it('still refuses to move other element kinds that are flagged unmovable', () => {
     const { store, defaults } = setup('wedding-01');
-    const all = defaults.sections
-      .filter((s) => s.type !== 'gallery')
-      .flatMap((s) => s.elements);
-    const locked = all.find((e) => e.kind === 'text' && !e.editable.text)!;
-    expect(store.getState().dispatch(moveElement(locked.id, 1, 1))).toBe(false);
-    const other = all.find((e) => e.kind !== 'text' && !e.editable.move)!;
+    const other = defaults.sections
+      .flatMap((s) => s.elements)
+      .find((e) => e.kind !== 'text' && e.kind !== 'image' && !e.editable.move)!;
+    expect(isElementMovable(other)).toBe(false);
     expect(store.getState().dispatch(moveElement(other.id, 1, 1))).toBe(false);
   });
 });
 
 describe('moving text', () => {
-  it('lets every editable text be dragged on every template, and keeps locked text fixed', () => {
+  it('lets every text be dragged on every template, including locked text', () => {
     for (const entry of listTemplates()) {
       const defaults = entry.createDefaultMetadata('d');
       for (const section of defaults.sections) {
         for (const el of section.elements.filter((e) => e.kind === 'text')) {
-          expect(
-            isElementMovable(section, el),
-            `${entry.manifest.templateId}/${el.id}`,
-          ).toBe(el.editable.text || el.editable.move);
+          expect(isElementMovable(el), `${entry.manifest.templateId}/${el.id}`).toBe(
+            true,
+          );
         }
       }
     }

@@ -92,40 +92,6 @@ function MandalaRings() {
   );
 }
 
-/** Neon octagon outline around the hero photo; the photo's lift glow rides with it. */
-function OctagonFrame() {
-  const { level } = useScene();
-  if (level === 'off') return null;
-  return (
-    <Follow id="w03-hero-couple">
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        style={{
-          position: 'absolute',
-          inset: '-7%',
-          width: '114%',
-          height: '114%',
-          overflow: 'visible',
-        }}
-        aria-hidden="true"
-      >
-        <polygon
-          points="30,0 70,0 100,30 100,70 70,100 30,100 0,70 0,30"
-          fill="none"
-          stroke="var(--t-primary)"
-          strokeWidth="1.6"
-          vectorEffect="non-scaling-stroke"
-          style={{
-            filter:
-              'drop-shadow(0 0 6px var(--t-primary)) drop-shadow(0 0 14px color-mix(in srgb, var(--t-primary) 60%, transparent))',
-          }}
-        />
-      </svg>
-    </Follow>
-  );
-}
-
 /** Vertical rail beside the timeline titles with a light pulse travelling along it. */
 function TimelineRail({ section }: { section: Section }) {
   const { mobile, level } = useScene();
@@ -256,7 +222,6 @@ export function W03Scene({ section, device }: DecorOverlayProps) {
       back={<Back section={section} />}
       front={
         <>
-          {hero && <OctagonFrame />}
           {section.type === 'schedule' && <TimelineRail section={section} />}
           <GlareAll />
           <ContactAll shapes={['circle']} />

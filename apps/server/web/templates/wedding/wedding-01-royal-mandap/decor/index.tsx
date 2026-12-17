@@ -9,7 +9,6 @@ import type { DecorOverlayProps } from '@/components/template/SectionRenderer';
 import { GoldBorderOverlay } from './GoldBorderOverlay';
 import { GoldDust } from './GoldDust';
 import { MarigoldGarland } from './MarigoldGarland';
-import { ImageFrames } from './ImageFrames';
 import { TimelineRail } from './TimelineRail';
 import { GalleryDecor } from './Gallery';
 import { W01Scene } from './Motion';
@@ -18,7 +17,6 @@ const Hero: ComponentType<DecorOverlayProps> = ({ section, device }) => (
   <>
     <GoldDust />
     <GoldBorderOverlay />
-    <ImageFrames section={section} device={device} />
     <W01Scene section={section} device={device} />
   </>
 );
@@ -26,7 +24,6 @@ const Hero: ComponentType<DecorOverlayProps> = ({ section, device }) => (
 const Framed: ComponentType<DecorOverlayProps> = ({ section, device }) => (
   <>
     <MarigoldGarland />
-    <ImageFrames section={section} device={device} />
     <W01Scene section={section} device={device} />
   </>
 );

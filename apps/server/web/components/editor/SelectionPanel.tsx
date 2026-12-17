@@ -314,9 +314,7 @@ function ElementProps({ element }: { element: InvitationElement }) {
 
   const kindLabel = s.elementKinds[element.kind] ?? element.kind;
   const locked = !element.editable.text;
-  const canMove = useEditor((st) =>
-    isElementMovable(findElement(st.metadata, element.id)?.section, element),
-  );
+  const canMove = isElementMovable(element);
 
   const isStyled = element.kind === 'text' || element.kind === 'button';
 

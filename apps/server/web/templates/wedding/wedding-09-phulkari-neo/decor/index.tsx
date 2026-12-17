@@ -25,7 +25,6 @@ import type { DecorOverlayProps } from '@/components/template/SectionRenderer';
 import {
   Baseline,
   ContactAll,
-  Follow,
   GlareAll,
   Layer,
   Particles,
@@ -114,38 +113,6 @@ function StitchedFrame() {
         </svg>
       </div>
     </div>
-  );
-}
-
-/** Diamond-cut stitched border around the hero photo; it rides with the photo's 3D movement. */
-function DiamondMask() {
-  const { level } = useScene();
-  if (level === 'off') return null;
-  return (
-    <Follow id="w09-hero-couple">
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        style={{
-          position: 'absolute',
-          inset: '-7%',
-          width: '114%',
-          height: '114%',
-          overflow: 'visible',
-        }}
-        aria-hidden="true"
-      >
-        <polygon
-          points="50,0 100,50 50,100 0,50"
-          fill="none"
-          stroke="var(--t-primary)"
-          strokeWidth="1.4"
-          strokeDasharray="4 3"
-          vectorEffect="non-scaling-stroke"
-          style={{ filter: 'drop-shadow(0 6px 8px rgba(0,0,0,.4))' }}
-        />
-      </svg>
-    </Follow>
   );
 }
 
@@ -240,7 +207,6 @@ export function W09Scene({ section, device }: DecorOverlayProps) {
       front={
         <>
           {hero && <StitchedFrame />}
-          {hero && <DiamondMask />}
           {section.id === 'w09-gallery' && <GallerySpotlight />}
           <GlareAll />
           <ContactAll shapes={['circle', 'rounded']} />

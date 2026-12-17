@@ -12,7 +12,7 @@
  *   - Scroll-reveal animation is applied to the section box via framer-motion.
  *
  * STEP 8 additions:
- *   - In edit mode, elements with editable.move or editable.resize are wrapped in
+ *   - In edit mode, images, texts and elements with editable.move or editable.resize are wrapped in
  *     DraggableElement (react-rnd) for drag/resize/rotate.
  *   - Snap guides rendered during drag via SnapGuides.
  *   - The section box is measured with a ResizeObserver so px ↔ % conversions work.
@@ -253,7 +253,7 @@ export function SectionRenderer({
         const editing = isEdit && editingElementId === el.id;
 
         // In edit mode with a measured box, use DraggableElement for moveable elements.
-        const canMove = isElementMovable(section, el);
+        const canMove = isElementMovable(el);
         const useDraggable = isEdit && boxSize.w > 0 && (canMove || el.editable.resize);
 
         if (useDraggable) {

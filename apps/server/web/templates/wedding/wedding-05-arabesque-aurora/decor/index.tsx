@@ -24,7 +24,6 @@ import {
   Baseline,
   Beams,
   ContactAll,
-  Follow,
   GlareAll,
   LatticeTile,
   Layer,
@@ -56,49 +55,6 @@ function LatticeDepth() {
         </Layer>
       ))}
     </>
-  );
-}
-
-/** Octagon frame lifted off the page around the hero photo. */
-function OctagonFrame() {
-  const { level } = useScene();
-  if (level === 'off') return null;
-  return (
-    <Follow id="w05-hero-couple">
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        style={{
-          position: 'absolute',
-          inset: '-6%',
-          width: '112%',
-          height: '112%',
-          overflow: 'visible',
-        }}
-        aria-hidden="true"
-      >
-        <polygon
-          points="29,0 71,0 100,29 100,71 71,100 29,100 0,71 0,29"
-          fill="none"
-          stroke="var(--t-primary)"
-          strokeWidth="1.8"
-          vectorEffect="non-scaling-stroke"
-          style={{
-            filter:
-              'drop-shadow(0 8px 10px rgba(0,0,0,.4)) drop-shadow(0 0 6px color-mix(in srgb, var(--t-primary) 55%, transparent))',
-          }}
-        />
-        <polygon
-          points="29,0 71,0 100,29 100,71 71,100 29,100 0,71 0,29"
-          fill="none"
-          stroke="var(--t-primary)"
-          strokeWidth=".8"
-          vectorEffect="non-scaling-stroke"
-          transform="translate(50 50) scale(.9) translate(-50 -50)"
-          opacity=".55"
-        />
-      </svg>
-    </Follow>
   );
 }
 
@@ -277,7 +233,6 @@ export function W05Scene({ section, device }: DecorOverlayProps) {
       }
       front={
         <>
-          {hero && <OctagonFrame />}
           {hero && <EmbossStar x={50} y={1.2} size={device === 'mobile' ? 8 : 5} />}
           <GlareAll holo />
           <ContactAll shapes={['circle']} />

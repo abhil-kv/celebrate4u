@@ -9,9 +9,11 @@
  * Supports focal point, crop percentage regions, filters, and live upload previews.
  */
 
-import React from 'react';
+import React, { useContext } from 'react';
 import type { InvitationElement } from '@lets-celebrate/shared';
 import { useUploadStore } from '@/lib/upload/uploadStore';
+import { PhotoFrameContext } from '../PhotoFrameContext';
+import { PhotoFrame } from './PhotoFrame';
 
 interface ImageElementProps {
   element: InvitationElement;
@@ -89,9 +91,12 @@ export function ImageElement({ element, mode, onSelect, isSelected }: ImageEleme
     return id ? s.items[id] : undefined;
   });
 
+  const frameFor = useContext(PhotoFrameContext);
+
   if (element.kind !== 'image' || !element.image) return null;
 
   const img = element.image;
+  const frame = frameFor?.(element) ?? null;
   const shapeStyle = getShapeStyle(img.shape ?? 'rect');
   const focalX = img.focalPoint?.x ?? 0.5;
   const focalY = img.focalPoint?.y ?? 0.5;
@@ -130,7 +135,7 @@ export function ImageElement({ element, mode, onSelect, isSelected }: ImageEleme
     }
   }
 
-  return (
+  const photo = (
     <div
       style={containerStyle}
       onClick={handleClick}
@@ -195,6 +200,15 @@ export function ImageElement({ element, mode, onSelect, isSelected }: ImageEleme
           </div>
         </div>
       )}
+    </div>
+  );
+
+  // The frame sits in the same box as the photo (outside its clip), on the photo's own edge.
+  if (!frame) return photo;
+  return (
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      {photo}
+      <PhotoFrame shape={img.shape ?? 'rect'} spec={frame} />
     </div>
   );
 }

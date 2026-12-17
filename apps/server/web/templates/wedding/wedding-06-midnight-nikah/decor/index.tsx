@@ -10,7 +10,7 @@
  *  - Glowing calligraphy stroke that draws and lifts off the surface behind the Latin name reveal.
  *  - Moonlight god-rays.
  *  - Lantern-node timeline for the Nikah events: each node pops forward in depth and lights up.
- *  - Pointed-arch (window) frames around arch photos, with glare.
+ *  - Glare on the photos (their frames are drawn by the photo element itself).
  *  - Gyro tilt on mobile through an opt-in "Enable motion" tap.
  *
  * Not allowed (§4): tilting or orbiting the crescent, and effects on the Bismillah or dua. The
@@ -31,7 +31,6 @@ import {
   ContactAll,
   DrawOn,
   EnableMotion,
-  Follow,
   Fog,
   GlareAll,
   Glow,
@@ -334,47 +333,6 @@ function LanternTimeline({ section }: { section: Section }) {
   );
 }
 
-/** Pointed-arch window outline around arch photos; it rides with the photo's 3D movement. */
-function ArchFrames({ section }: { section: Section }) {
-  const { level } = useScene();
-  if (level === 'off') return null;
-  const photos = section.elements.filter(
-    (e) => e.kind === 'image' && e.image?.shape === 'arch',
-  );
-  return (
-    <>
-      {photos.map((p) => (
-        <Follow key={p.id} id={p.id}>
-          <svg
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            style={{
-              position: 'absolute',
-              inset: '-5%',
-              width: '110%',
-              height: '110%',
-              overflow: 'visible',
-            }}
-            aria-hidden="true"
-          >
-            <path
-              d="M0 100 V42 C0 20 28 8 50 0 C72 8 100 20 100 42 V100 Z"
-              fill="none"
-              stroke="var(--t-secondary)"
-              strokeWidth="1.4"
-              vectorEffect="non-scaling-stroke"
-              style={{
-                filter:
-                  'drop-shadow(0 0 6px color-mix(in srgb, var(--t-secondary) 60%, transparent))',
-              }}
-            />
-          </svg>
-        </Follow>
-      ))}
-    </>
-  );
-}
-
 function cardsFor(section: Section): CardDef[] {
   if (section.id === 'w06-nikah') {
     return cardsBySlot(
@@ -417,7 +375,6 @@ export function W06Scene({ section, device }: DecorOverlayProps) {
           {hero && <HeroLanterns />}
           {section.id === 'w06-namereveal' && <CalligraphyStroke />}
           {section.id === 'w06-nikah' && <LanternTimeline section={section} />}
-          <ArchFrames section={section} />
           <GlareAll />
           <ContactAll shapes={['circle', 'arch']} />
           {hero && <EnableMotion x={50} y={97} />}
