@@ -12,15 +12,20 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 
 # ============================================================
-# Stage 2: Dependencies (build dependencies)
+# Stage 2: Dependencies
 # ============================================================
 FROM base AS dependencies
 
+# Disable Git hooks during Docker builds
+ENV HUSKY=0
+
+# Copy workspace manifests
 COPY package.json package-lock.json ./
 
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/server/package.json ./apps/server/
 
+# Install build dependencies
 RUN npm ci --workspace=apps/server --workspace=packages/shared
 
 
@@ -49,6 +54,9 @@ RUN npx next build web
 # ============================================================
 FROM base AS production-dependencies
 
+# Disable Husky during production dependency installation
+ENV HUSKY=0
+
 COPY package.json package-lock.json ./
 
 COPY packages/shared/package.json ./packages/shared/
@@ -71,7 +79,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 WORKDIR /app
 
-# Copy production dependencies
+# Copy production node_modules
 COPY --from=production-dependencies --chown=node:node \
     /app/node_modules ./node_modules
 
@@ -93,17 +101,16 @@ COPY --from=builder --chown=node:node \
 COPY --from=builder --chown=node:node \
     /app/apps/server/dist ./apps/server/dist
 
-# Next.js application
+# Next.js build output
 COPY --from=builder --chown=node:node \
     /app/apps/server/web/.next ./apps/server/web/.next
 
 COPY --from=builder --chown=node:node \
     /app/apps/server/web/public ./apps/server/web/public
 
-# Non-root execution
+# Non-root user
 USER node
 
-# Cloud Run default port
 EXPOSE 8080
 
 CMD ["node", "apps/server/dist/src/server.js"]
