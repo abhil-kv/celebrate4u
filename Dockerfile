@@ -1,72 +1,129 @@
-# ── Stage 1: Base dependencies ────────────────────────────────────────────────
-FROM registry.redhat.io/ubi9/nodejs-20-minimal:latest AS base
+
+# syntax=docker/dockerfile:1
+
+# ============================================================
+# Stage 1: Base
+# ============================================================
+FROM node:22-bookworm-slim AS base
 
 WORKDIR /app
 
-# Copy workspace manifests first for layer caching
+ENV NEXT_TELEMETRY_DISABLED=1
+
+
+# ============================================================
+# Stage 2: Dependencies (build dependencies)
+# ============================================================
+FROM base AS dependencies
+
 COPY package.json package-lock.json ./
+
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/server/package.json ./apps/server/
 
-# Install all dependencies (including devDependencies for build)
 RUN npm ci --workspace=apps/server --workspace=packages/shared
 
-# ── Stage 2: Builder ──────────────────────────────────────────────────────────
-FROM base AS builder
 
-# Copy source
+# ============================================================
+# Stage 3: Builder
+# ============================================================
+FROM dependencies AS builder
+
 COPY packages/ ./packages/
 COPY apps/server/ ./apps/server/
 
-# Build shared package first, then server + Next.js
+# Build shared workspace
 RUN npm run build --workspace=packages/shared
+
+# Build Express backend
+WORKDIR /app
+RUN npx tsc --project apps/server/tsconfig.server.json
+
+# Build Next.js frontend
 WORKDIR /app/apps/server
-RUN npx tsc --project tsconfig.server.json
 RUN npx next build web
 
-# ── Stage 3: Production runtime ──────────────────────────────────────────────
-FROM registry.redhat.io/ubi9/nodejs-20-minimal:latest AS production
+
+# ============================================================
+# Stage 4: Production dependencies
+# ============================================================
+FROM base AS production-dependencies
+
+COPY package.json package-lock.json ./
+
+COPY packages/shared/package.json ./packages/shared/
+COPY apps/server/package.json ./apps/server/
+
+# Install production dependencies only
+RUN npm ci --omit=dev \
+    --workspace=apps/server \
+    --workspace=packages/shared
+
+
+# ============================================================
+# Stage 5: Production runtime
+# ============================================================
+FROM base AS production
 
 ENV NODE_ENV=production
+ENV PORT=8080
+ENV NEXT_TELEMETRY_DISABLED=1
+
 WORKDIR /app
 
-# Create non-root user
-RUN useradd -m -u 1001 appuser
+# Copy production dependencies
+COPY --from=production-dependencies --chown=node:node \
+    /app/node_modules ./node_modules
 
-# Copy only what's needed to run
-COPY --from=builder --chown=appuser:appuser /app/package.json ./
-COPY --from=builder --chown=appuser:appuser /app/packages/shared/dist ./packages/shared/dist
-COPY --from=builder --chown=appuser:appuser /app/packages/shared/package.json ./packages/shared/
-COPY --from=builder --chown=appuser:appuser /app/apps/server/dist ./apps/server/dist
-COPY --from=builder --chown=appuser:appuser /app/apps/server/web/.next ./apps/server/web/.next
-COPY --from=builder --chown=appuser:appuser /app/apps/server/web/public ./apps/server/web/public
-COPY --from=builder --chown=appuser:appuser /app/apps/server/package.json ./apps/server/
+# Root package manifest
+COPY --from=builder --chown=node:node \
+    /app/package.json ./package.json
 
-# Production-only install
-COPY --from=builder /app/node_modules ./node_modules
+# Shared workspace
+COPY --from=builder --chown=node:node \
+    /app/packages/shared/package.json ./packages/shared/package.json
 
-USER 1001
+COPY --from=builder --chown=node:node \
+    /app/packages/shared/dist ./packages/shared/dist
 
-EXPOSE 3000
+# Express backend
+COPY --from=builder --chown=node:node \
+    /app/apps/server/package.json ./apps/server/package.json
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD curl -f http://localhost:3000/api/health || exit 1
+COPY --from=builder --chown=node:node \
+    /app/apps/server/dist ./apps/server/dist
+
+# Next.js application
+COPY --from=builder --chown=node:node \
+    /app/apps/server/web/.next ./apps/server/web/.next
+
+COPY --from=builder --chown=node:node \
+    /app/apps/server/web/public ./apps/server/web/public
+
+# Non-root execution
+USER node
+
+# Cloud Run default port
+EXPOSE 8080
 
 CMD ["node", "apps/server/dist/src/server.js"]
 
-# ── Stage 4: Development (used by docker-compose) ────────────────────────────
-FROM base AS development
+
+# ============================================================
+# Stage 6: Development
+# ============================================================
+FROM dependencies AS development
 
 ENV NODE_ENV=development
-WORKDIR /app
+ENV PORT=3000
 
 COPY packages/ ./packages/
 COPY apps/server/ ./apps/server/
 
 RUN npm run build --workspace=packages/shared
 
-EXPOSE 3000
+WORKDIR /app
 
-USER 1001
+EXPOSE 3000
 
 CMD ["npx", "tsx", "watch", "apps/server/src/server.ts"]
