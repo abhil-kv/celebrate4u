@@ -50,7 +50,28 @@ RUN npx next build web
 
 
 # ============================================================
-# Stage 4: Production dependencies
+# Stage 4: Development (only built when targeted explicitly,
+# e.g. docker-compose `target: development`)
+# ============================================================
+FROM dependencies AS development
+
+ENV NODE_ENV=development
+ENV PORT=3000
+
+COPY packages/ ./packages/
+COPY apps/server/ ./apps/server/
+
+RUN npm run build --workspace=packages/shared
+
+WORKDIR /app
+
+EXPOSE 3000
+
+CMD ["npx", "tsx", "watch", "apps/server/src/server.ts"]
+
+
+# ============================================================
+# Stage 5: Production dependencies
 # ============================================================
 FROM base AS production-dependencies
 
@@ -69,7 +90,7 @@ RUN npm ci --omit=dev \
 
 
 # ============================================================
-# Stage 5: Production runtime
+# Stage 6: Production runtime (default / last stage)
 # ============================================================
 FROM base AS production
 
@@ -114,23 +135,3 @@ USER node
 EXPOSE 8080
 
 CMD ["node", "apps/server/dist/src/server.js"]
-
-
-# ============================================================
-# Stage 6: Development
-# ============================================================
-FROM dependencies AS development
-
-ENV NODE_ENV=development
-ENV PORT=3000
-
-COPY packages/ ./packages/
-COPY apps/server/ ./apps/server/
-
-RUN npm run build --workspace=packages/shared
-
-WORKDIR /app
-
-EXPOSE 3000
-
-CMD ["npx", "tsx", "watch", "apps/server/src/server.ts"]
