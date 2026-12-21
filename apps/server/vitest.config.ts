@@ -20,7 +20,7 @@ export default defineConfig({
       HASH_SECRET: 'test_hash_secret_test_hash_secret_1234567890',
       MONGO_URI: 'mongodb://localhost:27017/test',
       S3_BUCKET: 'test-bucket',
-      CDN_BASE_URL: 'http://localhost:9000/test-bucket',
+      CDN_BASE_URL: 'https://cdn.example.com/test-bucket',
       APP_BASE_URL: 'http://localhost:3000',
     },
   },

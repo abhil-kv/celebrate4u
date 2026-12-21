@@ -1,6 +1,6 @@
 # STEP 9: Image Upload to S3 (Presigned URLs) + Image Editing
 
-Complete implementation guide: what you configure (AWS/MinIO), backend (Express + TS + Mongoose + sharp), frontend (Next.js + Zustand), editor integration, cleanup, tests and troubleshooting.
+Complete implementation guide: what you configure (AWS S3), backend (Express + TS + Mongoose + sharp), frontend (Next.js + Zustand), editor integration, cleanup, tests and troubleshooting.
 
 > Assumes Steps 1 to 8 are done: Express hosts Next, `requireAuth` sets `req.user.id`, a `Draft` model exists, the Zustand editor store has a command/undo system, and a frontend `api` helper (fetch with cookies + CSRF) exists from Step 3. Adapt names if yours differ.
 
@@ -37,51 +37,21 @@ Key decisions:
 
 ## 1. WHAT YOU NEED TO SET UP (your side)
 
-### 1.1 Local development with MinIO (recommended first)
+### 1.1 Storage backend
 
-Add to `docker-compose.yml`:
+The app talks to real AWS S3 in every environment (there is no local S3 emulator). Use a dedicated dev bucket for local work and a separate prod bucket; set the values in `apps/server/.env` (gitignored).
 
-```yaml
-services:
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
-    ports: ["9000:9000", "9001:9001"]
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
-      # allow browser PUT from the app origin
-      MINIO_API_CORS_ALLOW_ORIGIN: "http://localhost:3000"
-    volumes: [minio_data:/data]
-
-  minio-init:
-    image: minio/mc:latest
-    depends_on: [minio]
-    entrypoint: >
-      /bin/sh -c "
-      until mc alias set local http://minio:9000 minioadmin minioadmin; do sleep 1; done;
-      mc mb -p local/invitations-dev;
-      mc anonymous set download local/invitations-dev/assets;
-      mc ilm rule add --expire-days 1 --prefix tmp/ local/invitations-dev;
-      exit 0;
-      "
-volumes:
-  minio_data:
-```
-
-Local `.env`:
+Local/dev `.env`:
 ```
 AWS_REGION=us-east-1
-S3_BUCKET=invitations-dev
-S3_ENDPOINT=http://minio:9000            # used by Node inside docker (use http://localhost:9000 if Node runs on host)
-S3_PUBLIC_ENDPOINT=http://localhost:9000 # what the BROWSER can reach (embedded in presigned URLs)
-AWS_ACCESS_KEY_ID=minioadmin
-AWS_SECRET_ACCESS_KEY=minioadmin
-CDN_BASE_URL=http://localhost:9000/invitations-dev
+S3_BUCKET=<your-dev-bucket>
+AWS_ACCESS_KEY_ID=<dev IAM user key>
+AWS_SECRET_ACCESS_KEY=<dev IAM user secret>
+CDN_BASE_URL=https://<your-dev-bucket>.s3.us-east-1.amazonaws.com
 ```
-`mc anonymous set download .../assets` makes only `assets/*` publicly readable (so `tmp/` stays private).
+Only `assets/*` should be publicly readable (so `tmp/` stays private); see 1.2 below.
 
-### 1.2 AWS setup (staging/production)
+### 1.2 AWS setup (dev/staging/production)
 
 Pick the region closest to your guests (e.g. `ap-south-1` Mumbai for India). Replace names below.
 
@@ -196,8 +166,6 @@ The presigned URL inherits these permissions, so the signer needs `PutObject` on
 |---|---|---|
 | `AWS_REGION` | `ap-south-1` | |
 | `S3_BUCKET` | `invitations-prod-xxxx` | |
-| `S3_ENDPOINT` | *(empty on AWS)* | MinIO internal URL in dev |
-| `S3_PUBLIC_ENDPOINT` | *(empty on AWS)* | MinIO browser-reachable URL in dev |
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | | empty in prod if using an IAM role |
 | `CDN_BASE_URL` | `https://cdn.yourdomain.com` | no trailing slash |
 | `UPLOAD_MAX_IMAGE_MB` | `10` | |
@@ -211,7 +179,7 @@ The presigned URL inherits these permissions, so the signer needs `PutObject` on
 **Helmet CSP** (otherwise the browser blocks the PUT and the image display):
 ```ts
 // server.ts
-const s3Origin = new URL(env.S3_PUBLIC_ENDPOINT || `https://${env.S3_BUCKET}.s3.${env.AWS_REGION}.amazonaws.com`).origin;
+const s3Origin = new URL(`https://${env.S3_BUCKET}.s3.${env.AWS_REGION}.amazonaws.com`).origin;
 const cdnOrigin = new URL(env.CDN_BASE_URL).origin;
 
 helmet.contentSecurityPolicy({
@@ -272,7 +240,7 @@ export const extFromMime = (m: string) =>
   ({ "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a" } as Record<string, string>)[m] ?? "bin";
 ```
 
-### 2.4 `lib/s3.ts` (two clients, see note)
+### 2.4 `lib/s3.ts`
 ```ts
 import { S3Client } from "@aws-sdk/client-s3";
 import { env } from "../env";
@@ -282,29 +250,19 @@ const credentials =
     ? { accessKeyId: env.AWS_ACCESS_KEY_ID, secretAccessKey: env.AWS_SECRET_ACCESS_KEY }
     : undefined; // falls back to the default chain (IAM role) in production
 
-const common = {
+// One client for server-side operations (Head/Get/Put/Delete) and for signing presigned URLs.
+export const s3 = new S3Client({
   region: env.AWS_REGION,
   credentials,
-  forcePathStyle: !!env.S3_ENDPOINT, // MinIO needs path-style
   // Newer SDK versions add CRC32 checksum params to presigned URLs, which breaks
-  // browser PUTs and MinIO. Only compute checksums when an operation requires it.
-  requestChecksumCalculation: "WHEN_REQUIRED" as const,
-  responseChecksumValidation: "WHEN_REQUIRED" as const,
-};
-
-// Server-side operations (Head/Get/Put/Delete): can use the internal docker hostname.
-export const s3 = new S3Client({ ...common, endpoint: env.S3_ENDPOINT || undefined });
-
-// Used ONLY to sign URLs the browser will call: the host must be reachable from the browser.
-export const s3Signer = new S3Client({
-  ...common,
-  endpoint: env.S3_PUBLIC_ENDPOINT || env.S3_ENDPOINT || undefined,
+  // browser PUTs. Only compute checksums when an operation requires it.
+  requestChecksumCalculation: "WHEN_REQUIRED",
+  responseChecksumValidation: "WHEN_REQUIRED",
 });
 
 export const Bucket = env.S3_BUCKET;
 export const cdnUrl = (key: string) => `${env.CDN_BASE_URL}/${key}`;
 ```
-> Why two clients: in Docker, Node reaches MinIO at `http://minio:9000` but the browser must use `http://localhost:9000`. The signed host must match the host the browser calls. On AWS both are the same (leave both endpoint vars empty).
 
 ### 2.5 `models/Asset.ts`
 ```ts
@@ -443,7 +401,7 @@ import { requireAuth } from "../middleware/requireAuth";
 import { validate } from "../middleware/validate";
 import { HttpError } from "../lib/errors";
 import { env } from "../env";
-import { s3, s3Signer, Bucket, cdnUrl } from "../lib/s3";
+import { s3, Bucket, cdnUrl } from "../lib/s3";
 import { Asset } from "../models/Asset";
 import { Draft } from "../models/Draft";
 import {
@@ -508,7 +466,7 @@ router.post("/presign", presignLimiter, validate(PresignBody), async (req, res, 
     });
 
     const uploadUrl = await getSignedUrl(
-      s3Signer,
+      s3,
       new PutObjectCommand({ Bucket, Key: rawKey, ContentType: mimeType, ContentLength: size }),
       { expiresIn: env.PRESIGN_TTL_SECONDS, signableHeaders: new Set(["content-type", "content-length"]) }
     );
@@ -1178,7 +1136,7 @@ In the Theme panel add a file input accepting `audio/mpeg, audio/mp4`; call `upl
 
 **Frontend:** unit tests for `prepareImage` (rejects tiny, converts HEIC mock), `cropStyle` math, `assetToImage` keeps alt/shape on replace.
 
-**Playwright e2e:** log in, open a draft, upload `fixtures/photo.jpg` to the hero slot → progress shows → image renders from the CDN/MinIO URL → refresh (still there) → replace → undo restores the previous image → set alt text → crop → reorder gallery.
+**Playwright e2e:** log in, open a draft, upload `fixtures/photo.jpg` to the hero slot → progress shows → image renders from the CDN URL → refresh (still there) → replace → undo restores the previous image → set alt text → crop → reorder gallery.
 
 **Manual check of S3 wiring (before building the UI):**
 ```bash
@@ -1192,7 +1150,7 @@ curl -i -X PUT "<uploadUrl>" -H "Content-Type: image/jpeg" --data-binary @photo.
 ---
 
 ## 6. SECURITY CHECKLIST
-- [ ] Bucket private; only `assets/*` readable (OAC/CloudFront, or MinIO anonymous download for dev); `tmp/*` never public.
+- [ ] Bucket private; only `assets/*` readable (OAC/CloudFront, or a public-read policy scoped to `assets/*` for dev/staging); `tmp/*` never public.
 - [ ] Presigned URL: 5-minute expiry, signed `Content-Type` and `Content-Length`, unguessable UUID key, scoped to the user's `tmp/` prefix.
 - [ ] Server re-checks size and **magic bytes** at confirm; SVG and animated formats are not accepted (XSS risk); pixel-count limit prevents decompression bombs.
 - [ ] EXIF (including GPS location) stripped by the sharp re-encode.
@@ -1205,10 +1163,9 @@ curl -i -X PUT "<uploadUrl>" -H "Content-Type: image/jpeg" --data-binary @photo.
 
 | Symptom | Cause / fix |
 |---|---|
-| Browser console: CORS error on PUT | Bucket CORS missing your exact origin (scheme + host + port) or `PUT` not allowed; for MinIO set `MINIO_API_CORS_ALLOW_ORIGIN`. |
+| Browser console: CORS error on PUT | Bucket CORS missing your exact origin (scheme + host + port) or `PUT` not allowed. |
 | `403 SignatureDoesNotMatch` | `Content-Type` sent differs from the one signed (compression changed the type? presign using the **prepared** file's type/size); proxy modifying headers; clock skew on the server. |
-| Upload works on AWS but fails on MinIO (or URL has `x-amz-checksum-crc32`) | Missing `requestChecksumCalculation: "WHEN_REQUIRED"` on the S3 client (see 2.4). |
-| Presigned URL host is `minio:9000` and the browser can't reach it | Set `S3_PUBLIC_ENDPOINT=http://localhost:9000` (signer client) while keeping `S3_ENDPOINT` internal. |
+| Upload fails (or presigned URL has `x-amz-checksum-crc32`) | Missing `requestChecksumCalculation: "WHEN_REQUIRED"` on the S3 client (see 2.4). |
 | `AccessDenied` on confirm | IAM policy missing `GetObject`/`PutObject`/`DeleteObject` on the bucket, or wrong bucket name/region. |
 | Uploaded fine, but image 403 on CDN | OAC bucket policy `Resource` must be `.../assets/*` and the distribution ARN must match; check CloudFront behavior path `assets/*`. |
 | Image blocked, console says CSP | Add CDN to `img-src` and S3 to `connect-src`; add `blob:` for local preview. |
@@ -1218,7 +1175,7 @@ curl -i -X PUT "<uploadUrl>" -H "Content-Type: image/jpeg" --data-binary @photo.
 
 ## 8. ACCEPTANCE CRITERIA
 - [ ] Dropping or picking an image shows a local preview instantly with a progress bar, then swaps to the CDN image.
-- [ ] The file lands in S3/MinIO under `assets/<user>/<draft>/<assetId>.webp` plus `_thumb.webp`; the `tmp/` raw object is removed.
+- [ ] The file lands in S3 under `assets/<user>/<draft>/<assetId>.webp` plus `_thumb.webp`; the `tmp/` raw object is removed.
 - [ ] Element `image` metadata contains assetId, s3Key, url, thumbUrl, naturalWidth/Height, orientation, focalPoint, crop, shape, alt, filter.
 - [ ] HEIC, large (10 MB) and portrait phone photos work; invalid, oversize, tiny or fake-extension files give clear errors.
 - [ ] Replace, remove, undo/redo, focal point, crop, shape masks, filters and alt text all work and are undoable.
@@ -1240,9 +1197,9 @@ Content-Type and Content-Length, 5 min TTL); POST /api/uploads/confirm (HeadObje
 magic-byte verification with file-type, sharp: auto-rotate, strip EXIF, WebP full <=2400px + 480px
 thumb, orientation, dominant colour, write to assets/<userId>/<draftId>/, delete raw, idempotent);
 GET /api/uploads?draftId=; DELETE /api/uploads/:assetId (409 if published). S3 client with
-checksum WHEN_REQUIRED and a separate public-endpoint signer for MinIO. Daily cleanup job for
+checksum WHEN_REQUIRED. Daily cleanup job for
 pending/failed and unreferenced assets. Helpers collectAssetIds() and promoteAssets() for Step 11.
-Helmet CSP updates. MinIO docker-compose with bucket init, CORS and lifecycle rule.
+Helmet CSP updates. AWS bucket CORS and lifecycle rule.
 
 Frontend: client validation, HEIC->JPEG, compression, instant blob preview, XHR upload with
 progress, retry with backoff, abort; transient upload store (never persisted); ImageDropZone,
@@ -1251,5 +1208,5 @@ ImageProperties panel, GalleryUploader (multi-upload + sortable), MediaLibrary, 
 upload; undoable store actions; never put blob/base64 in metadata.
 
 Add tests (Supertest, unit, Playwright) and verify the acceptance criteria in section 8.
-List what I must configure in AWS/MinIO at the end.
+List what I must configure in AWS at the end.
 ```

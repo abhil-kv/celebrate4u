@@ -59,7 +59,7 @@ website from it, and sends it to the browser.
 - The UI must be SERVED FROM the Node backend (Express hosts Next.js as a custom server,
   one Node process for both pages and API).
 - Database: MongoDB (Mongoose)
-- Storage: AWS S3 with presigned uploads (MinIO locally), optional CloudFront
+- Storage: AWS S3 with presigned uploads, optional CloudFront
 - Auth: email + password (bcrypt) with JWT in HTTP-only cookies
 - Shared Zod schemas and TS types in one shared package used by both frontend and backend
 - Editor libs: Zustand (state), @dnd-kit (section ordering), react-rnd (free image/text
@@ -113,8 +113,8 @@ Tasks:
 3. Add: helmet, cors (allow-list), compression, cookie-parser, express-rate-limit, pino logger with
    request IDs, a centralised error handler, and GET /api/health.
 4. Validate environment variables at boot with Zod (PORT, MONGO_URI, JWT_SECRET, HASH_SECRET,
-   AWS_REGION, S3_BUCKET, S3_ENDPOINT, CDN_BASE_URL, APP_BASE_URL). Provide .env.example.
-5. docker-compose.yml with: app, MongoDB, MinIO (local S3). Multi-stage Dockerfile.
+   AWS_REGION, S3_BUCKET, CDN_BASE_URL, APP_BASE_URL). Provide .env.example.
+5. docker-compose.yml with: app, MongoDB. Multi-stage Dockerfile.
 6. ESLint, Prettier, Husky pre-commit, and npm scripts: dev, build, start, lint, test.
 7. Create a placeholder Next home page and confirm both http://localhost:PORT/ (UI) and
    http://localhost:PORT/api/health (API) work from the same process.
@@ -419,7 +419,7 @@ Backend:
    - HeadObject to verify, then process with `sharp`: strip EXIF, auto-rotate, convert to WebP,
      create a thumbnail, read dimensions; save the Asset and return the CDN `url` and `thumbUrl`.
 4. DELETE /api/uploads/:assetId (ownership check).
-5. S3/MinIO setup: private bucket, CORS for the app domain, CloudFront origin access in production
+5. S3 setup: private bucket, CORS for the app domain, CloudFront origin access in production
    notes, lifecycle rule deleting orphaned draft assets after 30 days.
 
 Frontend:
@@ -435,7 +435,7 @@ Frontend:
 9. Gallery sections: multi-image upload, reorder images by drag and drop.
 10. Optional background music upload with a size limit.
 
-Acceptance: uploading an image shows immediately, ends up in S3/MinIO, is served via the CDN URL,
+Acceptance: uploading an image shows immediately, ends up in S3, is served via the CDN URL,
 and all its properties are in the metadata. Failed uploads are recoverable.
 ```
 

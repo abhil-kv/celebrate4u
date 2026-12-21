@@ -24,12 +24,6 @@ const envSchema = z.object({
 
   S3_BUCKET: z.string().min(1, 'S3_BUCKET is required'),
 
-  // S3_ENDPOINT is optional in production (uses AWS), required for local MinIO
-  S3_ENDPOINT: z.string().url().optional(),
-
-  // S3_PUBLIC_ENDPOINT is what browser calls for presigned PUTs (e.g. http://localhost:9000)
-  S3_PUBLIC_ENDPOINT: z.string().url().optional(),
-
   AWS_ACCESS_KEY_ID: z.string().optional(),
   AWS_SECRET_ACCESS_KEY: z.string().optional(),
 

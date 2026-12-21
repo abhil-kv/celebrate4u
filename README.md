@@ -39,7 +39,7 @@ to do this.
 ├── packages/
 │   └── shared/             Zod schemas, TS types, constants
 │                           used by both server and web
-├── docker-compose.yml      app + MongoDB + MinIO
+├── docker-compose.yml      app + MongoDB
 ├── Dockerfile              multi-stage (dev / builder / production)
 └── .env.example
 ```
@@ -51,7 +51,7 @@ to do this.
 ### Prerequisites
 
 - **Node.js ≥ 20** and **npm ≥ 10**
-- **Docker + Docker Compose** (for MongoDB and MinIO)
+- **Docker + Docker Compose** (for MongoDB)
 
 ### 1. Clone and install
 
@@ -65,7 +65,7 @@ npm install
 
 ```bash
 cp .env.example apps/server/.env
-# Edit apps/server/.env — at minimum update JWT_SECRET and HASH_SECRET
+# Edit apps/server/.env — set JWT_SECRET, HASH_SECRET, and the AWS S3 values (S3_BUCKET, AWS_REGION, keys, CDN_BASE_URL)
 # with long random strings (see comments in .env.example)
 ```
 
@@ -79,10 +79,8 @@ cp .env.example apps/server/.env
 ### 3. Start backing services
 
 ```bash
-docker-compose up -d mongo minio minio-init
+docker-compose up -d mongo
 ```
-
-MinIO admin console → http://localhost:9001 (user: `minioadmin` / `minioadmin`)
 
 ### 4. Start the dev server
 
@@ -145,7 +143,7 @@ npm run lint
 | Step 6        | Event selection page, template gallery with live previews  |
 | Step 7        | Editor shell (Zustand, dnd-kit, text editing, theme panel) |
 | Step 8        | Section reorder, element drag/resize, snapping             |
-| Step 9        | S3/MinIO presigned upload, sharp processing                |
+| Step 9        | S3 presigned upload, sharp processing                |
 | Step 10       | localStorage autosave, server debounced sync               |
 | Step 11       | Preview, submit, hash URL generation                       |
 | Step 12       | Public invitation page (SSR from hash)                     |
@@ -172,7 +170,7 @@ npm run lint
 | UI               | Next.js 14 (App Router) + TypeScript + Tailwind CSS    |
 | Server           | Node.js + Express + TypeScript                         |
 | Database         | MongoDB (Mongoose)                                     |
-| Storage          | AWS S3 / MinIO + CloudFront                            |
+| Storage          | AWS S3 + CloudFront                            |
 | Auth             | Email + bcrypt, Google OAuth, JWT in HTTP-only cookies |
 | Editor state     | Zustand                                                |
 | Server state     | React Query                                            |

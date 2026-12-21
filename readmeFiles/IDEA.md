@@ -382,7 +382,7 @@ hash = base62( HMAC_SHA256(SERVER_SECRET,
 - Code-split the editor (it is heavy); keep the public page lightweight (no editor code).
 - Use `next/image` (or CDN transforms) with the S3 and CloudFront domains whitelisted.
 - Unit tests: metadata schema, migrations, hash generator, layout math (percent ↔ px), sanitiser. Integration tests: the API with Supertest. E2E (Playwright): register → pick Wedding → pick template → edit text → upload image → reorder → submit → open the public URL → verify content.
-- Docker multi-stage build, `docker-compose` for local (app + Mongo + MinIO as a local S3 stand-in), a GitHub Actions CI pipeline (lint, test, build).
+- Docker multi-stage build, `docker-compose` for local (app + Mongo), a GitHub Actions CI pipeline (lint, test, build).
 - A `README` with setup, env variables, architecture diagram and a "how to add a new template" guide.
 
 ---
@@ -407,7 +407,7 @@ hash = base62( HMAC_SHA256(SERVER_SECRET,
 
 **Phase 0: Foundation**
 
-1. Scaffold the monorepo (`apps/server`, `packages/shared`), TypeScript, ESLint, Prettier, Docker Compose (Mongo + MinIO).
+1. Scaffold the monorepo (`apps/server`, `packages/shared`), TypeScript, ESLint, Prettier, Docker Compose (Mongo).
 2. Set up the Express server with the Next.js custom-server integration; verify one Node process serves both the API and the pages.
 3. Environment config, logging, error handling, health route.
 
@@ -419,7 +419,7 @@ hash = base62( HMAC_SHA256(SERVER_SECRET,
 
 **Phase 4: Drafts & editor core** 10. Draft CRUD API; create a draft from the gallery selection. 11. Editor shell (panels, canvas, device switch), Zustand store, command history (undo/redo). 12. Inline text editing and the text properties panel. 13. Section panel: reorder (dnd-kit), show/hide, add/delete/duplicate. 14. Theme panel and event-data panel with bound fields.
 
-**Phase 5: Images** 15. S3/MinIO setup, the presign, confirm and delete endpoints, and `sharp` processing. 16. Client upload component (compression, progress, retry), image element behaviours (move, resize, rotate, focal point, crop, masks, layers), snapping guides.
+**Phase 5: Images** 15. S3 setup, the presign, confirm and delete endpoints, and `sharp` processing. 16. Client upload component (compression, progress, retry), image element behaviours (move, resize, rotate, focal point, crop, masks, layers), snapping guides.
 
 **Phase 6: Persistence** 17. LocalStorage autosave with versioning, the server debounced sync, conflict resolution, the offline indicator, multi-tab safety.
 

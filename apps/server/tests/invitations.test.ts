@@ -277,18 +277,18 @@ describe('asset URL allow-list', () => {
     expect(findDisallowedUrls(withImage('/samples/wedding/a.jpg'))).toEqual([]);
     expect(
       findDisallowedUrls(
-        withImage('http://localhost:9000/test-bucket/assets/u/d/a.webp'),
+        withImage('https://cdn.example.com/test-bucket/assets/u/d/a.webp'),
       ),
     ).toEqual([]);
   });
 
   it.each([
     'https://evil.example.com/x.png',
-    'http://localhost:9000/other-bucket/x.png',
-    'http://localhost:9000/test-bucket/../secret',
+    'https://cdn.example.com/other-bucket/x.png',
+    'https://cdn.example.com/test-bucket/../secret',
     '/etc/passwd',
     '/samples/../secret.png',
-    'http://localhost:9000.evil.com/test-bucket/x.png',
+    'https://cdn.example.com.evil.com/test-bucket/x.png',
   ])('rejects %s', (url) => {
     expect(findDisallowedUrls(withImage(url))).toHaveLength(1);
   });
@@ -536,7 +536,7 @@ describe('POST /api/invitations', () => {
       if (img?.image) {
         img.image.assetId = 'asset_not_mine';
         img.image.url =
-          'http://localhost:9000/test-bucket/assets/x/y/asset_not_mine.webp';
+          'https://cdn.example.com/test-bucket/assets/x/y/asset_not_mine.webp';
       }
       await saveDraft(s, draftId, withAsset);
       const res = await publish(s, draftId);
@@ -595,7 +595,7 @@ describe('asset promotion', () => {
     const img = withAsset.sections.flatMap((x) => x.elements).find((e) => e.image);
     if (img?.image) {
       img.image.assetId = 'asset_mine';
-      img.image.url = 'http://localhost:9000/test-bucket/assets/u/d/asset_mine.webp';
+      img.image.url = 'https://cdn.example.com/test-bucket/assets/u/d/asset_mine.webp';
     }
     await saveDraft(s, draftId, withAsset);
     await Asset.create({
@@ -727,7 +727,7 @@ describe('DELETE /api/invitations/:id', () => {
     const img = withAsset.sections.flatMap((x) => x.elements).find((e) => e.image);
     if (img?.image) {
       img.image.assetId = 'asset_del';
-      img.image.url = 'http://localhost:9000/test-bucket/assets/u/d/asset_del.webp';
+      img.image.url = 'https://cdn.example.com/test-bucket/assets/u/d/asset_del.webp';
     }
     await saveDraft(s, draftId, withAsset);
     await Asset.create({

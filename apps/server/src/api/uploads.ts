@@ -18,7 +18,7 @@ import { validateBody } from '../middleware/validate.js';
 import { asyncHandler } from '../lib/asyncHandler.js';
 import { httpError } from '../lib/httpError.js';
 import { env } from '../lib/env.js';
-import { s3, s3Signer, Bucket, cdnUrl } from '../lib/s3.js';
+import { s3, Bucket, cdnUrl } from '../lib/s3.js';
 import { Asset } from '../models/Asset.js';
 import { Draft } from '../models/Draft.js';
 import {
@@ -135,7 +135,7 @@ export function createUploadsRouter(): Router {
       });
 
       const uploadUrl = await getSignedUrl(
-        s3Signer,
+        s3,
         new PutObjectCommand({
           Bucket,
           Key: rawKey,
