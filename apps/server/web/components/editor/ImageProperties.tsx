@@ -12,6 +12,7 @@ import {
   findElement,
 } from '@/lib/editor/commands';
 import { useAssetUpload } from '@/lib/upload/useAssetUpload';
+import { useUploadStore } from '@/lib/upload/uploadStore';
 import { assetToImage } from '@/lib/upload/assetToImage';
 import { FocalPointPicker } from './FocalPointPicker';
 import { CropDialog } from './CropDialog';
@@ -77,6 +78,9 @@ export function ImageProperties({ element }: ImagePropertiesProps) {
     } catch (err: unknown) {
       toast((err as Error)?.message || 'Failed to upload image', 'error');
     } finally {
+      // Clear the pending-upload overlay (the hook leaves a finished upload in the store).
+      const uploadId = useUploadStore.getState().byElement[element.id];
+      if (uploadId) useUploadStore.getState().remove(uploadId);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
