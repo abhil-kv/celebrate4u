@@ -13,7 +13,8 @@ import {
 
 import { createApp } from '../src/app.js';
 import { User } from '../src/models/User.js';
-import { RefreshSession } from '../src/models/RefreshSession.js';
+import { Session } from '../src/models/Session.js';
+import { signedInAgent as signIn } from './helpers/auth.js';
 import { Draft } from '../src/models/Draft.js';
 import { Asset } from '../src/models/Asset.js';
 import { s3 } from '../src/lib/s3.js';
@@ -24,20 +25,8 @@ let mongod: MongoMemoryServer;
 let app: Express;
 
 async function signedInAgent(email: string) {
-  const agent = request.agent(app);
-  const health = await agent.get('/api/health');
-  const cookie = (health.headers['set-cookie'] as unknown as string[]).find((c) =>
-    c.startsWith('csrf_token='),
-  ) as string;
-  const token = decodeURIComponent(cookie.split(';')[0].split('=')[1]);
-  const res = await agent.post('/api/auth/register').set('x-csrf-token', token).send({
-    name: 'Asha',
-    email,
-    password: 'Passw0rd!OK',
-    confirmPassword: 'Passw0rd!OK',
-  });
-  expect(res.status).toBe(201);
-  return { agent, token, user: res.body.user };
+  const s = await signIn(app, email);
+  return { ...s, user: { id: s.userId } };
 }
 
 async function createDraft(s: Awaited<ReturnType<typeof signedInAgent>>) {
@@ -52,7 +41,7 @@ async function createDraft(s: Awaited<ReturnType<typeof signedInAgent>>) {
 beforeAll(async () => {
   mongod = await MongoMemoryServer.create();
   await mongoose.connect(mongod.getUri());
-  await Promise.all([User.init(), RefreshSession.init(), Draft.init(), Asset.init()]);
+  await Promise.all([User.init(), Session.init(), Draft.init(), Asset.init()]);
   app = createApp({ dev: false, auth: { authRateLimitMax: 1000 } });
 });
 
@@ -65,7 +54,7 @@ beforeEach(async () => {
   vi.restoreAllMocks();
   await Promise.all([
     User.deleteMany({}),
-    RefreshSession.deleteMany({}),
+    Session.deleteMany({}),
     Draft.deleteMany({}),
     Asset.deleteMany({}),
   ]);

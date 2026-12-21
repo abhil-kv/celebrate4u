@@ -65,12 +65,13 @@ npm install
 
 ```bash
 cp .env.example apps/server/.env
-# Edit apps/server/.env — set JWT_SECRET, HASH_SECRET, and the AWS S3 values (S3_BUCKET, AWS_REGION, keys, CDN_BASE_URL)
+# Edit apps/server/.env — set HASH_SECRET, the Brevo values (BREVO_API_KEY, BREVO_SENDER_EMAIL),
+# and the AWS S3 values (S3_BUCKET, AWS_REGION, keys, CDN_BASE_URL)
 # with long random strings (see comments in .env.example)
 ```
 
-> **Security note:** `JWT_SECRET` and `HASH_SECRET` must each be at least 32
-> characters of random entropy. Generate them with:
+> **Security note:** `HASH_SECRET` must be at least 32 characters of random entropy.
+> Generate it with:
 >
 > ```bash
 > node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
@@ -97,18 +98,34 @@ Both are served by the **same process** on port 3000:
 
 ### 5. Authentication
 
-| URL / endpoint                                          | Purpose                                   |
-| ------------------------------------------------------- | ----------------------------------------- |
-| `/register`, `/login`                                   | Sign up / log in pages                    |
-| `/dashboard`, `/create`, `/editor/*`                    | Protected; redirect to `/login?returnTo=` |
-| `POST /api/auth/register \| login \| refresh \| logout` | Auth API                                  |
-| `GET /api/me`                                           | Current user                              |
+Email-verified registration with database-backed sessions (design: `readmeFiles/mail_validation.md`).
 
-- Access (15 min) and refresh (7 d) JWTs live in HTTP-only, SameSite=Lax cookies (`Secure` in production).
-- Refresh tokens are rotated on every use and stored in MongoDB; reusing an old one revokes the session family.
+| Page                                                    | Purpose                                     |
+| ------------------------------------------------------- | ------------------------------------------- |
+| `/register`, `/registration-email-sent`                 | Enter email → "check your inbox" (+ resend) |
+| `/auth/verify#token=…`, `/set-password`                 | Verify the emailed link → choose a password |
+| `/login`, `/forgot-password`, `/reset-password#token=…` | Log in / password recovery                  |
+| `/dashboard`, `/create`, `/editor/*`                    | Protected; redirect to `/login?returnTo=`   |
+
+| Endpoint (`/api/v1/auth/…`)                | Auth    | Purpose                                |
+| ------------------------------------------ | ------- | -------------------------------------- |
+| `POST /register`                           | Public  | Start registration, email the link     |
+| `POST /verify-email`                       | Public  | Consume link token → completion token  |
+| `POST /complete-registration`              | Public  | Set password, create account + session |
+| `POST /resend-verification`                | Public  | Re-send the verification email         |
+| `POST /login`                              | Public  | Log in                                 |
+| `POST /logout`                             | Cookie  | Delete the session                     |
+| `GET /me`                                  | Session | Current user (401 when signed out)     |
+| `POST /forgot-password`, `/reset-password` | Public  | Password recovery                      |
+
+- No account exists until the email is verified **and** a password is set. Emails go out through the Brevo REST API (`apps/server/src/services/email`).
+- Verification / completion / reset tokens are 256-bit random, stored only as SHA-256 hashes, single-use (atomic consume), and expire after 10 minutes.
+- Passwords: Argon2id, 12–128 characters. Login errors are generic; register / resend / forgot-password responses never reveal whether an email is registered.
+- The session cookie (`lc_session`, 7 days, HttpOnly, SameSite=Lax, `Secure` in production) holds a random token; MongoDB stores only its hash, so logout and password reset revoke sessions server-side.
 - State-changing `/api` requests need the `x-csrf-token` header to match the `csrf_token` cookie (double-submit).
-- Auth routes are rate limited (20 attempts / 15 min / IP). Passwords: bcrypt cost 12.
-- Google OAuth is not part of this step (the Step 3 prompt covers email + password only).
+- Rate limits per 15 minutes: register 5/IP, login 5 failed/IP and 5 failed/account, verify 10/IP, resend 3/email, forgot-password 3/email, reset 5/IP. Counters are process-local; use a shared store (e.g. Redis) when running several instances.
+- Before going live, verify the Brevo sending domain (SPF, DKIM, DMARC). `APP_BASE_URL` must be the public HTTPS origin, because it is used to build the emailed links.
+- Google OAuth is not part of this step.
 
 ### 6. Lint
 
@@ -137,13 +154,13 @@ npm run lint
 | ------------- | ---------------------------------------------------------- |
 | **Step 1** ✅ | Monorepo scaffold, Express + Next custom server            |
 | Step 2        | Shared Zod schemas, event-type registry, metadata schema   |
-| **Step 3** ✅ | Auth (register/login/logout/refresh, JWT cookies, CSRF)    |
+| **Step 3** ✅ | Auth (email verification, Argon2id, DB sessions, CSRF)     |
 | Step 4        | Template engine, Wedding templates × 2                     |
 | Step 5        | Remaining 14 event × 2 templates                           |
 | Step 6        | Event selection page, template gallery with live previews  |
 | Step 7        | Editor shell (Zustand, dnd-kit, text editing, theme panel) |
 | Step 8        | Section reorder, element drag/resize, snapping             |
-| Step 9        | S3 presigned upload, sharp processing                |
+| Step 9        | S3 presigned upload, sharp processing                      |
 | Step 10       | localStorage autosave, server debounced sync               |
 | Step 11       | Preview, submit, hash URL generation                       |
 | Step 12       | Public invitation page (SSR from hash)                     |
@@ -165,16 +182,16 @@ npm run lint
 
 ## Tech stack
 
-| Layer            | Choice                                                 |
-| ---------------- | ------------------------------------------------------ |
-| UI               | Next.js 14 (App Router) + TypeScript + Tailwind CSS    |
-| Server           | Node.js + Express + TypeScript                         |
-| Database         | MongoDB (Mongoose)                                     |
-| Storage          | AWS S3 + CloudFront                            |
-| Auth             | Email + bcrypt, Google OAuth, JWT in HTTP-only cookies |
-| Editor state     | Zustand                                                |
-| Server state     | React Query                                            |
-| Drag & drop      | @dnd-kit (sections), react-rnd (elements)              |
-| Validation       | Zod (shared between frontend and backend)              |
-| Image processing | sharp (server-side)                                    |
-| Tests            | Vitest, React Testing Library, Supertest, Playwright   |
+| Layer            | Choice                                                                        |
+| ---------------- | ----------------------------------------------------------------------------- |
+| UI               | Next.js 14 (App Router) + TypeScript + Tailwind CSS                           |
+| Server           | Node.js + Express + TypeScript                                                |
+| Database         | MongoDB (Mongoose)                                                            |
+| Storage          | AWS S3 + CloudFront                                                           |
+| Auth             | Email verification (Brevo), Argon2id, DB-backed sessions in HTTP-only cookies |
+| Editor state     | Zustand                                                                       |
+| Server state     | React Query                                                                   |
+| Drag & drop      | @dnd-kit (sections), react-rnd (elements)                                     |
+| Validation       | Zod (shared between frontend and backend)                                     |
+| Image processing | sharp (server-side)                                                           |
+| Tests            | Vitest, React Testing Library, Supertest, Playwright                          |

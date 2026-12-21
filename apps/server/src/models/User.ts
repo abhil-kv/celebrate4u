@@ -3,11 +3,17 @@
 import { Schema, model, type HydratedDocument } from 'mongoose';
 import { PLANS, type Plan, type PublicUser } from '@lets-celebrate/shared';
 
+export const USER_STATUSES = ['active', 'disabled'] as const;
+export type UserStatus = (typeof USER_STATUSES)[number];
+
 export interface IUser {
   email: string;
   passwordHash: string;
   name: string;
   plan: Plan;
+  status: UserStatus;
+  isEmailVerified: boolean;
+  emailVerifiedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -18,6 +24,9 @@ const userSchema = new Schema<IUser>(
     passwordHash: { type: String, required: true, select: false },
     name: { type: String, required: true, trim: true },
     plan: { type: String, enum: PLANS, default: 'free', required: true },
+    status: { type: String, enum: USER_STATUSES, default: 'active', required: true },
+    isEmailVerified: { type: Boolean, default: false, required: true },
+    emailVerifiedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

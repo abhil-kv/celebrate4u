@@ -1,12 +1,11 @@
 // apps/server/src/middleware/requireAuth.ts
-// Verifies the access-token cookie and attaches `req.user`.
+// Validates the session cookie against MongoDB and attaches `req.user`.
 
 import type { NextFunction, Request, Response } from 'express';
-import { isValidObjectId } from 'mongoose';
-import { ACCESS_COOKIE } from '../lib/cookies.js';
+import { SESSION_COOKIE } from '../lib/cookies.js';
 import { httpError } from '../lib/httpError.js';
-import { verifyAccessToken } from '../lib/tokens.js';
-import { User, type UserDoc } from '../models/User.js';
+import { resolveSession } from '../services/session.service.js';
+import type { UserDoc } from '../models/User.js';
 
 declare module 'express-serve-static-core' {
   interface Request {
@@ -20,12 +19,7 @@ export async function requireAuth(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const token = req.cookies?.[ACCESS_COOKIE];
-    const claims = typeof token === 'string' ? verifyAccessToken(token) : null;
-    if (!claims || !isValidObjectId(claims.sub)) {
-      return next(httpError(401, 'Authentication required', 'UNAUTHENTICATED'));
-    }
-    const user = await User.findById(claims.sub);
+    const user = await resolveSession(req.cookies?.[SESSION_COOKIE]);
     if (!user) {
       return next(httpError(401, 'Authentication required', 'UNAUTHENTICATED'));
     }

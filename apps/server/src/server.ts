@@ -10,7 +10,7 @@ import next from 'next';
 
 import { env } from './lib/env.js';
 import { logger } from './lib/logger.js';
-import { connectDb } from './lib/db.js';
+import { connectDb, ensureAuthIndexes } from './lib/db.js';
 import { createApp } from './app.js';
 import { scheduleAssetCleanup } from './jobs/cleanupAssets.js';
 
@@ -18,6 +18,8 @@ async function bootstrap() {
   const dev = env.NODE_ENV !== 'production';
 
   await connectDb(env.MONGO_URI);
+  // Unique + TTL indexes must exist before any authentication traffic is accepted.
+  await ensureAuthIndexes();
   scheduleAssetCleanup();
 
   // ── Next.js ──────────────────────────────────────────────────────────────

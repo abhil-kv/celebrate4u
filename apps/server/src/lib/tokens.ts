@@ -1,59 +1,19 @@
 // apps/server/src/lib/tokens.ts
-// JWT helpers. Access and refresh tokens carry a `typ` claim so one cannot be
-// used in place of the other. Algorithms are pinned to HS256.
+// Opaque random tokens (email verification, registration completion, password reset and
+// session cookies). Only the SHA-256 hash is ever stored; the raw value is shown once.
 
-import jwt from 'jsonwebtoken';
-import { randomUUID } from 'crypto';
-import { env } from './env.js';
+import { createHash, randomBytes } from 'node:crypto';
 
-export const ACCESS_TTL_SECONDS = 15 * 60;
-export const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60;
-
-const ISSUER = 'lets-celebrate';
-const AUDIENCE = 'lets-celebrate-web';
-
-interface TokenClaims {
-  typ: 'access' | 'refresh';
-  sub: string;
-  jti?: string;
+/** 256 bits of cryptographically secure randomness, hex encoded. */
+export function generateSecureToken(): string {
+  return randomBytes(32).toString('hex');
 }
 
-export function signAccessToken(userId: string): string {
-  return jwt.sign({ typ: 'access' }, env.JWT_SECRET, {
-    algorithm: 'HS256',
-    subject: userId,
-    issuer: ISSUER,
-    audience: AUDIENCE,
-    expiresIn: ACCESS_TTL_SECONDS,
-  });
+export function hashToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
 }
 
-export function signRefreshToken(userId: string): { token: string; jti: string } {
-  const jti = randomUUID();
-  const token = jwt.sign({ typ: 'refresh' }, env.JWT_SECRET, {
-    algorithm: 'HS256',
-    subject: userId,
-    issuer: ISSUER,
-    audience: AUDIENCE,
-    expiresIn: REFRESH_TTL_SECONDS,
-    jwtid: jti,
-  });
-  return { token, jti };
+/** Expiry timestamps are always computed on the server, never supplied by the client. */
+export function minutesFromNow(minutes: number): Date {
+  return new Date(Date.now() + minutes * 60_000);
 }
-
-function verify(token: string, typ: TokenClaims['typ']): TokenClaims | null {
-  try {
-    const payload = jwt.verify(token, env.JWT_SECRET, {
-      algorithms: ['HS256'],
-      issuer: ISSUER,
-      audience: AUDIENCE,
-    });
-    if (typeof payload === 'string' || payload.typ !== typ || !payload.sub) return null;
-    return { typ, sub: payload.sub, jti: payload.jti };
-  } catch {
-    return null;
-  }
-}
-
-export const verifyAccessToken = (token: string) => verify(token, 'access');
-export const verifyRefreshToken = (token: string) => verify(token, 'refresh');

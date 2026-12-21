@@ -1,26 +1,48 @@
 import { describe, expect, it } from 'vitest';
-import { emailSchema, loginSchema, passwordSchema, registerSchema } from '../src';
+import {
+  completeRegistrationSchema,
+  emailSchema,
+  forgotPasswordSchema,
+  loginSchema,
+  passwordSchema,
+  registerSchema,
+  resendVerificationSchema,
+  resetPasswordSchema,
+  verifyEmailSchema,
+} from '../src';
 
-const valid = {
-  name: 'Asha',
-  email: 'asha@example.com',
-  password: 'Passw0rd!',
-  confirmPassword: 'Passw0rd!',
-};
+const strong = 'Passw0rd!Passw0rd';
 
 describe('registerSchema', () => {
-  it('normalises email and trims name', () => {
-    const r = registerSchema.parse({
-      ...valid,
-      name: '  Asha ',
-      email: ' Asha@Example.COM ',
-    });
-    expect(r.email).toBe('asha@example.com');
-    expect(r.name).toBe('Asha');
+  it('normalises the email', () => {
+    expect(registerSchema.parse({ email: ' Asha@Example.COM ' }).email).toBe(
+      'asha@example.com',
+    );
+  });
+
+  it('only accepts an email (no password at this stage) and rejects unknown keys', () => {
+    expect(registerSchema.safeParse({}).success).toBe(false);
+    expect(registerSchema.safeParse({ email: 'a@b.co', password: strong }).success).toBe(
+      false,
+    );
+    expect(registerSchema.safeParse({ email: 'a@b.co', plan: 'premium' }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe('completeRegistrationSchema', () => {
+  const valid = { registrationToken: 'abc', password: strong, confirmPassword: strong };
+
+  it('accepts a matching strong password', () => {
+    expect(completeRegistrationSchema.safeParse(valid).success).toBe(true);
   });
 
   it('requires confirmPassword to match password', () => {
-    const r = registerSchema.safeParse({ ...valid, confirmPassword: 'Passw0rd?' });
+    const r = completeRegistrationSchema.safeParse({
+      ...valid,
+      confirmPassword: 'x' + strong,
+    });
     expect(r.success).toBe(false);
     if (!r.success) {
       expect(r.error.issues[0]).toMatchObject({
@@ -30,29 +52,57 @@ describe('registerSchema', () => {
     }
   });
 
-  it('requires confirmPassword to be present', () => {
-    const rest: Partial<typeof valid> = { ...valid };
-    delete rest.confirmPassword;
-    expect(registerSchema.safeParse(rest).success).toBe(false);
+  it('requires the token and rejects unknown keys', () => {
+    expect(
+      completeRegistrationSchema.safeParse({ password: strong, confirmPassword: strong })
+        .success,
+    ).toBe(false);
+    expect(
+      completeRegistrationSchema.safeParse({ ...valid, plan: 'premium' }).success,
+    ).toBe(false);
   });
+});
 
-  it('rejects unknown keys', () => {
-    expect(registerSchema.safeParse({ ...valid, plan: 'premium' }).success).toBe(false);
+describe('verify / resend / forgot / reset schemas', () => {
+  it('require their fields', () => {
+    expect(verifyEmailSchema.safeParse({ token: 'abc' }).success).toBe(true);
+    expect(verifyEmailSchema.safeParse({ token: '' }).success).toBe(false);
+    expect(verifyEmailSchema.safeParse({}).success).toBe(false);
+    expect(resendVerificationSchema.safeParse({ email: 'a@b.co' }).success).toBe(true);
+    expect(forgotPasswordSchema.safeParse({ email: 'nope' }).success).toBe(false);
+    expect(
+      resetPasswordSchema.safeParse({
+        token: 't',
+        password: strong,
+        confirmPassword: strong,
+      }).success,
+    ).toBe(true);
+    expect(
+      resetPasswordSchema.safeParse({
+        token: 't',
+        password: strong,
+        confirmPassword: 'no',
+      }).success,
+    ).toBe(false);
   });
 });
 
 describe('passwordSchema', () => {
   it('accepts a strong password', () => {
-    expect(passwordSchema.safeParse('Passw0rd!').success).toBe(true);
+    expect(passwordSchema.safeParse(strong).success).toBe(true);
+  });
+
+  it('allows passwords longer than the old bcrypt 72-byte limit', () => {
+    expect(passwordSchema.safeParse('Aa1!' + 'a'.repeat(100)).success).toBe(true);
   });
 
   it.each([
-    ['too short', 'Pw0rd!a', 'at least 8'],
-    ['no capital letter', 'passw0rd!', 'capital letter'],
-    ['no number', 'Password!', 'number'],
-    ['no special character', 'Passw0rdd', 'special character'],
-    ['only letters/digits/space', 'Passw0rd d', 'special character'],
-    ['too long', 'Aa1!' + 'a'.repeat(70), 'at most 72'],
+    ['too short', 'Pw0rd!aaaaa', 'at least 12'],
+    ['no capital letter', 'passw0rd!passw0rd', 'capital letter'],
+    ['no number', 'Password!Password', 'number'],
+    ['no special character', 'Passw0rdPassw0rd', 'special character'],
+    ['only letters/digits/space', 'Passw0rd Passw0rd', 'special character'],
+    ['too long', 'Aa1!' + 'a'.repeat(130), 'at most 128'],
   ])('rejects: %s', (_label, password, fragment) => {
     const r = passwordSchema.safeParse(password);
     expect(r.success).toBe(false);

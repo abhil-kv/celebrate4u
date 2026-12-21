@@ -7,33 +7,21 @@ import { validateMetadata, type InvitationMetadata } from '@lets-celebrate/share
 
 import { createApp } from '../src/app.js';
 import { User } from '../src/models/User.js';
-import { RefreshSession } from '../src/models/RefreshSession.js';
+import { Session } from '../src/models/Session.js';
+import { signedInAgent as signIn } from './helpers/auth.js';
 import { Draft } from '../src/models/Draft.js';
 
 let mongod: MongoMemoryServer;
 let app: Express;
 
-async function signedInAgent(email: string) {
-  const agent = request.agent(app);
-  const health = await agent.get('/api/health');
-  const cookie = (health.headers['set-cookie'] as unknown as string[]).find((c) =>
-    c.startsWith('csrf_token='),
-  ) as string;
-  const token = decodeURIComponent(cookie.split(';')[0].split('=')[1]);
-  const res = await agent.post('/api/auth/register').set('x-csrf-token', token).send({
-    name: 'Asha',
-    email,
-    password: 'Passw0rd!OK',
-    confirmPassword: 'Passw0rd!OK',
-  });
-  expect(res.status).toBe(201);
-  return { agent, token };
+function signedInAgent(email: string) {
+  return signIn(app, email);
 }
 
 beforeAll(async () => {
   mongod = await MongoMemoryServer.create();
   await mongoose.connect(mongod.getUri());
-  await Promise.all([User.init(), RefreshSession.init(), Draft.init()]);
+  await Promise.all([User.init(), Session.init(), Draft.init()]);
   app = createApp({ dev: false, auth: { authRateLimitMax: 1000 } });
 });
 
@@ -43,11 +31,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await Promise.all([
-    User.deleteMany({}),
-    RefreshSession.deleteMany({}),
-    Draft.deleteMany({}),
-  ]);
+  await Promise.all([User.deleteMany({}), Session.deleteMany({}), Draft.deleteMany({})]);
 });
 
 describe('GET /api/event-types', () => {

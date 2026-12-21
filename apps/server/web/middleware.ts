@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { SESSION_COOKIE_NAME } from '@lets-celebrate/shared';
 
-// Optimistic route guard. It only checks that a session cookie exists (JWTs cannot be
-// verified with the Node-only library on the edge runtime). The API enforces real
-// authentication, and pages re-check via `useMe`.
+// Optimistic route guard. It only checks that the session cookie exists (the session lives
+// in MongoDB, which the edge runtime cannot query). The API enforces real authentication,
+// and pages re-check via `useMe`.
 export function middleware(req: NextRequest) {
-  const hasSession = req.cookies.has('access_token') || req.cookies.has('refresh_token');
+  const hasSession = req.cookies.has(SESSION_COOKIE_NAME);
   if (hasSession) return NextResponse.next();
 
   const url = req.nextUrl.clone();

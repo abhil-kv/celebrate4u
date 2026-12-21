@@ -6,9 +6,12 @@ import { z } from 'zod';
 export const PLANS = ['free', 'premium'] as const;
 export type Plan = (typeof PLANS)[number];
 
-/** bcrypt only uses the first 72 bytes, so cap the length to avoid silent truncation. */
-export const PASSWORD_MIN_LENGTH = 8;
-export const PASSWORD_MAX_LENGTH = 72;
+/** Name of the HttpOnly session cookie. Also checked (by name only) in web/middleware.ts. */
+export const SESSION_COOKIE_NAME = 'lc_session';
+
+/** Argon2id does not truncate, so the cap only bounds request size / hashing cost. */
+export const PASSWORD_MIN_LENGTH = 12;
+export const PASSWORD_MAX_LENGTH = 128;
 
 /**
  * Local part: letters, digits and . _ % + - (no leading/trailing/double dots).
@@ -34,19 +37,51 @@ export const passwordSchema = z
   .regex(/[0-9]/, 'Password must contain at least 1 number')
   .regex(/[^A-Za-z0-9\s]/, 'Password must contain at least 1 special character');
 
-export const registerSchema = z
-  .object({
-    name: z.string().trim().min(1, 'Name is required').max(80, 'Name is too long'),
-    email: emailSchema,
-    password: passwordSchema,
-    confirmPassword: z.string().min(1, 'Please confirm your password'),
-  })
-  .strict()
-  .refine((v) => v.password === v.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  });
+/** Opaque single-use tokens (hex, 64 chars today); the bounds only reject junk early. */
+const tokenSchema = z.string().min(1, 'Token is required').max(256, 'Token is too long');
+
+const passwordPairShape = {
+  password: passwordSchema,
+  confirmPassword: z.string().min(1, 'Please confirm your password'),
+};
+
+const passwordsMatch = {
+  check: (v: { password: string; confirmPassword: string }) =>
+    v.password === v.confirmPassword,
+  options: { message: 'Passwords do not match', path: ['confirmPassword'] },
+};
+
+/** Step 1: only the email is collected; the password is chosen after the email is verified. */
+export const registerSchema = z.object({ email: emailSchema }).strict();
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+export const verifyEmailSchema = z.object({ token: tokenSchema }).strict();
+export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
+
+export const completeRegistrationSchema = z
+  .object({ registrationToken: tokenSchema, ...passwordPairShape })
+  .strict()
+  .refine(passwordsMatch.check, passwordsMatch.options);
+export type CompleteRegistrationInput = z.infer<typeof completeRegistrationSchema>;
+
+export const resendVerificationSchema = z.object({ email: emailSchema }).strict();
+export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>;
+
+export const forgotPasswordSchema = z.object({ email: emailSchema }).strict();
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z
+  .object({ token: tokenSchema, ...passwordPairShape })
+  .strict()
+  .refine(passwordsMatch.check, passwordsMatch.options);
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+/** Form-only shape for the "choose a password" screens (the token is not typed by the user). */
+export const setPasswordFormSchema = z
+  .object(passwordPairShape)
+  .strict()
+  .refine(passwordsMatch.check, passwordsMatch.options);
+export type SetPasswordFormInput = z.infer<typeof setPasswordFormSchema>;
 
 export const loginSchema = z
   .object({
@@ -71,6 +106,24 @@ export const publicUserSchema = z.object({
 });
 export type PublicUser = z.infer<typeof publicUserSchema>;
 
-export interface AuthResponse {
+export interface MessageResponse {
+  success: true;
+  message: string;
+}
+
+export interface AuthResponse extends MessageResponse {
   user: PublicUser;
+}
+
+export interface MeResponse {
+  success: true;
+  authenticated: true;
+  user: PublicUser;
+}
+
+export interface VerifyEmailResponse {
+  success: true;
+  verified: true;
+  /** Single-use, short-lived; submit it with the new password. Keep it in memory only. */
+  registrationToken: string;
 }

@@ -47,11 +47,10 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     loginErrorGeneric: 'Unable to sign in. Try again.',
 
     registerTitle: 'Create your account',
-    registerNameLabel: 'Name',
     registerEmailLabel: 'Email',
     registerPasswordLabel: 'Password',
     registerPasswordRule:
-      'At least 8 characters, with 1 capital letter, 1 number and 1 special character.',
+      'At least 12 characters, with 1 capital letter, 1 number and 1 special character.',
     registerConfirmPasswordLabel: 'Confirm password',
     registerSubmitBtn: 'Sign up',
     registerAlreadyAccount: 'Already have an account?',
@@ -203,11 +202,10 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     loginErrorGeneric: 'साइन इन करने में असमर्थ। कृपया पुनः प्रयास करें।',
 
     registerTitle: 'अपना खाता बनाएं',
-    registerNameLabel: 'नाम',
     registerEmailLabel: 'ईमेल',
     registerPasswordLabel: 'पासवर्ड',
     registerPasswordRule:
-      'कम से कम 8 अक्षर, जिसमें 1 बड़ा अक्षर, 1 संख्या और 1 विशेष वर्ण होना आवश्यक है।',
+      'कम से कम 12 अक्षर, जिसमें 1 बड़ा अक्षर, 1 संख्या और 1 विशेष वर्ण होना आवश्यक है।',
     registerConfirmPasswordLabel: 'पासवर्ड की पुष्टि करें',
     registerSubmitBtn: 'साइन अप करें',
     registerAlreadyAccount: 'क्या आपके पास पहले से खाता है?',
@@ -360,11 +358,10 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     loginErrorGeneric: 'Anmeldung fehlgeschlagen. Bitte erneut versuchen.',
 
     registerTitle: 'Konto erstellen',
-    registerNameLabel: 'Name',
     registerEmailLabel: 'E-Mail',
     registerPasswordLabel: 'Passwort',
     registerPasswordRule:
-      'Mindestens 8 Zeichen, mit 1 Großbuchstaben, 1 Zahl und 1 Sonderzeichen.',
+      'Mindestens 12 Zeichen, mit 1 Großbuchstaben, 1 Zahl und 1 Sonderzeichen.',
     registerConfirmPasswordLabel: 'Passwort bestätigen',
     registerSubmitBtn: 'Registrieren',
     registerAlreadyAccount: 'Haben Sie bereits ein Konto?',
@@ -518,11 +515,10 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     loginErrorGeneric: 'No se pudo iniciar sesión. Inténtalo de nuevo.',
 
     registerTitle: 'Crea tu cuenta',
-    registerNameLabel: 'Nombre',
     registerEmailLabel: 'Correo electrónico',
     registerPasswordLabel: 'Contraseña',
     registerPasswordRule:
-      'Mínimo 8 caracteres, con 1 mayúscula, 1 número y 1 carácter especial.',
+      'Mínimo 12 caracteres, con 1 mayúscula, 1 número y 1 carácter especial.',
     registerConfirmPasswordLabel: 'Confirmar contraseña',
     registerSubmitBtn: 'Registrarse',
     registerAlreadyAccount: '¿Ya tienes una cuenta?',
@@ -673,11 +669,10 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     loginErrorGeneric: 'Accesso non riuscito. Riprova.',
 
     registerTitle: 'Crea il tuo account',
-    registerNameLabel: 'Nome',
     registerEmailLabel: 'Email',
     registerPasswordLabel: 'Password',
     registerPasswordRule:
-      'Almeno 8 caratteri, con 1 lettera maiuscola, 1 numero e 1 carattere speciale.',
+      'Almeno 12 caratteri, con 1 lettera maiuscola, 1 numero e 1 carattere speciale.',
     registerConfirmPasswordLabel: 'Conferma password',
     registerSubmitBtn: 'Registrati',
     registerAlreadyAccount: 'Hai già un account?',
@@ -829,11 +824,10 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     loginErrorGeneric: 'تعذر تسجيل الدخول. يرجى المحاولة مرة أخرى.',
 
     registerTitle: 'إنشاء حسابك',
-    registerNameLabel: 'الاسم',
     registerEmailLabel: 'البريد الإلكتروني',
     registerPasswordLabel: 'كلمة المرور',
     registerPasswordRule:
-      '8 أحرف على الأقل، تشمل حرفاً كبيراً واحداً، ورقماً واحداً ورمزاً خاصاً.',
+      '12 حرفاً على الأقل، تشمل حرفاً كبيراً واحداً، ورقماً واحداً ورمزاً خاصاً.',
     registerConfirmPasswordLabel: 'تأكيد كلمة المرور',
     registerSubmitBtn: 'إنشاء الحساب',
     registerAlreadyAccount: 'هل لديك حساب بالفعل؟',

@@ -69,7 +69,6 @@ export interface TranslationDictionary {
   loginErrorGeneric: string;
 
   registerTitle: string;
-  registerNameLabel: string;
   registerEmailLabel: string;
   registerPasswordLabel: string;
   registerPasswordRule: string;

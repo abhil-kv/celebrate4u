@@ -30,10 +30,16 @@ export function useLogin() {
   });
 }
 
+/** Step 1 of sign-up: sends the verification email. No session exists yet. */
 export function useRegister() {
+  return useMutation({ mutationFn: authApi.register });
+}
+
+/** Final step of sign-up: the backend creates the account and sets the session cookie. */
+export function useCompleteRegistration() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: authApi.register,
+    mutationFn: authApi.completeRegistration,
     onSuccess: ({ user }) => qc.setQueryData(ME_KEY, user),
   });
 }

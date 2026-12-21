@@ -20,7 +20,8 @@ vi.mock('../src/lib/hash.js', async (importActual) => {
 import { Asset } from '../src/models/Asset.js';
 import { Draft } from '../src/models/Draft.js';
 import { Invitation } from '../src/models/Invitation.js';
-import { RefreshSession } from '../src/models/RefreshSession.js';
+import { Session } from '../src/models/Session.js';
+import { signedInAgent as signIn } from './helpers/auth.js';
 import { User } from '../src/models/User.js';
 import {
   findDisallowedUrls,
@@ -34,22 +35,8 @@ let app: Express;
 
 type Session = Awaited<ReturnType<typeof signedInAgent>>;
 
-async function signedInAgent(email: string) {
-  const agent = request.agent(app);
-  const health = await agent.get('/api/health');
-  const cookie = (health.headers['set-cookie'] as unknown as string[]).find((c) =>
-    c.startsWith('csrf_token='),
-  ) as string;
-  const token = decodeURIComponent(cookie.split(';')[0].split('=')[1]);
-  const res = await agent.post('/api/auth/register').set('x-csrf-token', token).send({
-    name: 'Asha',
-    email,
-    password: 'Passw0rd!OK',
-    confirmPassword: 'Passw0rd!OK',
-  });
-  expect(res.status).toBe(201);
-  const user = await User.findOne({ email });
-  return { agent, token, userId: String(user?._id) };
+function signedInAgent(email: string) {
+  return signIn(app, email);
 }
 
 async function createDraft(s: Session, templateId = 'wedding-01', eventType = 'wedding') {
@@ -103,7 +90,7 @@ beforeAll(async () => {
   await mongoose.connect(mongod.getUri());
   await Promise.all([
     User.init(),
-    RefreshSession.init(),
+    Session.init(),
     Draft.init(),
     Invitation.init(),
     Asset.init(),
@@ -119,7 +106,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await Promise.all([
     User.deleteMany({}),
-    RefreshSession.deleteMany({}),
+    Session.deleteMany({}),
     Draft.deleteMany({}),
     Invitation.deleteMany({}),
     Asset.deleteMany({}),

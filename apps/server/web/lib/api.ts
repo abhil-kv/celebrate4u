@@ -1,7 +1,12 @@
-// Browser API client. Sends cookies, echoes the CSRF cookie in a header on unsafe
-// methods, and transparently refreshes the session once on a 401.
+// Browser API client. Sends the HttpOnly session cookie, and echoes the CSRF cookie in a
+// header on unsafe methods. No tokens are ever stored in JavaScript-accessible storage.
 
-import type { AuthResponse } from '@lets-celebrate/shared';
+import type {
+  AuthResponse,
+  MeResponse,
+  MessageResponse,
+  VerifyEmailResponse,
+} from '@lets-celebrate/shared';
 
 export class ApiError extends Error {
   constructor(
@@ -44,66 +49,57 @@ async function rawRequest(path: string, init: RequestInit & { json?: unknown }) 
   });
 }
 
-let refreshing: Promise<boolean> | null = null;
-function refreshSession(): Promise<boolean> {
-  refreshing ??= rawRequest('/api/auth/refresh', { method: 'POST' })
-    .then((r) => r.ok)
-    .catch(() => false)
-    .finally(() => {
-      refreshing = null;
-    });
-  return refreshing;
-}
-
 export async function api<T>(
   path: string,
-  init: RequestInit & { json?: unknown; skipRefresh?: boolean } = {},
+  init: RequestInit & { json?: unknown } = {},
 ): Promise<T> {
-  let res = await rawRequest(path, init);
-  if (res.status === 401 && !init.skipRefresh && (await refreshSession())) {
-    res = await rawRequest(path, init);
-  }
+  const res = await rawRequest(path, init);
   if (res.status === 204) return undefined as T;
 
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
+    const message = body.error ?? body.message;
     throw new ApiError(
       res.status,
-      typeof body.error === 'string' ? body.error : 'Something went wrong',
+      typeof message === 'string' ? message : 'Something went wrong',
       body.issues,
     );
   }
   return body as T;
 }
 
-api.get = <T>(path: string, init?: RequestInit & { skipRefresh?: boolean }) =>
+api.get = <T>(path: string, init?: RequestInit) =>
   api<T>(path, { ...init, method: 'GET' });
 
-api.post = <T>(
-  path: string,
-  json?: unknown,
-  init?: RequestInit & { skipRefresh?: boolean },
-) => api<T>(path, { ...init, method: 'POST', json });
+api.post = <T>(path: string, json?: unknown, init?: RequestInit) =>
+  api<T>(path, { ...init, method: 'POST', json });
 
-api.put = <T>(
-  path: string,
-  json?: unknown,
-  init?: RequestInit & { skipRefresh?: boolean },
-) => api<T>(path, { ...init, method: 'PUT', json });
+api.put = <T>(path: string, json?: unknown, init?: RequestInit) =>
+  api<T>(path, { ...init, method: 'PUT', json });
 
-api.delete = <T>(path: string, init?: RequestInit & { skipRefresh?: boolean }) =>
+api.delete = <T>(path: string, init?: RequestInit) =>
   api<T>(path, { ...init, method: 'DELETE' });
 
+const AUTH = '/api/v1/auth';
+
 export const authApi = {
-  me: () => api<AuthResponse>('/api/me'),
-  login: (json: { email: string; password: string }) =>
-    api<AuthResponse>('/api/auth/login', { method: 'POST', json, skipRefresh: true }),
-  register: (json: {
-    name: string;
-    email: string;
+  me: () => api<MeResponse>(`${AUTH}/me`),
+  register: (json: { email: string }) =>
+    api<MessageResponse>(`${AUTH}/register`, { method: 'POST', json }),
+  verifyEmail: (json: { token: string }) =>
+    api<VerifyEmailResponse>(`${AUTH}/verify-email`, { method: 'POST', json }),
+  completeRegistration: (json: {
+    registrationToken: string;
     password: string;
     confirmPassword: string;
-  }) =>
-    api<AuthResponse>('/api/auth/register', { method: 'POST', json, skipRefresh: true }),
-  logout: () => api<void>('/api/auth/logout', { method: 'POST', skipRefresh: true }),
+  }) => api<AuthResponse>(`${AUTH}/complete-registration`, { method: 'POST', json }),
+  resendVerification: (json: { email: string }) =>
+    api<MessageResponse>(`${AUTH}/resend-verification`, { method: 'POST', json }),
+  login: (json: { email: string; password: string }) =>
+    api<AuthResponse>(`${AUTH}/login`, { method: 'POST', json }),
+  logout: () => api<MessageResponse>(`${AUTH}/logout`, { method: 'POST' }),
+  forgotPassword: (json: { email: string }) =>
+    api<MessageResponse>(`${AUTH}/forgot-password`, { method: 'POST', json }),
+  resetPassword: (json: { token: string; password: string; confirmPassword: string }) =>
+    api<MessageResponse>(`${AUTH}/reset-password`, { method: 'POST', json }),
 };

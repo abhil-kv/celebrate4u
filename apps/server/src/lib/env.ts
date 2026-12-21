@@ -16,8 +16,6 @@ const envSchema = z.object({
 
   MONGO_URI: z.string().min(1, 'MONGO_URI is required'),
 
-  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
-
   HASH_SECRET: z.string().min(32, 'HASH_SECRET must be at least 32 characters'),
 
   AWS_REGION: z.string().default('us-east-1'),
@@ -30,6 +28,12 @@ const envSchema = z.object({
   CDN_BASE_URL: z.string().url('CDN_BASE_URL must be a valid URL'),
 
   APP_BASE_URL: z.string().url('APP_BASE_URL must be a valid URL'),
+
+  // Public origin used in emailed links. Defaults to APP_BASE_URL.
+  FRONTEND_URL: z.string().url('FRONTEND_URL must be a valid URL').optional(),
+
+  // Brand name used in email subjects/templates. Defaults to BREVO_SENDER_NAME.
+  APP_NAME: z.string().min(1).optional(),
 
   UPLOAD_MAX_IMAGE_MB: z
     .string()
@@ -60,6 +64,47 @@ const envSchema = z.object({
     .default('300')
     .transform((v) => parseInt(v, 10))
     .pipe(z.number().min(30).max(3600)),
+
+  // Brevo transactional email (verification + password-reset emails)
+  BREVO_API_KEY: z.string().min(1, 'BREVO_API_KEY is required'),
+  BREVO_API_URL: z
+    .string()
+    .url('BREVO_API_URL must be a valid URL')
+    .default('https://api.brevo.com/v3'),
+  BREVO_SENDER_EMAIL: z.string().email('BREVO_SENDER_EMAIL must be a valid email'),
+  BREVO_SENDER_NAME: z.string().min(1).default("Let's Celebrate"),
+
+  // Authentication lifetimes
+  VERIFICATION_TOKEN_EXPIRY_MINUTES: z
+    .string()
+    .default('10')
+    .transform((v) => parseInt(v, 10))
+    .pipe(z.number().min(1).max(60)),
+
+  REGISTRATION_TOKEN_EXPIRY_MINUTES: z
+    .string()
+    .default('10')
+    .transform((v) => parseInt(v, 10))
+    .pipe(z.number().min(1).max(60)),
+
+  PASSWORD_RESET_EXPIRY_MINUTES: z
+    .string()
+    .default('10')
+    .transform((v) => parseInt(v, 10))
+    .pipe(z.number().min(1).max(60)),
+
+  SESSION_EXPIRY_DAYS: z
+    .string()
+    .default('7')
+    .transform((v) => parseInt(v, 10))
+    .pipe(z.number().min(1).max(90)),
+
+  // Minimum gap between two emails of the same kind to the same address (0 disables).
+  EMAIL_RESEND_COOLDOWN_SECONDS: z
+    .string()
+    .default('60')
+    .transform((v) => parseInt(v, 10))
+    .pipe(z.number().min(0).max(3600)),
 
   // Optional — only required for Google OAuth (Step 3)
   GOOGLE_CLIENT_ID: z.string().optional(),

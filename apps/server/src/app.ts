@@ -99,7 +99,7 @@ export function createApp({ dev, auth, fallback }: CreateAppOptions): Express {
   app.use(ensureCsrfCookie);
 
   app.use('/api/health', healthRouter);
-  app.use('/api', verifyCsrf, createAuthRouter(auth));
+  app.use('/api/v1/auth', verifyCsrf, createAuthRouter(auth));
   app.use('/api', createCatalogRouter());
   app.use('/api/drafts', verifyCsrf, createDraftsRouter());
   app.use('/api/uploads', verifyCsrf, createUploadsRouter());

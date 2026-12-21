@@ -16,6 +16,8 @@ export interface ErrorIssue {
 export interface AppError extends Error {
   status?: number;
   code?: string;
+  /** Show message and code to clients even for 5xx (deliberately safe, user-facing text). */
+  expose?: boolean;
   /** Field-level details, returned to the client for 4xx errors only. */
   details?: ErrorIssue[];
 }
@@ -50,9 +52,10 @@ export function errorHandler(
     logger.warn({ requestId, message: err.message, status }, 'Client error');
   }
 
+  const showMessage = !isServerError || err.expose === true;
   res.status(status).json({
-    error: isServerError ? 'Internal server error' : err.message,
-    ...(!isServerError && err.code ? { code: err.code } : {}),
+    error: showMessage ? err.message : 'Internal server error',
+    ...(showMessage && err.code ? { code: err.code } : {}),
     ...(!isServerError && err.details ? { issues: err.details } : {}),
     requestId,
   });
