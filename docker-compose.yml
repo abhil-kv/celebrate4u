@@ -12,7 +12,10 @@ services:
     environment:
       NODE_ENV: development
       PORT: 3000
-      MONGO_URI: mongodb://mongo:27017/lets_celebrate
+      MONGO_URI: ${MONGO_URI:?MONGO_URI is required}
+      MONGO_USER: ${MONGO_USER:-}
+      MONGO_PASSWORD: ${MONGO_PASSWORD:-}
+      MONGO_DB_NAME: ${MONGO_DB_NAME:-lets_celebrate}
       HASH_SECRET: dev_hash_secret_change_in_production_min32chars
       # Brevo — values come from the shell / root .env (never hardcode credentials here)
       BREVO_API_KEY: ${BREVO_API_KEY:?BREVO_API_KEY is required}
@@ -40,25 +43,4 @@ services:
       # Exclude node_modules from bind mount
       - /app/node_modules
       - /app/apps/server/node_modules
-    depends_on:
-      mongo:
-        condition: service_healthy
     restart: unless-stopped
-
-  # ── MongoDB ──────────────────────────────────────────────────────────────────
-  mongo:
-    image: mongo:7.0
-    ports:
-      - '27017:27017'
-    volumes:
-      - mongo_data:/data/db
-    healthcheck:
-      test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-    restart: unless-stopped
-
-volumes:
-  mongo_data:

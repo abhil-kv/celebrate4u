@@ -10,14 +10,14 @@ import next from 'next';
 
 import { env } from './lib/env.js';
 import { logger } from './lib/logger.js';
-import { connectDb, ensureAuthIndexes } from './lib/db.js';
+import { connectToMongoDB, ensureAuthIndexes, disconnectFromMongoDB } from './lib/db.js';
 import { createApp } from './app.js';
 import { scheduleAssetCleanup } from './jobs/cleanupAssets.js';
 
 async function bootstrap() {
   const dev = env.NODE_ENV !== 'production';
 
-  await connectDb(env.MONGO_URI);
+  await connectToMongoDB();
   // Unique + TTL indexes must exist before any authentication traffic is accepted.
   await ensureAuthIndexes();
   scheduleAssetCleanup();
@@ -50,8 +50,13 @@ async function bootstrap() {
   // ── Graceful shutdown ─────────────────────────────────────────────────────
   const shutdown = (signal: string) => {
     logger.info({ signal }, 'Shutting down…');
-    server.close(() => {
+    server.close(async () => {
       logger.info('HTTP server closed');
+      try {
+        await disconnectFromMongoDB();
+      } catch (err) {
+        logger.error({ err }, 'Error during MongoDB disconnect');
+      }
       process.exit(0);
     });
     // Force-exit after 10 s if connections don't drain

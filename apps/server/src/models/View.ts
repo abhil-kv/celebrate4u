@@ -26,7 +26,7 @@ const viewSchema = new Schema<IView>(
     referrer: { type: String, maxlength: 500 },
     device: { type: String, maxlength: 20 },
     country: { type: String, maxlength: 2 },
-    ts: { type: Date, default: () => new Date(), index: true },
+    ts: { type: Date, default: () => new Date() },
   },
   { collection: 'views', versionKey: false },
 );

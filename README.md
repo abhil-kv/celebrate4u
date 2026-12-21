@@ -51,7 +51,7 @@ to do this.
 ### Prerequisites
 
 - **Node.js ≥ 20** and **npm ≥ 10**
-- **Docker + Docker Compose** (for MongoDB)
+- **MongoDB Atlas** cluster (or hosted MongoDB instance)
 
 ### 1. Clone and install
 
@@ -65,9 +65,11 @@ npm install
 
 ```bash
 cp .env.example apps/server/.env
-# Edit apps/server/.env — set HASH_SECRET, the Brevo values (BREVO_API_KEY, BREVO_SENDER_EMAIL),
-# and the AWS S3 values (S3_BUCKET, AWS_REGION, keys, CDN_BASE_URL)
-# with long random strings (see comments in .env.example)
+# Edit apps/server/.env — set:
+# - MongoDB Atlas credentials (MONGO_USER, MONGO_PASSWORD, MONGO_URI)
+# - HASH_SECRET (minimum 32 random characters)
+# - Brevo email settings (BREVO_API_KEY, BREVO_SENDER_EMAIL)
+# - AWS S3 settings (S3_BUCKET, AWS_REGION, keys, CDN_BASE_URL)
 ```
 
 > **Security note:** `HASH_SECRET` must be at least 32 characters of random entropy.
@@ -77,13 +79,7 @@ cp .env.example apps/server/.env
 > node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 > ```
 
-### 3. Start backing services
-
-```bash
-docker-compose up -d mongo
-```
-
-### 4. Start the dev server
+### 3. Start the dev server
 
 ```bash
 npm run dev
