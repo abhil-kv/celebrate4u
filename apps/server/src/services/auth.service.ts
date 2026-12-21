@@ -15,6 +15,7 @@ import { VerificationToken, type TokenPurpose } from '../models/VerificationToke
 import { EmailDeliveryError, sendEmail } from './email/email.service.js';
 import { passwordResetTemplate } from './email/templates/password-reset.template.js';
 import { verificationTemplate } from './email/templates/verification.template.js';
+import type { GoogleProfile } from './googleAuth.service.js';
 import { revokeAllSessions } from './session.service.js';
 
 const BRAND = env.APP_NAME ?? env.BREVO_SENDER_NAME;
@@ -272,6 +273,90 @@ export async function authenticate(email: string, password: string): Promise<Use
   return user;
 }
 
+// ── Google sign-in ─────────────────────────────────────────────────────────────
+
+const GOOGLE_EMAIL_EXISTS_MESSAGE =
+  'An account already exists with this email. Please log in using your existing method.';
+
+/**
+ * Signs in (or registers) the user behind a verified Google profile. An existing
+ * email/password account is never linked just because the email matches: that requires an
+ * authenticated session (see linkGoogleAccount).
+ */
+export async function signInWithGoogle(profile: GoogleProfile): Promise<UserDoc> {
+  const existing = await User.findOne({ googleId: profile.googleId });
+  if (existing) {
+    if (existing.status !== 'active') {
+      throw httpError(
+        401,
+        'Unable to verify your Google account.',
+        'GOOGLE_TOKEN_INVALID',
+      );
+    }
+    return existing;
+  }
+
+  const emailTaken = () => httpError(409, GOOGLE_EMAIL_EXISTS_MESSAGE, 'EMAIL_EXISTS');
+  if (await emailExists(profile.email)) throw emailTaken();
+
+  try {
+    const user = await User.create({
+      email: profile.email,
+      name: profile.name,
+      profilePicture: profile.picture,
+      googleId: profile.googleId,
+      authProvider: 'google',
+      status: 'active',
+      isEmailVerified: true,
+      emailVerifiedAt: new Date(),
+    });
+    logger.info({ userId: user.id }, 'User registered with Google');
+    return user;
+  } catch (err) {
+    if (!isDuplicateKeyError(err)) throw err;
+    // Lost a race with a concurrent request for the same Google account.
+    const winner = await User.findOne({ googleId: profile.googleId });
+    if (winner?.status === 'active') return winner;
+    throw emailTaken();
+  }
+}
+
+/** Links a verified Google account to the signed-in user. */
+export async function linkGoogleAccount(
+  user: UserDoc,
+  profile: GoogleProfile,
+): Promise<UserDoc> {
+  if (user.googleId === profile.googleId) return user;
+  if (user.googleId) {
+    throw httpError(
+      409,
+      'A different Google account is already linked to your account.',
+      'GOOGLE_ALREADY_LINKED',
+    );
+  }
+
+  const alreadyLinked = () =>
+    httpError(
+      409,
+      'This Google account is already linked to another account.',
+      'GOOGLE_ALREADY_LINKED',
+    );
+  if (await User.exists({ googleId: profile.googleId })) throw alreadyLinked();
+
+  user.googleId = profile.googleId;
+  user.profilePicture ??= profile.picture;
+  // Only accounts with a password can be signed in to here, so the account now has both.
+  user.authProvider = 'both';
+  try {
+    await user.save();
+  } catch (err) {
+    if (isDuplicateKeyError(err)) throw alreadyLinked();
+    throw err;
+  }
+  logger.info({ userId: user.id }, 'Google account linked');
+  return user;
+}
+
 // ── Password reset ─────────────────────────────────────────────────────────────
 
 /** Emails a reset link to active accounts. Never reveals whether the account exists. */
@@ -316,6 +401,8 @@ export async function resetPassword(token: string, password: string): Promise<vo
   }
 
   user.passwordHash = await hashPassword(password);
+  // A Google-only account that sets a password can now use either method.
+  if (user.googleId) user.authProvider = 'both';
   await user.save();
   await invalidateTokens({ userId: user._id }, ['password_reset']);
   await revokeAllSessions(user._id);

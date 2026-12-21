@@ -25,6 +25,9 @@ services:
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?AWS_SECRET_ACCESS_KEY is required}
       CDN_BASE_URL: ${CDN_BASE_URL:?CDN_BASE_URL is required}
       APP_BASE_URL: http://localhost:3000
+      # Google Sign-In — same OAuth Web Client ID in both (public value, no secret)
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
       UPLOAD_MAX_IMAGE_MB: 10
       UPLOAD_MAX_AUDIO_MB: 10
       USER_STORAGE_QUOTA_MB: 500

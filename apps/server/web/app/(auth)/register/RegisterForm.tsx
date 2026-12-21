@@ -10,6 +10,7 @@ import { useRegister } from '@/lib/auth';
 import { rememberPendingEmail } from '@/lib/registrationSession';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { GoogleSignIn } from '@/components/auth/GoogleSignIn';
 import { useTranslation } from '@/lib/i18n';
 
 export function RegisterForm({ returnTo }: { returnTo?: string }) {
@@ -61,6 +62,7 @@ export function RegisterForm({ returnTo }: { returnTo?: string }) {
       <Button type="submit" loading={registerUser.isPending} className="w-full">
         {t.registerSubmitBtn}
       </Button>
+      <GoogleSignIn returnTo={returnTo} />
       <p className="text-center text-sm text-gray-500 dark:text-gray-400">
         {t.registerAlreadyAccount}{' '}
         <Link

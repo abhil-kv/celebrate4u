@@ -31,6 +31,7 @@ export function createAuthLimiters(maxOverride?: number) {
     // Only failed logins count, per IP and per account.
     loginIp: make(5, { skipSuccessfulRequests: true }),
     loginEmail: make(5, { skipSuccessfulRequests: true, keyGenerator: byEmail }),
+    google: make(20),
     forgotIp: make(10),
     forgotEmail: make(3, { keyGenerator: byEmail }),
     resetPassword: make(5),

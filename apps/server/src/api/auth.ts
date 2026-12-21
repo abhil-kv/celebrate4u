@@ -1,12 +1,13 @@
 // apps/server/src/api/auth.ts
 // Mounted at /api/v1/auth:
 //   POST register | verify-email | complete-registration | resend-verification | login
-//        logout | forgot-password | reset-password           GET me
+//        google | google/link | logout | forgot-password | reset-password   GET me
 
 import { Router, type Request, type Response } from 'express';
 import {
   completeRegistrationSchema,
   forgotPasswordSchema,
+  googleAuthSchema,
   loginSchema,
   registerSchema,
   resendVerificationSchema,
@@ -17,6 +18,7 @@ import type {
   AuthResponse,
   CompleteRegistrationInput,
   ForgotPasswordInput,
+  GoogleAuthInput,
   LoginInput,
   MeResponse,
   MessageResponse,
@@ -32,18 +34,22 @@ import { SESSION_COOKIE, clearSessionCookie, setSessionCookie } from '../lib/coo
 import {
   authenticate,
   completeRegistration,
+  linkGoogleAccount,
   requestPasswordReset,
   resendVerification,
   resetPassword,
   startRegistration,
   verifyEmail,
+  signInWithGoogle,
 } from '../services/auth.service.js';
+import { verifyGoogleCredential } from '../services/googleAuth.service.js';
 import {
   createSession,
   resolveSession,
   revokeSession,
 } from '../services/session.service.js';
 import { createAuthLimiters } from '../middleware/authRateLimit.js';
+import { requireAuth } from '../middleware/requireAuth.js';
 import { validateBody } from '../middleware/validate.js';
 import { toPublicUser, type UserDoc } from '../models/User.js';
 
@@ -138,6 +144,46 @@ export function createAuthRouter(options: AuthRouterOptions = {}): Router {
       const body: AuthResponse = {
         success: true,
         message: 'Login successful',
+        user: toPublicUser(user),
+      };
+      res.json(body);
+    }),
+  );
+
+  // Login and registration share this endpoint: first-time Google users get an account.
+  router.post(
+    '/google',
+    limit.google,
+    validateBody(googleAuthSchema),
+    asyncHandler(async (req, res) => {
+      const profile = await verifyGoogleCredential(
+        (req.body as GoogleAuthInput).credential,
+      );
+      const user = await signInWithGoogle(profile);
+      await startSession(req, res, user);
+      const body: AuthResponse = {
+        success: true,
+        message: 'Google authentication successful',
+        user: toPublicUser(user),
+      };
+      res.json(body);
+    }),
+  );
+
+  // Links a Google account to the already signed-in user (never by email match alone).
+  router.post(
+    '/google/link',
+    limit.google,
+    requireAuth,
+    validateBody(googleAuthSchema),
+    asyncHandler(async (req, res) => {
+      const profile = await verifyGoogleCredential(
+        (req.body as GoogleAuthInput).credential,
+      );
+      const user = await linkGoogleAccount(req.user!, profile);
+      const body: AuthResponse = {
+        success: true,
+        message: 'Google account linked',
         user: toPublicUser(user),
       };
       res.json(body);

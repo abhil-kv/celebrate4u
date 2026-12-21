@@ -9,6 +9,7 @@ import { ApiError } from '@/lib/api';
 import { safeReturnTo, useLogin } from '@/lib/auth';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { GoogleSignIn } from '@/components/auth/GoogleSignIn';
 import { useAuthStrings, useTranslation } from '@/lib/i18n';
 
 export function LoginForm({
@@ -84,6 +85,7 @@ export function LoginForm({
       <Button type="submit" loading={login.isPending} className="w-full">
         {t.loginSubmitBtn}
       </Button>
+      <GoogleSignIn returnTo={returnTo} />
       <p className="text-center text-sm text-gray-500 dark:text-gray-400">
         {t.loginNewHere}{' '}
         <Link

@@ -96,12 +96,19 @@ export const loginSchema = z
   .strict();
 export type LoginInput = z.infer<typeof loginSchema>;
 
+/** Google Identity Services ID token (a JWT, roughly 1–2 KB). Verified server-side only. */
+export const googleAuthSchema = z
+  .object({ credential: z.string().min(1, 'Credential is required').max(4096) })
+  .strict();
+export type GoogleAuthInput = z.infer<typeof googleAuthSchema>;
+
 /** The user shape returned by the API. Never contains the password hash. */
 export const publicUserSchema = z.object({
   id: z.string(),
   email: z.string().email(),
   name: z.string(),
   plan: z.enum(PLANS),
+  profilePicture: z.string().nullable().optional(),
   createdAt: z.string(),
 });
 export type PublicUser = z.infer<typeof publicUserSchema>;

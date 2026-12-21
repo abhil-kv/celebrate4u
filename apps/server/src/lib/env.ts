@@ -106,7 +106,8 @@ const envSchema = z.object({
     .transform((v) => parseInt(v, 10))
     .pipe(z.number().min(0).max(3600)),
 
-  // Optional — only required for Google OAuth (Step 3)
+  // Google Sign-In (optional): OAuth Web Client ID used to verify Google ID tokens.
+  // Must equal NEXT_PUBLIC_GOOGLE_CLIENT_ID on the frontend. No client secret is needed.
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
 });

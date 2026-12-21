@@ -44,6 +44,11 @@ export interface AuthStrings {
   resetRequestNew: string;
   resetDone: string;
   resetErrorGeneric: string;
+
+  // Google sign-in
+  orDivider: string;
+  googleErrorServer: string;
+  googleErrorNetwork: string;
 }
 
 const en: AuthStrings = {
@@ -84,6 +89,10 @@ const en: AuthStrings = {
   resetRequestNew: 'Request a new link',
   resetDone: 'Password updated. Please log in with your new password.',
   resetErrorGeneric: 'Unable to reset your password. The link may have expired.',
+
+  orDivider: 'OR',
+  googleErrorServer: 'Something went wrong. Please try again later.',
+  googleErrorNetwork: 'Unable to connect. Please try again.',
 };
 
 const hi: AuthStrings = {
@@ -124,6 +133,10 @@ const hi: AuthStrings = {
   resetRequestNew: 'नया लिंक मांगें',
   resetDone: 'पासवर्ड अपडेट हो गया। कृपया नए पासवर्ड से लॉग इन करें।',
   resetErrorGeneric: 'पासवर्ड रीसेट करने में असमर्थ। लिंक समाप्त हो सकता है।',
+
+  orDivider: 'या',
+  googleErrorServer: 'कुछ गलत हो गया। कृपया बाद में पुनः प्रयास करें।',
+  googleErrorNetwork: 'कनेक्ट करने में असमर्थ। कृपया पुनः प्रयास करें।',
 };
 
 const de: AuthStrings = {
@@ -169,6 +182,10 @@ const de: AuthStrings = {
   resetDone: 'Passwort aktualisiert. Bitte melden Sie sich mit dem neuen Passwort an.',
   resetErrorGeneric:
     'Passwort konnte nicht zurückgesetzt werden. Der Link ist möglicherweise abgelaufen.',
+
+  orDivider: 'ODER',
+  googleErrorServer: 'Etwas ist schiefgelaufen. Bitte versuchen Sie es später erneut.',
+  googleErrorNetwork: 'Verbindung nicht möglich. Bitte erneut versuchen.',
 };
 
 const es: AuthStrings = {
@@ -212,6 +229,10 @@ const es: AuthStrings = {
   resetDone: 'Contraseña actualizada. Inicia sesión con tu nueva contraseña.',
   resetErrorGeneric:
     'No se pudo restablecer la contraseña. El enlace puede haber caducado.',
+
+  orDivider: 'O',
+  googleErrorServer: 'Algo salió mal. Inténtalo de nuevo más tarde.',
+  googleErrorNetwork: 'No se pudo conectar. Inténtalo de nuevo.',
 };
 
 const it: AuthStrings = {
@@ -255,6 +276,10 @@ const it: AuthStrings = {
   resetDone: 'Password aggiornata. Accedi con la nuova password.',
   resetErrorGeneric:
     'Impossibile reimpostare la password. Il link potrebbe essere scaduto.',
+
+  orDivider: 'OPPURE',
+  googleErrorServer: 'Qualcosa è andato storto. Riprova più tardi.',
+  googleErrorNetwork: 'Impossibile connettersi. Riprova.',
 };
 
 const ar: AuthStrings = {
@@ -293,6 +318,10 @@ const ar: AuthStrings = {
   resetRequestNew: 'اطلب رابطًا جديدًا',
   resetDone: 'تم تحديث كلمة المرور. يرجى تسجيل الدخول بكلمة المرور الجديدة.',
   resetErrorGeneric: 'تعذرت إعادة تعيين كلمة المرور. ربما انتهت صلاحية الرابط.',
+
+  orDivider: 'أو',
+  googleErrorServer: 'حدث خطأ ما. يرجى المحاولة لاحقًا.',
+  googleErrorNetwork: 'تعذر الاتصال. يرجى المحاولة مرة أخرى.',
 };
 
 export const authStrings: Record<SupportedLanguage, AuthStrings> = {

@@ -6,14 +6,22 @@ import { PLANS, type Plan, type PublicUser } from '@lets-celebrate/shared';
 export const USER_STATUSES = ['active', 'disabled'] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];
 
+export const AUTH_PROVIDERS = ['local', 'google', 'both'] as const;
+export type AuthProvider = (typeof AUTH_PROVIDERS)[number];
+
 export interface IUser {
   email: string;
-  passwordHash: string;
+  /** Absent for accounts created through Google until the user sets a password. */
+  passwordHash?: string;
   name: string;
   plan: Plan;
   status: UserStatus;
   isEmailVerified: boolean;
   emailVerifiedAt: Date | null;
+  /** Google account identifier (`sub` claim). */
+  googleId?: string;
+  profilePicture: string | null;
+  authProvider: AuthProvider;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -21,12 +29,20 @@ export interface IUser {
 const userSchema = new Schema<IUser>(
   {
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    passwordHash: { type: String, required: true, select: false },
+    passwordHash: { type: String, select: false },
     name: { type: String, required: true, trim: true },
     plan: { type: String, enum: PLANS, default: 'free', required: true },
     status: { type: String, enum: USER_STATUSES, default: 'active', required: true },
     isEmailVerified: { type: Boolean, default: false, required: true },
     emailVerifiedAt: { type: Date, default: null },
+    googleId: { type: String, unique: true, sparse: true },
+    profilePicture: { type: String, default: null },
+    authProvider: {
+      type: String,
+      enum: AUTH_PROVIDERS,
+      default: 'local',
+      required: true,
+    },
   },
   { timestamps: true },
 );
@@ -41,6 +57,7 @@ export function toPublicUser(user: UserDoc): PublicUser {
     email: user.email,
     name: user.name,
     plan: user.plan,
+    profilePicture: user.profilePicture ?? null,
     createdAt: user.createdAt.toISOString(),
   };
 }

@@ -44,7 +44,9 @@ RUN npm run build --workspace=packages/shared
 WORKDIR /app
 RUN npx tsc --project apps/server/tsconfig.server.json
 
-# Build Next.js frontend
+# Build Next.js frontend. NEXT_PUBLIC_* values are inlined at build time (public, not a secret).
+ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID
+ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
 WORKDIR /app/apps/server
 RUN npx next build web
 

@@ -30,6 +30,15 @@ export function useLogin() {
   });
 }
 
+/** Google login and registration: the backend verifies the ID token and sets the session. */
+export function useGoogleAuth() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: authApi.google,
+    onSuccess: ({ user }) => qc.setQueryData(ME_KEY, user),
+  });
+}
+
 /** Step 1 of sign-up: sends the verification email. No session exists yet. */
 export function useRegister() {
   return useMutation({ mutationFn: authApi.register });

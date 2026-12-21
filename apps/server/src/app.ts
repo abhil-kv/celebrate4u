@@ -42,13 +42,26 @@ export function createApp({ dev, auth, fallback }: CreateAppOptions): Express {
 
   app.use(
     helmet({
+      // Google's sign-in popup must be able to post the credential back to this page;
+      // helmet's default `same-origin` severs that channel and leaves the popup hanging.
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
       contentSecurityPolicy: dev
         ? false
         : {
             directives: {
               ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-              'img-src': ["'self'", 'data:', 'blob:', cdnOrigin],
-              'connect-src': ["'self'", s3Origin],
+              // Google Identity Services: script, button iframe and avatars
+              // (helmet's default style-src already allows https: styles).
+              'script-src': ["'self'", 'https://accounts.google.com/gsi/client'],
+              'frame-src': ["'self'", 'https://accounts.google.com/gsi/'],
+              'img-src': [
+                "'self'",
+                'data:',
+                'blob:',
+                cdnOrigin,
+                'https://*.googleusercontent.com',
+              ],
+              'connect-src': ["'self'", s3Origin, 'https://accounts.google.com/gsi/'],
               'media-src': ["'self'", 'blob:', cdnOrigin],
             },
           },

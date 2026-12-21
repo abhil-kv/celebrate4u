@@ -97,6 +97,10 @@ export const authApi = {
     api<MessageResponse>(`${AUTH}/resend-verification`, { method: 'POST', json }),
   login: (json: { email: string; password: string }) =>
     api<AuthResponse>(`${AUTH}/login`, { method: 'POST', json }),
+  google: (json: { credential: string }) =>
+    api<AuthResponse>(`${AUTH}/google`, { method: 'POST', json }),
+  linkGoogle: (json: { credential: string }) =>
+    api<AuthResponse>(`${AUTH}/google/link`, { method: 'POST', json }),
   logout: () => api<MessageResponse>(`${AUTH}/logout`, { method: 'POST' }),
   forgotPassword: (json: { email: string }) =>
     api<MessageResponse>(`${AUTH}/forgot-password`, { method: 'POST', json }),
