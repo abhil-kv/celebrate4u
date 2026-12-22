@@ -4,6 +4,7 @@
 // Never autoplays (IDEA.md requirement). Uses a hidden <audio> element managed by a ref.
 
 import { useEffect, useRef, useState } from 'react';
+import { useInviteLocale } from './InviteLocaleProvider';
 
 interface MusicPlayerProps {
   url: string;
@@ -16,6 +17,7 @@ export function MusicPlayer({
   title = 'Background music',
   loop = true,
 }: MusicPlayerProps) {
+  const { s } = useInviteLocale();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(false);
@@ -57,9 +59,9 @@ export function MusicPlayer({
     <button
       type="button"
       onClick={() => void toggle()}
-      aria-label={playing ? `Pause: ${title}` : `Play: ${title}`}
+      aria-label={`${playing ? s.pauseMusic : s.playMusic}: ${title}`}
       aria-pressed={playing}
-      title={playing ? 'Pause music' : 'Play music'}
+      title={playing ? s.pauseMusic : s.playMusic}
       className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-purple-600 text-white shadow-lg hover:bg-purple-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 transition-transform active:scale-95"
     >
       {playing ? <PauseIcon /> : <PlayIcon />}

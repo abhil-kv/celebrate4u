@@ -23,6 +23,9 @@ import { notFound } from 'next/navigation';
 import type { InvitationMetadata } from '@lets-celebrate/shared';
 import { PublicInvitationShell } from '@/components/public/PublicInvitationShell';
 import { PasscodeGate } from '@/components/public/PasscodeGate';
+import { InviteLocaleProvider } from '@/components/public/InviteLocaleProvider';
+import { resolveInviteLanguage, resolveInviteTheme } from '@/lib/i18n/inviteParams';
+import { inviteStrings, formatInvite } from '@/lib/i18n/inviteStrings';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -57,14 +60,20 @@ async function fetchInvitation(hash: string): Promise<PublicApiResponse> {
   }
 }
 
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
 // ── generateMetadata ─────────────────────────────────────────────────────────
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ hash: string }>;
+  searchParams: SearchParams;
 }): Promise<Metadata> {
   const { hash } = await params;
+  const sp = await searchParams;
+  const s = inviteStrings[resolveInviteLanguage(sp.lang)];
   const data = await fetchInvitation(hash);
 
   if (data.status !== 'ok') {
@@ -72,13 +81,14 @@ export async function generateMetadata({
   }
 
   const { metadata } = data;
-  const title = metadata.seo?.ogTitle || metadata.meta.title || "You're Invited!";
+  const title = metadata.seo?.ogTitle || metadata.meta.title || s.youreInvited;
   const description =
     metadata.seo?.ogDescription ||
     (metadata.eventData.venue
-      ? `Join us at ${metadata.eventData.venue.name}`
-      : "You've received a special invitation.");
+      ? formatInvite(s.joinUsAt, { venue: metadata.eventData.venue.name })
+      : s.specialInvitation);
   const ogImage = metadata.seo?.ogImage?.url;
+  // lang/theme are presentation-only; every variant shares one canonical URL.
   const canonical = `${APP_BASE_URL}/i/${hash}`;
   const noIndex = metadata.privacy?.noIndex ?? false;
 
@@ -109,10 +119,17 @@ export async function generateMetadata({
 
 export default async function PublicInvitationPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ hash: string }>;
+  searchParams: SearchParams;
 }) {
   const { hash } = await params;
+  const sp = await searchParams;
+  // Missing or unsupported values fall back to English / light.
+  const lang = resolveInviteLanguage(sp.lang);
+  const theme = resolveInviteTheme(sp.theme);
+  const s = inviteStrings[lang];
   const data = await fetchInvitation(hash);
 
   // ── Edge states ─────────────────────────────────────────────────────────────
@@ -122,37 +139,39 @@ export default async function PublicInvitationPage({
 
   if (data.status === 'unpublished' || data.status === 'expired') {
     return (
-      <main className="flex min-h-dvh flex-col items-center justify-center bg-gray-50 px-4 dark:bg-gray-950">
-        <div className="max-w-sm text-center">
-          <span className="text-5xl" aria-hidden="true">
-            {data.status === 'expired' ? '⌛' : '📭'}
-          </span>
-          <h1 className="mt-4 text-xl font-semibold text-gray-900 dark:text-white">
-            {data.status === 'expired'
-              ? 'This invitation has expired'
-              : 'This invitation is no longer available'}
-          </h1>
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            {data.status === 'expired'
-              ? 'The event date has passed and this invitation is no longer active.'
-              : 'The host may have taken this invitation offline. Contact them directly for details.'}
-          </p>
-        </div>
-      </main>
+      <InviteLocaleProvider lang={lang} theme={theme}>
+        <main className="flex min-h-dvh flex-col items-center justify-center bg-gray-50 px-4 dark:bg-gray-950">
+          <div className="max-w-sm text-center">
+            <span className="text-5xl" aria-hidden="true">
+              {data.status === 'expired' ? '⌛' : '📭'}
+            </span>
+            <h1 className="mt-4 text-xl font-semibold text-gray-900 dark:text-white">
+              {data.status === 'expired' ? s.expiredTitle : s.unavailableTitle}
+            </h1>
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              {data.status === 'expired' ? s.expiredBody : s.unavailableBody}
+            </p>
+          </div>
+        </main>
+      </InviteLocaleProvider>
     );
   }
 
   if (data.status === 'locked') {
-    return <PasscodeGate hash={hash} />;
+    return (
+      <InviteLocaleProvider lang={lang} theme={theme}>
+        <PasscodeGate hash={hash} />
+      </InviteLocaleProvider>
+    );
   }
 
   if (data.status === 'error') {
     return (
-      <main className="flex min-h-dvh flex-col items-center justify-center bg-gray-50 px-4 dark:bg-gray-950">
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          Something went wrong. Please try again later.
-        </p>
-      </main>
+      <InviteLocaleProvider lang={lang} theme={theme}>
+        <main className="flex min-h-dvh flex-col items-center justify-center bg-gray-50 px-4 dark:bg-gray-950">
+          <p className="text-sm text-gray-600 dark:text-gray-400">{s.loadError}</p>
+        </main>
+      </InviteLocaleProvider>
     );
   }
 
@@ -168,7 +187,7 @@ export default async function PublicInvitationPage({
   )?.find((el) => el.kind === 'image' && el.image?.url)?.image?.url;
 
   return (
-    <>
+    <InviteLocaleProvider lang={lang} theme={theme}>
       {/* Preload the hero image so LCP fires early */}
       {heroImage && (
         // eslint-disable-next-line @next/next/no-head-element
@@ -180,7 +199,7 @@ export default async function PublicInvitationPage({
         hash={hash}
         appBaseUrl={APP_BASE_URL}
       />
-    </>
+    </InviteLocaleProvider>
   );
 }
 

@@ -4,6 +4,7 @@
 // Pure client component; no server round-trip needed.
 
 import { useCallback } from 'react';
+import { useInviteLocale } from './InviteLocaleProvider';
 
 export interface CalendarEvent {
   title: string;
@@ -88,6 +89,7 @@ interface AddToCalendarProps {
 }
 
 export function AddToCalendar({ event, className = '' }: AddToCalendarProps) {
+  const { s } = useInviteLocale();
   const downloadIcs = useCallback(() => {
     const blob = new Blob([makeIcs(event)], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -104,7 +106,7 @@ export function AddToCalendar({ event, className = '' }: AddToCalendarProps) {
     <div className="flex flex-wrap gap-2">
       <button type="button" onClick={downloadIcs} className={btnClass}>
         <CalIcon />
-        Add to Calendar (.ics)
+        {s.addToCalendar}
       </button>
       <a
         href={googleCalendarUrl(event)}

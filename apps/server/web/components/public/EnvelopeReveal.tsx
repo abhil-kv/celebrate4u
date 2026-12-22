@@ -4,6 +4,7 @@
 // Skippable: pressing "Skip" or waiting 3 s auto-advances to the revealed state.
 
 import { useEffect, useState } from 'react';
+import { useInviteLocale } from './InviteLocaleProvider';
 
 interface EnvelopeRevealProps {
   /** Called when the reveal is done (either animated or skipped). */
@@ -11,6 +12,7 @@ interface EnvelopeRevealProps {
 }
 
 export function EnvelopeReveal({ onDone }: EnvelopeRevealProps) {
+  const { s } = useInviteLocale();
   const [phase, setPhase] = useState<'closed' | 'opening' | 'done'>('closed');
 
   // Auto-open after 600 ms so users on slow connections see something first.
@@ -29,7 +31,7 @@ export function EnvelopeReveal({ onDone }: EnvelopeRevealProps) {
   return (
     <div
       role="presentation"
-      aria-label="Opening your invitation…"
+      aria-label={s.opening}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white dark:bg-gray-950"
     >
       {/* Envelope SVG */}
@@ -73,7 +75,7 @@ export function EnvelopeReveal({ onDone }: EnvelopeRevealProps) {
       </div>
 
       <p className="mt-6 text-sm text-gray-500 dark:text-gray-400 animate-pulse">
-        Opening your invitation…
+        {s.opening}
       </p>
 
       <button
@@ -81,7 +83,7 @@ export function EnvelopeReveal({ onDone }: EnvelopeRevealProps) {
         onClick={onDone}
         className="mt-4 rounded-full border border-gray-300 px-4 py-1.5 text-xs text-gray-600 hover:border-gray-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 dark:border-gray-700 dark:text-gray-400"
       >
-        Skip
+        {s.skip}
       </button>
     </div>
   );

@@ -5,6 +5,7 @@
 // Server-renders as "–" strings so the HTML is valid before hydration.
 
 import { useEffect, useState } from 'react';
+import { useInviteLocale } from './InviteLocaleProvider';
 
 interface CountdownProps {
   /** Absolute ISO 8601 instant — e.g. "2027-02-14T09:00:00.000Z" */
@@ -38,6 +39,7 @@ function pad(n: number) {
 }
 
 export function Countdown({ targetIso, className = '' }: CountdownProps) {
+  const { s, format } = useInviteLocale();
   const targetMs = new Date(targetIso).getTime();
   const [parts, setParts] = useState<Parts | null>(null);
 
@@ -52,18 +54,14 @@ export function Countdown({ targetIso, className = '' }: CountdownProps) {
     return (
       <div className={`flex gap-3 ${className}`} aria-live="off" aria-atomic="true">
         {['–', '–', '–', '–'].map((v, i) => (
-          <Unit key={i} value={v} label={['Days', 'Hours', 'Mins', 'Secs'][i]!} />
+          <Unit key={i} value={v} label={[s.days, s.hours, s.mins, s.secs][i]!} />
         ))}
       </div>
     );
   }
 
   if (parts.past) {
-    return (
-      <p className={`text-sm text-gray-500 ${className}`}>
-        The event has already taken place.
-      </p>
-    );
+    return <p className={`text-sm text-gray-500 ${className}`}>{s.eventPassed}</p>;
   }
 
   return (
@@ -71,12 +69,17 @@ export function Countdown({ targetIso, className = '' }: CountdownProps) {
       className={`flex gap-3 ${className}`}
       aria-live="polite"
       aria-atomic="true"
-      aria-label={`${parts.days} days, ${parts.hours} hours, ${parts.minutes} minutes, ${parts.seconds} seconds remaining`}
+      aria-label={format(s.remainingAria, {
+        days: parts.days,
+        hours: parts.hours,
+        minutes: parts.minutes,
+        seconds: parts.seconds,
+      })}
     >
-      <Unit value={String(parts.days)} label="Days" />
-      <Unit value={pad(parts.hours)} label="Hours" />
-      <Unit value={pad(parts.minutes)} label="Mins" />
-      <Unit value={pad(parts.seconds)} label="Secs" />
+      <Unit value={String(parts.days)} label={s.days} />
+      <Unit value={pad(parts.hours)} label={s.hours} />
+      <Unit value={pad(parts.minutes)} label={s.mins} />
+      <Unit value={pad(parts.seconds)} label={s.secs} />
     </div>
   );
 }

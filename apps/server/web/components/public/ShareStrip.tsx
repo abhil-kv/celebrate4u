@@ -4,6 +4,7 @@
 // Mirror of the SubmitSuccess share row but standalone (no auth context).
 
 import { useState } from 'react';
+import { useInviteLocale } from './InviteLocaleProvider';
 
 interface ShareStripProps {
   url: string;
@@ -20,6 +21,7 @@ function buildEmail(subject: string, body: string): string {
 }
 
 export function ShareStrip({ url, title, className = '' }: ShareStripProps) {
+  const { s } = useInviteLocale();
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -39,7 +41,7 @@ export function ShareStrip({ url, title, className = '' }: ShareStripProps) {
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" onClick={() => void copy()} className={btnClass}>
         <LinkIcon />
-        {copied ? 'Copied!' : 'Copy link'}
+        {copied ? s.copied : s.copyLink}
       </button>
       <a
         href={buildWhatsApp(message)}
@@ -50,9 +52,9 @@ export function ShareStrip({ url, title, className = '' }: ShareStripProps) {
         <WhatsAppIcon />
         WhatsApp
       </a>
-      <a href={buildEmail(title || 'You are invited!', message)} className={btnClass}>
+      <a href={buildEmail(title || s.youreInvited, message)} className={btnClass}>
         <EmailIcon />
-        Email
+        {s.email}
       </a>
     </div>
   );

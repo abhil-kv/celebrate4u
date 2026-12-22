@@ -4,12 +4,14 @@
 // On success the server sets an HTTP-only cookie and the page is reloaded.
 
 import { useState } from 'react';
+import { useInviteLocale } from './InviteLocaleProvider';
 
 interface PasscodeGateProps {
   hash: string;
 }
 
 export function PasscodeGate({ hash }: PasscodeGateProps) {
+  const { s } = useInviteLocale();
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -31,14 +33,14 @@ export function PasscodeGate({ hash }: PasscodeGateProps) {
         return;
       }
       if (res.status === 401) {
-        setError('Incorrect passcode. Please try again.');
+        setError(s.passcodeIncorrect);
       } else if (res.status === 410) {
-        setError('This invitation has expired.');
+        setError(s.passcodeExpired);
       } else {
-        setError('Something went wrong. Please try again.');
+        setError(s.genericError);
       }
     } catch {
-      setError('Network error. Please check your connection and try again.');
+      setError(s.networkError);
     } finally {
       setBusy(false);
     }
@@ -52,11 +54,9 @@ export function PasscodeGate({ hash }: PasscodeGateProps) {
             🔒
           </span>
           <h1 className="mt-3 text-xl font-semibold text-gray-900 dark:text-white">
-            This invitation is private
+            {s.privateTitle}
           </h1>
-          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            Enter the passcode shared by the host.
-          </p>
+          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{s.privateHint}</p>
         </div>
 
         <form onSubmit={(e) => void submit(e)} noValidate>
@@ -64,7 +64,7 @@ export function PasscodeGate({ hash }: PasscodeGateProps) {
             htmlFor="passcode-input"
             className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
           >
-            Passcode
+            {s.passcode}
           </label>
           <input
             id="passcode-input"
@@ -92,7 +92,7 @@ export function PasscodeGate({ hash }: PasscodeGateProps) {
             disabled={!passcode || busy}
             className="mt-4 w-full rounded-xl bg-purple-600 py-2.5 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
           >
-            {busy ? 'Checking…' : 'View Invitation'}
+            {busy ? s.checking : s.viewInvitation}
           </button>
         </form>
       </div>

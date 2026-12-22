@@ -16,6 +16,7 @@ import { Countdown } from './Countdown';
 import { AddToCalendar } from './AddToCalendar';
 import { MapsLinks } from './MapsLinks';
 import { zonedDateTimeToIso } from '@/lib/zonedTime';
+import { useInviteLocale } from './InviteLocaleProvider';
 
 interface PublicInvitationShellProps {
   metadata: InvitationMetadata;
@@ -39,6 +40,7 @@ export function PublicInvitationShell({
   hash,
   appBaseUrl,
 }: PublicInvitationShellProps) {
+  const { s } = useInviteLocale();
   const [revealed, setRevealed] = useState(false);
   // Start as 'desktop' (SSR-safe); swap to real device after hydration.
   const [device, setDevice] = useState<Device>('desktop');
@@ -73,7 +75,7 @@ export function PublicInvitationShell({
       <main
         id="invitation-content"
         className={`transition-opacity duration-700 ${revealed ? 'opacity-100' : 'opacity-0'}`}
-        aria-label={meta.title || 'Invitation'}
+        aria-label={meta.title || s.invitation}
       >
         {/*
          * TemplateRenderer applies maxWidth + margin:0 auto via inline style on ThemeProvider.
@@ -93,14 +95,14 @@ export function PublicInvitationShell({
 
         {/* ── Extras strip ───────────────────────────────────────────────── */}
         <section
-          aria-label="Event actions"
+          aria-label={s.eventActions}
           className="mx-auto max-w-xl space-y-5 px-4 py-8"
         >
           {/* Countdown */}
           {targetIso && (
             <div>
               <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-gray-500">
-                Counting down
+                {s.countingDown}
               </h2>
               <Countdown targetIso={targetIso} />
             </div>
@@ -110,7 +112,7 @@ export function PublicInvitationShell({
           {eventData.date && (
             <div>
               <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-500">
-                Save the date
+                {s.saveTheDate}
               </h2>
               <AddToCalendar
                 event={{
@@ -130,7 +132,7 @@ export function PublicInvitationShell({
           {eventData.venue && (
             <div>
               <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-500">
-                Venue
+                {s.venue}
               </h2>
               <p className="mb-2 text-sm text-gray-700 dark:text-gray-300">
                 {eventData.venue.name}
@@ -156,7 +158,7 @@ export function PublicInvitationShell({
           {/* Share */}
           <div>
             <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-500">
-              Share this invitation
+              {s.shareInvitation}
             </h2>
             <ShareStrip url={invUrl} title={meta.title} />
           </div>

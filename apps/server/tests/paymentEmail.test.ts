@@ -133,6 +133,23 @@ describe('paymentSuccessTemplate', () => {
     expect(textContent).toContain('Asha & Dev');
   });
 
+  it('lists a light and dark invite link for every supported language', () => {
+    const { htmlContent, textContent } = paymentSuccessTemplate({
+      brand: 'Chaaril',
+      eventName: 'Asha & Dev',
+      url: 'http://localhost:3000/i/bIaTjxkBuppa',
+    });
+    for (const lang of ['en', 'hi', 'de', 'es', 'it', 'ar']) {
+      for (const theme of ['light', 'dark']) {
+        const link = `http://localhost:3000/i/bIaTjxkBuppa?lang=${lang}&theme=${theme}`;
+        expect(textContent).toContain(link);
+        expect(htmlContent).toContain(link.replace(/&/g, '&amp;'));
+      }
+    }
+    // The original plain link is still present.
+    expect(textContent).toContain('Your Website: http://localhost:3000/i/bIaTjxkBuppa\n');
+  });
+
   it('escapes HTML in the event name', () => {
     const { htmlContent } = paymentSuccessTemplate({
       brand: 'Chaaril',
