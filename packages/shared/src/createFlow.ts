@@ -59,6 +59,7 @@ export interface DraftDto {
   templateId: string;
   templateNo: number;
   metadata: InvitationMetadata;
+  isPaid?: boolean;
   updatedAt: string;
 }
 

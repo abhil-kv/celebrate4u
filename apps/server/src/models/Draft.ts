@@ -17,6 +17,7 @@ export interface IDraft {
   metadata: InvitationMetadata;
   /** Set once the draft has been submitted; later submits update that invitation. */
   invitationId?: Types.ObjectId;
+  isPaid?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -29,6 +30,7 @@ const draftSchema = new Schema<IDraft>(
     templateNo: { type: Number, min: 1, max: 99, required: true },
     metadata: { type: Schema.Types.Mixed, required: true },
     invitationId: { type: Schema.Types.ObjectId, ref: 'Invitation' },
+    isPaid: { type: Boolean, default: false },
   },
   { timestamps: true, minimize: false },
 );

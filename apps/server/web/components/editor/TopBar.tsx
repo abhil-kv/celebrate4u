@@ -55,7 +55,11 @@ export function TopBar({ onRetry, onResetToDefaults, draftId }: TopBarProps) {
   // preview and submit pages pick up whichever copy is newer.
   const leaveTo = (page: 'preview' | 'submit') => {
     onRetry();
-    router.push(`/${page}/${encodeURIComponent(draftId)}` as never);
+    if (page === 'submit') {
+      router.push(`/payment/${encodeURIComponent(draftId)}` as never);
+    } else {
+      router.push(`/${page}/${encodeURIComponent(draftId)}` as never);
+    }
   };
 
   const deviceLabels: Record<Device, string> = {

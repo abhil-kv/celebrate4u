@@ -25,6 +25,8 @@ export default defineConfig({
       BREVO_SENDER_EMAIL: 'noreply@example.com',
       BREVO_SENDER_NAME: 'Test App',
       EMAIL_RESEND_COOLDOWN_SECONDS: '0',
+      RAZORPAY_KEY_ID: 'rzp_test_placeholder',
+      RAZORPAY_KEY_SECRET: 'placeholder_secret',
     },
   },
 });

@@ -39,6 +39,7 @@ import { validateBody } from '../middleware/validate.js';
 import { Asset } from '../models/Asset.js';
 import { Draft, type DraftDoc } from '../models/Draft.js';
 import { Invitation, type InvitationDoc } from '../models/Invitation.js';
+import { Order } from '../models/Order.js';
 import { collectAssetIds, promoteAssets } from '../services/assets.js';
 import { findDisallowedUrls, sanitizeMetadata } from '../services/sanitize.js';
 
@@ -269,6 +270,62 @@ async function createInvitation(
   throw httpError(500, 'Could not allocate an invitation link', 'HASH_EXHAUSTED');
 }
 
+export async function publishDraftToInvitation(
+  draftId: string,
+  userId: Types.ObjectId,
+): Promise<PublishInvitationResponse> {
+  const draft = await Draft.findOne({ _id: draftId, userId });
+  if (!draft) throw httpError(404, 'Draft not found', 'NOT_FOUND');
+
+  const stored = parseStoredMetadata(draft.metadata);
+  if (!stored.success) throw httpError(500, 'Stored draft is invalid', 'DRAFT_CORRUPT');
+  const metadata = await prepareForPublish(draft.userId, stored.data, draft);
+
+  const existing = draft.invitationId
+    ? await Invitation.findOne({ _id: draft.invitationId, userId: draft.userId })
+    : null;
+
+  let inv: InvitationDoc;
+  let created = false;
+  if (existing) {
+    await applyUpdate(existing, metadata);
+    inv = existing;
+  } else {
+    inv = await createInvitation(draft, metadata);
+    // Claim the draft atomically so two concurrent submits cannot publish it twice.
+    const claimed = await Draft.findOneAndUpdate(
+      { _id: draft._id, invitationId: { $exists: false } },
+      { $set: { invitationId: inv._id } },
+    );
+    if (claimed) {
+      created = true;
+      await promoteAssets(
+        draft.userId.toHexString(),
+        inv.id as string,
+        collectAssetIds(metadata),
+      );
+      await Order.updateMany({ draftId: draft._id }, { $set: { invitationId: inv._id } });
+    } else {
+      await inv.deleteOne();
+      const winner = await Draft.findById(draft._id).select('invitationId');
+      const other = winner?.invitationId
+        ? await Invitation.findById(winner.invitationId)
+        : null;
+      if (!other) throw httpError(409, 'Draft is being published', 'CONFLICT');
+      await applyUpdate(other, metadata);
+      inv = other;
+    }
+  }
+
+  return {
+    id: inv.id as string,
+    hash: inv.hash,
+    url: invitationUrl(inv.hash),
+    version: inv.version,
+    created,
+  };
+}
+
 export function createInvitationsRouter(): Router {
   const router = Router();
   router.use(requireAuth);
@@ -288,57 +345,8 @@ export function createInvitationsRouter(): Router {
     validateBody(publishInvitationSchema),
     asyncHandler(async (req, res) => {
       const { draftId } = req.body as PublishInvitationInput;
-      const draft = await Draft.findOne({ _id: draftId, userId: req.user?._id });
-      if (!draft) throw httpError(404, 'Draft not found', 'NOT_FOUND');
-
-      const stored = parseStoredMetadata(draft.metadata);
-      if (!stored.success)
-        throw httpError(500, 'Stored draft is invalid', 'DRAFT_CORRUPT');
-      const metadata = await prepareForPublish(draft.userId, stored.data, draft);
-
-      const existing = draft.invitationId
-        ? await Invitation.findOne({ _id: draft.invitationId, userId: draft.userId })
-        : null;
-
-      let inv: InvitationDoc;
-      let created = false;
-      if (existing) {
-        await applyUpdate(existing, metadata);
-        inv = existing;
-      } else {
-        inv = await createInvitation(draft, metadata);
-        // Claim the draft atomically so two concurrent submits cannot publish it twice.
-        const claimed = await Draft.findOneAndUpdate(
-          { _id: draft._id, invitationId: { $exists: false } },
-          { $set: { invitationId: inv._id } },
-        );
-        if (claimed) {
-          created = true;
-          await promoteAssets(
-            draft.userId.toHexString(),
-            inv.id as string,
-            collectAssetIds(metadata),
-          );
-        } else {
-          await inv.deleteOne();
-          const winner = await Draft.findById(draft._id).select('invitationId');
-          const other = winner?.invitationId
-            ? await Invitation.findById(winner.invitationId)
-            : null;
-          if (!other) throw httpError(409, 'Draft is being published', 'CONFLICT');
-          await applyUpdate(other, metadata);
-          inv = other;
-        }
-      }
-
-      const body: PublishInvitationResponse = {
-        id: inv.id as string,
-        hash: inv.hash,
-        url: invitationUrl(inv.hash),
-        version: inv.version,
-        created,
-      };
-      res.status(created ? 201 : 200).json(body);
+      const body = await publishDraftToInvitation(draftId, req.user!._id);
+      res.status(body.created ? 201 : 200).json(body);
     }),
   );
 

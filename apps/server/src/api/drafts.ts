@@ -43,6 +43,7 @@ async function toDraftDto(draft: DraftDoc): Promise<DraftResponse> {
       templateId: draft.templateId,
       templateNo: draft.templateNo,
       metadata: parsed.data,
+      isPaid: Boolean(draft.isPaid),
       updatedAt: draft.updatedAt.toISOString(),
     },
     ...(inv
@@ -134,6 +135,7 @@ export function createDraftsRouter(): Router {
           templateId: draft.templateId,
           templateNo: draft.templateNo,
           metadata: parsed.data,
+          isPaid: Boolean(draft.isPaid),
           updatedAt: draft.updatedAt.toISOString(),
         });
       }

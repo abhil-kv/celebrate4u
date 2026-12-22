@@ -21,6 +21,7 @@ import { createCatalogRouter } from './api/catalog.js';
 import { createDraftsRouter } from './api/drafts.js';
 import { createUploadsRouter } from './api/uploads.js';
 import { createInvitationsRouter } from './api/invitations.js';
+import { createPaymentsRouter } from './api/payments.js';
 import { createPublicRouter } from './api/public.js';
 
 export interface CreateAppOptions {
@@ -51,28 +52,68 @@ export function createApp({ dev, auth, fallback }: CreateAppOptions): Express {
             directives: {
               ...helmet.contentSecurityPolicy.getDefaultDirectives(),
               // Google Identity Services: script, button iframe and avatars
+              // Razorpay Checkout: script, frame, API connections
               // (helmet's default style-src already allows https: styles).
-              'script-src': ["'self'", 'https://accounts.google.com/gsi/client'],
-              'frame-src': ["'self'", 'https://accounts.google.com/gsi/'],
+              'script-src': [
+                "'self'",
+                'https://accounts.google.com/gsi/client',
+                'https://checkout.razorpay.com',
+              ],
+              'frame-src': [
+                "'self'",
+                'https://accounts.google.com/gsi/',
+                'https://api.razorpay.com',
+                'https://checkout.razorpay.com',
+              ],
               'img-src': [
                 "'self'",
                 'data:',
                 'blob:',
                 cdnOrigin,
                 'https://*.googleusercontent.com',
+                'https://*.razorpay.com',
               ],
-              'connect-src': ["'self'", s3Origin, 'https://accounts.google.com/gsi/'],
+              'connect-src': [
+                "'self'",
+                s3Origin,
+                'https://accounts.google.com/gsi/',
+                'https://api.razorpay.com',
+                'https://lumberjack.razorpay.com',
+                'https://lumberjack-cx.razorpay.com',
+              ],
               'media-src': ["'self'", 'blob:', cdnOrigin],
             },
           },
     }),
   );
 
-  const allowedOrigins = [env.APP_BASE_URL];
+  const customOrigins = (
+    env.ALLOWED_ORIGINS ? env.ALLOWED_ORIGINS.split(',').map((s) => s.trim()) : []
+  ).filter(Boolean);
+  const baseOrigins = [env.APP_BASE_URL, env.FRONTEND_URL, ...customOrigins].filter(
+    Boolean,
+  ) as string[];
+
+  const allowedOriginsSet = new Set(baseOrigins.map((u) => u.replace(/\/+$/, '')));
+
   app.use(
     cors({
       origin: (origin, cb) => {
-        if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+        if (!origin) return cb(null, true);
+        const normalized = origin.replace(/\/+$/, '');
+        if (allowedOriginsSet.has(normalized)) return cb(null, true);
+
+        // Allow localhost, 127.0.0.1, and ngrok tunnels in development or when matched
+        if (
+          dev ||
+          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalized) ||
+          /^https:\/\/[a-z0-9-]+\.(ngrok-free\.(dev|app)|ngrok\.(io|app))$/i.test(
+            normalized,
+          )
+        ) {
+          return cb(null, true);
+        }
+
         cb(new Error(`CORS: origin ${origin} not allowed`));
       },
       credentials: true,
@@ -117,6 +158,7 @@ export function createApp({ dev, auth, fallback }: CreateAppOptions): Express {
   app.use('/api/drafts', verifyCsrf, createDraftsRouter());
   app.use('/api/uploads', verifyCsrf, createUploadsRouter());
   app.use('/api/invitations', verifyCsrf, createInvitationsRouter());
+  app.use('/api/payments', verifyCsrf, createPaymentsRouter());
   // Public endpoints — no auth, no CSRF (read-only metadata + passcode verify)
   app.use('/api/public', createPublicRouter());
 

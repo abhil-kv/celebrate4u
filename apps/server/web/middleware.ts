@@ -22,5 +22,6 @@ export const config = {
     '/editor/:path*',
     '/preview/:path*',
     '/submit/:path*',
+    '/payment/:path*',
   ],
 };

@@ -82,7 +82,7 @@ export default function PreviewPage({
           </div>
 
           <Link
-            href={`/submit/${encodeURIComponent(draftId)}` as never}
+            href={`/payment/${encodeURIComponent(draftId)}` as never}
             className={`${linkButton} ms-auto bg-purple-600 text-white hover:bg-purple-700`}
           >
             {p.continueToSubmit}

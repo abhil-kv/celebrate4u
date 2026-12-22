@@ -3,7 +3,7 @@
 // Pre-submit checklist. Each problem links back into the editor and selects the offending
 // element. Submit stays disabled while anything blocking is left.
 
-import { use, useState, type ReactNode } from 'react';
+import { use, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   CHECKLIST_GROUPS,
@@ -25,6 +25,7 @@ import {
   useSubmitChecklist,
   type SchemaProblem,
 } from '@/lib/publish';
+import { usePaymentStatus } from '@/lib/payments';
 
 const linkButton =
   'inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600';
@@ -54,12 +55,18 @@ export default function SubmitPage({ params }: { params: Promise<{ draftId: stri
     draftId,
   );
   const publish = usePublishInvitation();
+  const { data: paymentStatus } = usePaymentStatus(draftId, !invitation);
+  const isPaid = Boolean(invitation || draft?.isPaid || paymentStatus?.isPaid);
   const [result, setResult] = useState<PublishInvitationResponse | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
+  const [showChecklist, setShowChecklist] = useState(false);
+
+  const activeUrl = result?.url || invitation?.url;
+  const isUpdated = Boolean(!result?.created && invitation);
 
   const summary = summarizeChecklist(items);
   const blocking = summary.errors + schemaErrors.length;
-  const canSubmit = blocking === 0 && Boolean(metadata) && !publish.isPending;
+  const canSubmit = blocking === 0 && Boolean(metadata) && isPaid && !publish.isPending;
 
   function messageFor(item: ChecklistItem): string {
     const raw = item.params.sectionType;
@@ -72,7 +79,9 @@ export default function SubmitPage({ params }: { params: Promise<{ draftId: stri
     try {
       // Edits made just before leaving the editor may exist only in this browser.
       if (hasUnsyncedEdits) await syncToServer();
-      setResult(await publish.mutateAsync(draftId));
+      const published = await publish.mutateAsync(draftId);
+      setResult(published);
+      setShowChecklist(false);
     } catch (err) {
       if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
         setFailure({ message: err.message, issues: err.issues ?? [] });
@@ -81,6 +90,13 @@ export default function SubmitPage({ params }: { params: Promise<{ draftId: stri
       }
     }
   }
+
+  // When payment is verified and invitation is not yet published, auto-publish to get the sharing link immediately
+  useEffect(() => {
+    if (isPaid && !activeUrl && canSubmit && !publish.isPending && !failure) {
+      void submit();
+    }
+  }, [isPaid, activeUrl, canSubmit, publish.isPending, failure]);
 
   return (
     <RequireUser>
@@ -103,19 +119,67 @@ export default function SubmitPage({ params }: { params: Promise<{ draftId: stri
               </Link>
             </div>
           </div>
-        ) : result ? (
-          <SubmitSuccess
-            draftId={draftId}
-            url={result.url}
-            title={metadata.meta.title}
-            updated={!result.created}
-          />
+        ) : publish.isPending && !activeUrl ? (
+          <div className="mx-auto max-w-md rounded-2xl border border-purple-200 bg-white p-8 text-center shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-purple-100 dark:bg-purple-950/60">
+              <svg
+                className="h-7 w-7 animate-spin text-purple-600 dark:text-purple-400"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                />
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v8z"
+                />
+              </svg>
+            </div>
+            <h2 className="mt-4 text-xl font-bold text-gray-900 dark:text-white">
+              Publishing Your Invitation...
+            </h2>
+            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+              Payment verified! Creating your permanent shareable link and QR code.
+            </p>
+          </div>
+        ) : activeUrl && !showChecklist ? (
+          <div>
+            <SubmitSuccess
+              draftId={draftId}
+              url={activeUrl}
+              title={metadata.meta.title}
+              updated={isUpdated}
+            />
+            <div className="mt-6 text-center">
+              <button
+                type="button"
+                onClick={() => setShowChecklist(true)}
+                className="text-xs text-gray-500 hover:text-purple-600 underline dark:text-gray-400 dark:hover:text-purple-300"
+              >
+                Review Quality Checklist & Re-publish
+              </button>
+            </div>
+          </div>
         ) : (
           <>
-            <Link href={editorHref(draftId) as never} className={secondaryLink}>
-              <span aria-hidden="true">← </span>
-              {p.backToEditing}
-            </Link>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Link href={editorHref(draftId) as never} className={secondaryLink}>
+                <span aria-hidden="true">← </span>
+                {p.backToEditing}
+              </Link>
+              {activeUrl && (
+                <Button variant="secondary" onClick={() => setShowChecklist(false)}>
+                  View Live Share Link →
+                </Button>
+              )}
+            </div>
 
             <h1 className="mt-6 text-2xl font-bold text-gray-900 dark:text-white">
               {p.submitTitle}
@@ -123,12 +187,37 @@ export default function SubmitPage({ params }: { params: Promise<{ draftId: stri
             <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
               {p.submitIntro}
             </p>
-            {invitation && (
+            {invitation ? (
               <p
                 role="note"
                 className="mt-3 rounded-xl bg-purple-50 px-4 py-3 text-sm text-purple-900 dark:bg-purple-950/40 dark:text-purple-200"
               >
                 {p.alreadyLive}
+              </p>
+            ) : !isPaid ? (
+              <div
+                role="alert"
+                className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200"
+              >
+                <div>
+                  <p className="font-semibold">Payment required</p>
+                  <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-300">
+                    Please complete payment before submitting your invitation live.
+                  </p>
+                </div>
+                <Link
+                  href={`/payment/${encodeURIComponent(draftId)}`}
+                  className="rounded-full bg-purple-600 px-4 py-2 text-xs font-semibold text-white hover:bg-purple-700 shadow-sm"
+                >
+                  Go to Payment
+                </Link>
+              </div>
+            ) : (
+              <p
+                role="status"
+                className="mt-3 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-900 dark:bg-green-950/40 dark:text-green-200"
+              >
+                Payment verified. Ready to publish.
               </p>
             )}
 

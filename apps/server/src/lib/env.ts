@@ -74,6 +74,9 @@ const envSchema = z
     // Public origin used in emailed links. Defaults to APP_BASE_URL.
     FRONTEND_URL: z.string().url('FRONTEND_URL must be a valid URL').optional(),
 
+    // Additional comma-separated allowed CORS origins (e.g. ngrok or preview URLs)
+    ALLOWED_ORIGINS: z.string().optional(),
+
     // Brand name used in email subjects/templates. Defaults to BREVO_SENDER_NAME.
     APP_NAME: z.string().min(1).optional(),
 
@@ -152,6 +155,17 @@ const envSchema = z
     // Must equal NEXT_PUBLIC_GOOGLE_CLIENT_ID on the frontend. No client secret is needed.
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
+
+    // Razorpay configuration
+    RAZORPAY_KEY_ID: z.string().default('rzp_test_placeholder'),
+    RAZORPAY_KEY_SECRET: z.string().default('placeholder_secret'),
+    RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
+    PLAN_PRICE_PAISE: z
+      .string()
+      .default('49900')
+      .transform((v) => parseInt(v, 10))
+      .pipe(z.number().min(100)),
+    PLAN_CURRENCY: z.string().default('INR'),
   })
   .transform((data) => {
     try {

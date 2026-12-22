@@ -39,6 +39,7 @@
     "pino": "^9.5.0",
     "pino-http": "^10.3.0",
     "pino-pretty": "^13.0.0",
+    "razorpay": "^2.9.9",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-dropzone": "^19.3.0",

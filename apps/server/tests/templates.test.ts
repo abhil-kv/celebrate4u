@@ -358,13 +358,13 @@ describe('Template registry', () => {
     expect(() => getTemplate('unknown-99')).toThrow();
   });
 
-  it('listTemplates() returns all 30 registered templates', () => {
-    expect(listTemplates().length).toBe(30);
+  it('listTemplates() returns all registered templates', () => {
+    expect(listTemplates().length).toBe(38);
   });
 
-  it('listTemplates("wedding") returns 2 wedding templates', () => {
+  it('listTemplates("wedding") returns 10 wedding templates', () => {
     const wedding = listTemplates('wedding');
-    expect(wedding.length).toBe(2);
+    expect(wedding.length).toBe(10);
     expect(wedding.every((e) => e.manifest.eventType === 'wedding')).toBe(true);
   });
 
@@ -387,26 +387,26 @@ describe('Template registry', () => {
     }
   });
 
-  it('all 15 event types have exactly 2 templates registered', () => {
+  it('all 15 event types have templates registered', () => {
     const eventTypes = [
-      'wedding',
-      'engagement',
-      'birthday',
-      'anniversary',
-      'bride-to-be',
-      'groom-to-be',
-      'baby-shower',
-      'gender-reveal',
-      'naming-ceremony',
-      'housewarming',
-      'religious-ceremony',
-      'graduation',
-      'retirement',
-      'corporate-event',
-      'party-get-together',
-    ];
-    for (const et of eventTypes) {
-      expect(listTemplates(et).length).toBe(2);
+      { type: 'wedding', count: 10 },
+      { type: 'engagement', count: 2 },
+      { type: 'birthday', count: 2 },
+      { type: 'anniversary', count: 2 },
+      { type: 'bride-to-be', count: 2 },
+      { type: 'groom-to-be', count: 2 },
+      { type: 'baby-shower', count: 2 },
+      { type: 'gender-reveal', count: 2 },
+      { type: 'naming-ceremony', count: 2 },
+      { type: 'housewarming', count: 2 },
+      { type: 'religious-ceremony', count: 2 },
+      { type: 'graduation', count: 2 },
+      { type: 'retirement', count: 2 },
+      { type: 'corporate-event', count: 2 },
+      { type: 'party-get-together', count: 2 },
+    ] as const;
+    for (const { type, count } of eventTypes) {
+      expect(listTemplates(type).length).toBe(count);
     }
   });
 });

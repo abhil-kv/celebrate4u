@@ -14,3 +14,4 @@ export * from './auth';
 export * from './contrast';
 export * from './checklist';
 export * from './invitation';
+export * from './payments';
