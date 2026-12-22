@@ -18,7 +18,6 @@ export const CHECKLIST_CODES = [
   'date',
   'venue',
   'datePast',
-  'altText',
   'placeholder',
   'sampleHosts',
   'sampleVenue',
@@ -33,7 +32,6 @@ export const CHECKLIST_GROUP_OF: Record<ChecklistCode, ChecklistGroup> = {
   date: 'details',
   venue: 'details',
   datePast: 'details',
-  altText: 'photos',
   placeholder: 'content',
   sampleHosts: 'content',
   sampleVenue: 'content',
@@ -218,22 +216,6 @@ export function buildChecklist(
     (!eventData.venue?.name.trim() || !eventData.venue.address.trim())
   ) {
     add('venue', 'error', 'venue', 'Add the venue name and address.', {}, eventTab);
-  }
-
-  // ── Photos ───────────────────────────────────────────────────────────────
-  for (const section of visibleSections(metadata)) {
-    for (const element of section.elements) {
-      if (element.kind === 'image' && element.image && !element.image.alt.trim()) {
-        add(
-          'altText',
-          'error',
-          element.id,
-          `A photo in the ${section.type} section has no description (alt text).`,
-          { sectionType: section.type },
-          { sectionId: section.id, elementId: element.id },
-        );
-      }
-    }
   }
 
   // ── Placeholder and leftover sample text ─────────────────────────────────

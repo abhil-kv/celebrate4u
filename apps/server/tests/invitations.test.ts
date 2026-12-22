@@ -459,7 +459,7 @@ describe('POST /api/invitations', () => {
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('NOT_READY');
       const paths = (res.body.issues as { path: string }[]).map((i) => i.path).join(' ');
-      expect(paths).toMatch(/sampleHosts|altText/);
+      expect(paths).toMatch(/sampleHosts/);
       expect(await Invitation.countDocuments()).toBe(0);
       expect((await Draft.findById(draftId))?.invitationId).toBeUndefined();
     });
@@ -468,14 +468,6 @@ describe('POST /api/invitations', () => {
       ['title', (m: InvitationMetadata) => (m.meta.title = '   '), 'title:'],
       ['host', (m: InvitationMetadata) => (m.eventData.hosts = []), 'hosts:'],
       ['date', (m: InvitationMetadata) => delete m.eventData.date, 'date:'],
-      [
-        'alt text',
-        (m: InvitationMetadata) => {
-          const img = m.sections.flatMap((x) => x.elements).find((e) => e.image);
-          if (img?.image) img.image.alt = '';
-        },
-        'altText:',
-      ],
       [
         'placeholder',
         (m: InvitationMetadata) => (m.meta.title = 'Your Name Here'),
@@ -492,6 +484,17 @@ describe('POST /api/invitations', () => {
       expect(
         (res.body.issues as { path: string }[]).some((i) => i.path.startsWith(expected)),
       ).toBe(true);
+    });
+
+    it('does not block publishing a photo without alt text', async () => {
+      const s = await signedInAgent('a@example.com');
+      const { draftId, metadata } = await readyDraft(s);
+      const noAlt = structuredClone(metadata);
+      for (const el of noAlt.sections.flatMap((x) => x.elements)) {
+        if (el.image) el.image.alt = '';
+      }
+      await saveDraft(s, draftId, noAlt);
+      expect((await publish(s, draftId)).status).toBe(201);
     });
 
     it('does not let contrast or past-date warnings block publishing', async () => {

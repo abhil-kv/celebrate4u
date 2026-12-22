@@ -59,22 +59,6 @@ export function useAutosave(
     let failures = 0;
     let disposed = false;
 
-    // Track online / offline status
-    const updateOnlineStatus = () => {
-      const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
-      api.getState().setIsOffline(isOffline);
-      if (!isOffline && api.getState().revision !== api.getState().savedRevision) {
-        // Trigger server sync when coming back online
-        scheduleServerSync(0);
-      }
-    };
-
-    if (typeof window !== 'undefined') {
-      window.addEventListener('online', updateOnlineStatus);
-      window.addEventListener('offline', updateOnlineStatus);
-      updateOnlineStatus();
-    }
-
     // Initialize multi-tab safety coordinator
     tabCoordinatorRef.current = initTabCoordination(userId, draftId, (_msg) => {
       if (options?.onMultiTabDetected) {
@@ -123,6 +107,23 @@ export function useAutosave(
         const backoff = Math.min(RETRY_MAX_MS, RETRY_BASE_MS * 2 ** (failures - 1));
         scheduleServerSync(backoff);
       }
+    }
+
+    // Track online / offline status. Declared after scheduleServerSync, which it calls
+    // immediately (calling it earlier throws "Cannot access before initialization").
+    const updateOnlineStatus = () => {
+      const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+      api.getState().setIsOffline(isOffline);
+      if (!isOffline && api.getState().revision !== api.getState().savedRevision) {
+        // Trigger server sync when coming back online
+        scheduleServerSync(0);
+      }
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+      updateOnlineStatus();
     }
 
     // Subscribe to editor store revisions

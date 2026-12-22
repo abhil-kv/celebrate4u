@@ -23,9 +23,19 @@ export interface TopBarProps {
   onResetToDefaults?: () => void;
   /** Used to open the preview and submit pages for this draft. */
   draftId: string;
+  /** Blocking checklist problems left. Submit only goes on to payment when this is 0. */
+  mustFixCount?: number;
+  /** Called instead of leaving the editor when Submit is pressed with problems left. */
+  onMustFix?: () => void;
 }
 
-export function TopBar({ onRetry, onResetToDefaults, draftId }: TopBarProps) {
+export function TopBar({
+  onRetry,
+  onResetToDefaults,
+  draftId,
+  mustFixCount = 0,
+  onMustFix,
+}: TopBarProps) {
   const { s } = useEditorStrings();
   const router = useRouter();
   const device = useEditor((st) => st.device);
@@ -54,6 +64,10 @@ export function TopBar({ onRetry, onResetToDefaults, draftId }: TopBarProps) {
   // Saves first (browser immediately, server in the background), then leaves the editor. The
   // preview and submit pages pick up whichever copy is newer.
   const leaveTo = (page: 'preview' | 'submit') => {
+    if (page === 'submit' && mustFixCount > 0) {
+      onMustFix?.();
+      return;
+    }
     onRetry();
     if (page === 'submit') {
       router.push(`/payment/${encodeURIComponent(draftId)}` as never);

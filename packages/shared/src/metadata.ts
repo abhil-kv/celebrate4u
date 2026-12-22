@@ -250,7 +250,7 @@ export const ImageContentSchema = z
       .optional(),
     orientation: ImageOrientationSchema,
     shape: ImageShapeSchema,
-    /** May be empty in a draft; the submit checklist requires it. */
+    /** Optional description. When empty, renderers fall back to `imageAlt()` ("image"). */
     alt: z.string().max(300),
     filter: z
       .object({
@@ -263,6 +263,14 @@ export const ImageContentSchema = z
   })
   .strict();
 export type ImageContent = z.infer<typeof ImageContentSchema>;
+
+/** Alt text used for any image whose description is empty. */
+export const DEFAULT_IMAGE_ALT = 'image';
+
+/** The description to put on an `<img>`: the user's own text, or the default. */
+export function imageAlt(alt?: string | null): string {
+  return alt?.trim() || DEFAULT_IMAGE_ALT;
+}
 
 export const ButtonContentSchema = z
   .object({

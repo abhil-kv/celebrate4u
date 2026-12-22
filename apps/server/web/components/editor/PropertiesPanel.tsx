@@ -12,9 +12,21 @@ import { EventPanel } from './EventPanel';
 type TabId = 'selection' | 'theme' | 'event';
 const TABS: TabId[] = ['selection', 'theme', 'event'];
 
-export function PropertiesPanel({ initialTab }: { initialTab?: TabId }) {
+export function PropertiesPanel({
+  initialTab,
+  tabRequest,
+}: {
+  initialTab?: TabId;
+  /** Opens a tab on demand; a new `seq` opens it again even if it was requested before. */
+  tabRequest?: { tab: TabId; seq: number };
+}) {
   const { s } = useEditorStrings();
   const [tab, setTab] = useState<TabId>(initialTab ?? 'selection');
+  const [lastRequest, setLastRequest] = useState(tabRequest);
+  if (tabRequest !== lastRequest) {
+    setLastRequest(tabRequest);
+    if (tabRequest) setTab(tabRequest.tab);
+  }
   const selection = useEditor((st) => st.selection);
   const refs = useRef<Record<TabId, HTMLButtonElement | null>>({
     selection: null,

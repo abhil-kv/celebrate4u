@@ -21,7 +21,11 @@ import {
   sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import type { ImageContent, InvitationElement } from '@lets-celebrate/shared';
+import {
+  imageAlt,
+  type ImageContent,
+  type InvitationElement,
+} from '@lets-celebrate/shared';
 import { ACCEPT_IMAGES, MAX_CONCURRENT_UPLOADS, MAX_IMAGE_MB } from '@/lib/upload/config';
 import { useAssetUpload } from '@/lib/upload/useAssetUpload';
 import { assetToImage } from '@/lib/upload/assetToImage';
@@ -216,7 +220,7 @@ function GalleryThumb({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={src}
-            alt={el.image?.alt || ''}
+            alt={imageAlt(el.image?.alt)}
             className="h-full w-full object-cover"
             draggable={false}
           />

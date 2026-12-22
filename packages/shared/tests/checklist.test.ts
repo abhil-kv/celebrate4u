@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildChecklist,
   contrastRatio,
+  imageAlt,
   looksLikePlaceholder,
   parseHexColor,
   requiredContrast,
@@ -129,22 +130,20 @@ describe('buildChecklist', () => {
     expect(summarizeChecklist(items)).toMatchObject({ canPublish: true, warnings: 1 });
   });
 
-  it('flags every photo without alt text and links to the element', () => {
+  it('does not flag photos without alt text', () => {
     const m = clean();
     m.sections[0].elements[1].image!.alt = '   ';
-    const [item] = buildChecklist(m, { today: '2026-01-01' });
-    expect(item).toMatchObject({
-      code: 'altText',
-      severity: 'error',
-      target: { sectionId: 'sec_hero', elementId: 'el_photo' },
-    });
+    expect(codes(m)).toEqual([]);
+    m.sections[0].elements[1].image!.alt = '';
+    expect(codes(m)).toEqual([]);
   });
 
-  it('ignores photos in hidden sections', () => {
-    const m = clean();
-    m.sections[0].elements[1].image!.alt = '';
-    m.sections[0].visible = false;
-    expect(codes(m)).toEqual([]);
+  it('falls back to the default alt text "image" when a photo has no description', () => {
+    expect(imageAlt('')).toBe('image');
+    expect(imageAlt('   ')).toBe('image');
+    expect(imageAlt(undefined)).toBe('image');
+    expect(imageAlt(null)).toBe('image');
+    expect(imageAlt(' The couple ')).toBe('The couple');
   });
 
   it('flags placeholder text on the canvas and in event data', () => {

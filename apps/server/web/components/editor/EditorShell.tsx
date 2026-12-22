@@ -3,7 +3,7 @@
 // The editor layout: sections (left), canvas (centre), properties (right).
 // Loaded with next/dynamic so the templates and editor code stay out of other pages' bundles.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { DraftDto } from '@lets-celebrate/shared';
 import { getTemplate } from '@/templates';
 import { useTranslation } from '@/lib/i18n';
@@ -11,6 +11,7 @@ import { useEditorStrings } from '@/lib/i18n/useEditorStrings';
 import { Canvas, scrollCanvasToSection } from './Canvas';
 import { ConflictModal } from './ConflictModal';
 import { EditorProvider, useEditorApi } from './EditorContext';
+import { MustFixToasts, useMustFixItems } from './MustFixToasts';
 import { NoticeBar } from './NoticeBar';
 import { OnboardingTour } from './OnboardingTour';
 import { PropertiesPanel } from './PropertiesPanel';
@@ -19,7 +20,7 @@ import { TopBar } from './TopBar';
 import { useAutosave } from './useAutosave';
 import { useEditorShortcuts } from './useEditorShortcuts';
 import { loadDraftFromStorage } from '@/lib/editor/storage';
-import { readEditorFocus } from '@/lib/publish';
+import { readEditorFocus, type EditorFocus } from '@/lib/publish';
 import type { EditorInit } from '@/lib/editor/store';
 
 export interface LayoutProps {
@@ -65,6 +66,37 @@ function Layout({
     return () => cancelAnimationFrame(frame);
   }, [api, focus]);
 
+  // Must-fix items from the Review and submit checklist, shown one at a time. They only appear
+  // when Submit is pressed while any are left.
+  const mustFix = useMustFixItems(draftId);
+  const [showMustFix, setShowMustFix] = useState(false);
+  const [tabRequest, setTabRequest] = useState<
+    { tab: 'event'; seq: number } | undefined
+  >();
+  const closeMustFix = useCallback(() => setShowMustFix(false), []);
+
+  const goToMustFix = useCallback(
+    (target: EditorFocus) => {
+      const { selectElement, selectSection } = api.getState();
+      if (target.elementId) selectElement(target.elementId);
+      else if (target.sectionId) selectSection(target.sectionId);
+      if (target.tab)
+        setTabRequest((prev) => ({ tab: target.tab!, seq: (prev?.seq ?? 0) + 1 }));
+      requestAnimationFrame(() => {
+        if (target.elementId) {
+          document
+            .querySelector<HTMLElement>(
+              `[data-element-id="${CSS.escape(target.elementId)}"]`,
+            )
+            ?.scrollIntoView({ block: 'center' });
+        } else if (target.sectionId) {
+          scrollCanvasToSection(target.sectionId);
+        }
+      });
+    },
+    [api],
+  );
+
   const { saveNow, clearLocal } = useAutosave(draftId, {
     userId,
     onMultiTabDetected: () => setShowMultiTabAlert(true),
@@ -100,7 +132,13 @@ function Layout({
           </button>
         </div>
       )}
-      <TopBar draftId={draftId} onRetry={saveNow} onResetToDefaults={clearLocal} />
+      <TopBar
+        draftId={draftId}
+        onRetry={saveNow}
+        onResetToDefaults={clearLocal}
+        mustFixCount={mustFix.length}
+        onMustFix={() => setShowMustFix(true)}
+      />
       <div className="relative flex min-h-0 flex-1">
         <aside
           aria-label={s.sectionsTitle}
@@ -116,9 +154,15 @@ function Layout({
           aria-label={s.tabSelection}
           className="w-80 shrink-0 border-s border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
         >
-          <PropertiesPanel initialTab={focus.tab} />
+          <PropertiesPanel initialTab={focus.tab} tabRequest={tabRequest} />
         </aside>
       </div>
+      <MustFixToasts
+        items={mustFix}
+        open={showMustFix}
+        onGoTo={goToMustFix}
+        onClose={closeMustFix}
+      />
       <OnboardingTour />
       <ConflictModal
         open={showConflictModal}

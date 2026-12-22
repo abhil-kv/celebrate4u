@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { RequireUser } from '@/components/RequireUser';
 import { TemplatePreviewFrame } from '@/components/create/TemplatePreviewFrame';
+import { useInvitationLiveToast } from '@/components/publish/useInvitationLiveToast';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
@@ -33,6 +34,7 @@ export default function PaymentPage({
   const router = useRouter();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const showInvitationLive = useInvitationLiveToast();
   const { data: user } = useMe();
   const {
     data: draftData,
@@ -54,12 +56,28 @@ export default function PaymentPage({
   const metadata = draft?.metadata;
   const isAlreadyPaid = Boolean(draft?.isPaid || paymentStatus?.isPaid);
 
-  // If already paid, automatically navigate to submit page
+  // If already paid (from an earlier visit), automatically navigate to submit page. Skipped
+  // right after paying here: handlePaid() decides where to go in that case.
   useEffect(() => {
-    if (isAlreadyPaid) {
+    if (isAlreadyPaid && paymentState === 'idle') {
       router.replace(`/submit/${encodeURIComponent(draftId)}`);
     }
-  }, [isAlreadyPaid, draftId, router]);
+  }, [isAlreadyPaid, paymentState, draftId, router]);
+
+  // Payment verified: refresh cached state, then show the live link + QR and leave. If the
+  // invitation could not be published yet (it still needs fixes), the submit page takes over.
+  const handlePaid = async (verification: { url?: string }) => {
+    setPaymentState('success');
+    await queryClient.invalidateQueries({ queryKey: ['draft', draftId] });
+    await queryClient.invalidateQueries({ queryKey: ['payment-status', draftId] });
+    if (verification.url) {
+      showInvitationLive(verification.url);
+      router.push('/dashboard');
+    } else {
+      toast('Payment successful! Opening share link...', 'success');
+      router.push(`/submit/${encodeURIComponent(draftId)}`);
+    }
+  };
 
   const handlePay = async () => {
     setPaymentState('opening');
@@ -93,11 +111,7 @@ export default function PaymentPage({
         });
 
         if (verification.success && verification.status === 'paid') {
-          setPaymentState('success');
-          await queryClient.invalidateQueries({ queryKey: ['draft', draftId] });
-          await queryClient.invalidateQueries({ queryKey: ['payment-status', draftId] });
-          toast('Payment successful! Opening share link...', 'success');
-          router.push(`/submit/${encodeURIComponent(draftId)}`);
+          await handlePaid(verification);
           return;
         }
       }
@@ -138,13 +152,7 @@ export default function PaymentPage({
             });
 
             if (verification.success && verification.status === 'paid') {
-              setPaymentState('success');
-              await queryClient.invalidateQueries({ queryKey: ['draft', draftId] });
-              await queryClient.invalidateQueries({
-                queryKey: ['payment-status', draftId],
-              });
-              toast('Payment successful! Opening share link...', 'success');
-              router.push(`/submit/${encodeURIComponent(draftId)}`);
+              await handlePaid(verification);
             } else {
               throw new Error('Payment verification could not be completed');
             }

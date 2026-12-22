@@ -11,7 +11,7 @@
  */
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import type { Section } from '@lets-celebrate/shared';
+import { imageAlt, type Section } from '@lets-celebrate/shared';
 import {
   PhotoLightbox,
   WheelCarousel,
@@ -35,7 +35,7 @@ function galleryPhotos(section: Section): GalleryPhoto[] {
     .map((el) => ({
       id: el.id,
       url: el.image!.url || el.image!.thumbUrl || '',
-      alt: el.image!.alt ?? '',
+      alt: imageAlt(el.image!.alt),
     }))
     .filter((p) => p.url);
 }

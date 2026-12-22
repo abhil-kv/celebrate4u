@@ -3,6 +3,7 @@
 'use client';
 
 import React, { useRef } from 'react';
+import { DEFAULT_IMAGE_ALT } from '@lets-celebrate/shared';
 
 interface FocalPointPickerProps {
   url: string;
@@ -72,7 +73,7 @@ export function FocalPointPicker({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={url}
-          alt=""
+          alt={DEFAULT_IMAGE_ALT}
           className="h-full w-full object-cover pointer-events-none"
           draggable={false}
         />

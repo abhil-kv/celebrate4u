@@ -17,12 +17,44 @@ import {
 import { asyncHandler } from '../lib/asyncHandler.js';
 import { env } from '../lib/env.js';
 import { httpError } from '../lib/httpError.js';
+import { logger } from '../lib/logger.js';
 import { getRazorpayClient, verifyPaymentSignature } from '../lib/razorpay.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validateBody } from '../middleware/validate.js';
 import { Draft } from '../models/Draft.js';
 import { Order } from '../models/Order.js';
+import { sendEmail } from '../services/email/email.service.js';
+import { paymentSuccessTemplate } from '../services/email/templates/payment-success.template.js';
 import { publishDraftToInvitation } from './invitations.js';
+
+const BRAND = env.APP_NAME ?? env.BREVO_SENDER_NAME;
+
+/** Best effort: a mail problem must never turn a successful payment into an error. */
+async function sendPaymentSuccessEmail(opts: {
+  to: string;
+  eventName: string;
+  url: string;
+}): Promise<void> {
+  try {
+    const { htmlContent, textContent } = paymentSuccessTemplate({
+      brand: BRAND,
+      eventName: opts.eventName,
+      url: opts.url,
+    });
+    await sendEmail({
+      to: opts.to,
+      subject: `Your invitation website is live | ${BRAND}`,
+      htmlContent,
+      textContent,
+    });
+  } catch (err) {
+    // Never log the address or message content.
+    logger.error(
+      { err: err instanceof Error ? err.name : 'unknown' },
+      'Payment success email failed',
+    );
+  }
+}
 
 export function createPaymentsRouter(): Router {
   const router = Router();
@@ -254,6 +286,15 @@ export function createPaymentsRouter(): Router {
         publishedHash = pub.hash;
       } catch {
         // If draft metadata needs fixing on /submit/<id>, payment is still recorded
+      }
+
+      if (publishedUrl && req.user?.email) {
+        const draft = await Draft.findById(order.draftId).select('metadata.meta.title');
+        await sendPaymentSuccessEmail({
+          to: req.user.email,
+          eventName: draft?.metadata?.meta?.title?.trim() || 'your event',
+          url: publishedUrl,
+        });
       }
 
       const body: VerifyPaymentResponse = {

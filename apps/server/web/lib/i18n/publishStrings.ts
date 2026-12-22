@@ -91,7 +91,6 @@ const en: PublishStrings = {
     date: 'Choose the event date.',
     venue: 'Add the venue name and address.',
     datePast: 'The event date is in the past.',
-    altText: 'A photo in the {sectionType} section has no description (alt text).',
     placeholder: 'Replace the placeholder text “{sample}”.',
     sampleHosts: 'The host names are still the template sample ({value}).',
     sampleVenue: 'The venue is still the template sample ({value}).',
@@ -162,7 +161,6 @@ const hi: PublishStrings = {
     date: 'कार्यक्रम की तारीख़ चुनें।',
     venue: 'स्थान का नाम और पता जोड़ें।',
     datePast: 'कार्यक्रम की तारीख़ बीत चुकी है।',
-    altText: '{sectionType} सेक्शन की एक फ़ोटो का विवरण (alt टेक्स्ट) नहीं है।',
     placeholder: 'प्लेसहोल्डर टेक्स्ट “{sample}” बदलें।',
     sampleHosts: 'मेज़बानों के नाम अभी भी टेम्पलेट का नमूना हैं ({value})।',
     sampleVenue: 'स्थान अभी भी टेम्पलेट का नमूना है ({value})।',
@@ -235,7 +233,6 @@ const de: PublishStrings = {
     date: 'Wähle das Datum der Veranstaltung.',
     venue: 'Füge Namen und Adresse des Veranstaltungsorts hinzu.',
     datePast: 'Das Datum der Veranstaltung liegt in der Vergangenheit.',
-    altText: 'Ein Foto im Abschnitt „{sectionType}“ hat keine Beschreibung (Alt-Text).',
     placeholder: 'Ersetze den Platzhaltertext „{sample}“.',
     sampleHosts: 'Die Gastgebernamen sind noch das Vorlagenbeispiel ({value}).',
     sampleVenue: 'Der Ort ist noch das Vorlagenbeispiel ({value}).',
@@ -308,8 +305,6 @@ const es: PublishStrings = {
     date: 'Elige la fecha del evento.',
     venue: 'Añade el nombre y la dirección del lugar.',
     datePast: 'La fecha del evento ya pasó.',
-    altText:
-      'Una foto de la sección “{sectionType}” no tiene descripción (texto alternativo).',
     placeholder: 'Sustituye el texto de ejemplo “{sample}”.',
     sampleHosts:
       'Los nombres de los anfitriones siguen siendo el ejemplo de la plantilla ({value}).',
@@ -382,8 +377,6 @@ const it: PublishStrings = {
     date: 'Scegli la data dell’evento.',
     venue: 'Aggiungi nome e indirizzo del luogo.',
     datePast: 'La data dell’evento è già passata.',
-    altText:
-      'Una foto nella sezione “{sectionType}” non ha descrizione (testo alternativo).',
     placeholder: 'Sostituisci il testo segnaposto “{sample}”.',
     sampleHosts:
       'I nomi degli organizzatori sono ancora quelli di esempio del modello ({value}).',
@@ -456,7 +449,6 @@ const ar: PublishStrings = {
     date: 'اختر تاريخ المناسبة.',
     venue: 'أضف اسم المكان وعنوانه.',
     datePast: 'تاريخ المناسبة في الماضي.',
-    altText: 'إحدى الصور في قسم «{sectionType}» بلا وصف (نص بديل).',
     placeholder: 'استبدل النص النموذجي «{sample}».',
     sampleHosts: 'أسماء المضيفين ما زالت من نموذج القالب ({value}).',
     sampleVenue: 'المكان ما زال من نموذج القالب ({value}).',

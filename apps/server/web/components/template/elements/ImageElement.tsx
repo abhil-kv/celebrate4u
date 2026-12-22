@@ -10,7 +10,7 @@
  */
 
 import React, { useContext } from 'react';
-import type { InvitationElement } from '@lets-celebrate/shared';
+import { imageAlt, type InvitationElement } from '@lets-celebrate/shared';
 import { useUploadStore } from '@/lib/upload/uploadStore';
 import { PhotoFrameContext } from '../PhotoFrameContext';
 import { PhotoFrame } from './PhotoFrame';
@@ -147,7 +147,7 @@ export function ImageElement({ element, mode, onSelect, isSelected }: ImageEleme
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src}
-          alt={img.alt ?? ''}
+          alt={imageAlt(img.alt)}
           style={imgStyle}
           loading={mode === 'view' ? 'lazy' : 'eager'}
           decoding="async"

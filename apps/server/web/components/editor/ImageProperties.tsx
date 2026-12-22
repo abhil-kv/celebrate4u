@@ -178,11 +178,11 @@ export function ImageProperties({ element }: ImagePropertiesProps) {
           value={currentAlt}
           maxLength={250}
           onChange={(e) => patch({ alt: e.target.value }, `alt:${element.id}`)}
-          placeholder="Describe photo for accessibility"
+          placeholder="Describe photo for accessibility (default: image)"
           className="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-purple-600 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
         />
         <p className="text-[11px] text-gray-400">
-          Required before publishing for screen readers.
+          Optional. Read by screen readers; if left empty, “image” is used.
         </p>
       </div>
 
