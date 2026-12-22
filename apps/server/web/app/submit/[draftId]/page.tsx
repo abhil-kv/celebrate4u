@@ -3,7 +3,7 @@
 // Pre-submit checklist. Each problem links back into the editor and selects the offending
 // element. Submit stays disabled while anything blocking is left.
 
-import { use, useEffect, useState, type ReactNode } from 'react';
+import { use, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   CHECKLIST_GROUPS,
@@ -15,7 +15,9 @@ import { RequireUser } from '@/components/RequireUser';
 import { SubmitSuccess } from '@/components/publish/SubmitSuccess';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { useToast } from '@/components/ui/Toast';
 import { ApiError } from '@/lib/api';
+import { useMe } from '@/lib/auth';
 import { useEditorStrings } from '@/lib/i18n/useEditorStrings';
 import { usePublishStrings } from '@/lib/i18n/usePublishStrings';
 import {
@@ -61,8 +63,27 @@ export default function SubmitPage({ params }: { params: Promise<{ draftId: stri
   const [failure, setFailure] = useState<Failure | null>(null);
   const [showChecklist, setShowChecklist] = useState(false);
 
+  // Arriving straight from payment (`?live=1`): the invitation was just published for the
+  // first time, so say "live" rather than "updated". Read after mount to match server output.
+  const [justPaid, setJustPaid] = useState(false);
+  useEffect(() => {
+    setJustPaid(new URLSearchParams(window.location.search).get('live') === '1');
+  }, []);
+
+  // The payment step emails the link when it publishes, so tell the user once. Skipped when this
+  // page published the invitation itself (`result`): no email was sent in that case.
+  const { toast } = useToast();
+  const { data: me } = useMe();
+  const emailToastShown = useRef(false);
+  useEffect(() => {
+    if (justPaid && invitation && !result && me?.email && !emailToastShown.current) {
+      emailToastShown.current = true;
+      toast(`Your invitation link has been sent to ${me.email}`, 'success');
+    }
+  }, [justPaid, invitation, result, me?.email, toast]);
+
   const activeUrl = result?.url || invitation?.url;
-  const isUpdated = Boolean(!result?.created && invitation);
+  const isUpdated = Boolean(!result?.created && invitation && !(justPaid && !result));
 
   const summary = summarizeChecklist(items);
   const blocking = summary.errors + schemaErrors.length;

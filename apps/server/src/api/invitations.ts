@@ -156,8 +156,11 @@ async function prepareForPublish(
   }
   issues.push(...findDisallowedUrls(metadata));
 
-  // Uploaded media must be the caller's own, finished assets. Bundled samples are exempt.
-  const uploaded = collectAssetIds(metadata).filter((id) => !id.startsWith('sample-'));
+  // Uploaded media must be the caller's own, finished assets. Bundled samples and the editor's
+  // empty-frame placeholders (`placeholder-<elementId>`, no upload behind them) are exempt.
+  const uploaded = collectAssetIds(metadata).filter(
+    (id) => !id.startsWith('sample-') && !id.startsWith('placeholder-'),
+  );
   if (uploaded.length) {
     const usable = await Asset.find({
       userId,

@@ -486,14 +486,31 @@ describe('POST /api/invitations', () => {
       ).toBe(true);
     });
 
-    it('does not block publishing a photo without alt text', async () => {
+    it('publishes with empty gallery frames and no alt text, but blocks a missing upload', async () => {
       const s = await signedInAgent('a@example.com');
       const { draftId, metadata } = await readyDraft(s);
-      const noAlt = structuredClone(metadata);
-      for (const el of noAlt.sections.flatMap((x) => x.elements)) {
+      const photo = (m: InvitationMetadata) =>
+        m.sections.flatMap((x) => x.elements).find((e) => e.image)!;
+
+      // An uploaded asset that does not exist is still rejected.
+      const missing = structuredClone(metadata);
+      photo(missing).image!.assetId = 'ast_does_not_exist';
+      await saveDraft(s, draftId, missing);
+      const blocked = await publish(s, draftId);
+      expect(blocked.status).toBe(400);
+      expect((blocked.body.issues as { path: string }[]).map((i) => i.path)).toContain(
+        'assets.ast_does_not_exist',
+      );
+
+      // An empty frame (editor placeholder asset) with no alt text publishes fine.
+      const empty = structuredClone(metadata);
+      for (const el of empty.sections.flatMap((x) => x.elements)) {
         if (el.image) el.image.alt = '';
       }
-      await saveDraft(s, draftId, noAlt);
+      const frame = photo(empty);
+      frame.image!.assetId = `placeholder-${frame.id.slice(0, 40)}`;
+      frame.image!.url = '/samples/placeholder.png';
+      await saveDraft(s, draftId, empty);
       expect((await publish(s, draftId)).status).toBe(201);
     });
 

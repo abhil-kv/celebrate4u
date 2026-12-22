@@ -117,7 +117,7 @@ const en: PublishStrings = {
   copyLink: 'Copy link',
   copied: 'Link copied',
   qrAlt: 'QR code for your invitation link',
-  shareHeading: 'Share',
+  shareHeading: 'Invite your guests',
   shareWhatsApp: 'WhatsApp',
   shareEmail: 'Email',
   shareInstagram: 'Instagram',
