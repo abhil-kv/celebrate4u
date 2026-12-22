@@ -83,6 +83,9 @@ export interface TranslationDictionary {
   dashboardEmptyTitle: string;
   dashboardEmptyDesc: string;
   dashboardCreateBtn: string;
+  dashboardCopyBtn: string;
+  dashboardCopied: string;
+  dashboardCopyError: string;
   dashboardEditBtn: string;
   dashboardDeleteBtn: string;
   dashboardDeleteTitle: string;

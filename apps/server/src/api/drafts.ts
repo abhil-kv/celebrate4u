@@ -124,11 +124,26 @@ export function createDraftsRouter(): Router {
     '/',
     asyncHandler(async (req, res) => {
       const rows = await Draft.find({ userId: req.user?._id }).sort({ updatedAt: -1 });
+      // Paid drafts that were published expose their invite link so the dashboard can copy it.
+      const invitationIds = rows.flatMap((d) =>
+        d.isPaid && d.invitationId ? [d.invitationId] : [],
+      );
+      const hashById = new Map<string, string>();
+      if (invitationIds.length > 0) {
+        const invitations = await Invitation.find({
+          _id: { $in: invitationIds },
+          userId: req.user?._id,
+        }).select('hash');
+        for (const inv of invitations) hashById.set(inv.id as string, inv.hash);
+      }
       const drafts: DraftListResponse['drafts'] = [];
       for (const draft of rows) {
         // A corrupt stored draft is left out of the list rather than failing the whole page.
         const parsed = parseStoredMetadata(draft.metadata);
         if (!parsed.success) continue;
+        const hash = draft.invitationId
+          ? hashById.get(draft.invitationId.toString())
+          : undefined;
         drafts.push({
           id: draft.id as string,
           eventType: draft.eventType,
@@ -136,6 +151,7 @@ export function createDraftsRouter(): Router {
           templateNo: draft.templateNo,
           metadata: parsed.data,
           isPaid: Boolean(draft.isPaid),
+          ...(hash ? { inviteUrl: invitationUrl(hash) } : {}),
           updatedAt: draft.updatedAt.toISOString(),
         });
       }

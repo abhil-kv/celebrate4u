@@ -14,6 +14,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useMe } from '@/lib/auth';
 import { useDeleteDraft, useMyDrafts } from '@/lib/create';
 import { useTranslation } from '@/lib/i18n';
+import { copyText } from '@/lib/publish';
 
 // Pop-up entrance: the buttons scale up from 0 with an overshoot ("spring") curve.
 const fabClass =
@@ -49,6 +50,11 @@ export default function DashboardPage() {
   }, [data]);
 
   const titleOf = (draft: DraftDto) => draft.metadata.meta.title || t.dashboardUntitled;
+
+  const copyInviteUrl = async (url: string) => {
+    const ok = await copyText(url);
+    toast(ok ? t.dashboardCopied : t.dashboardCopyError, ok ? 'success' : 'error');
+  };
 
   const confirmDelete = () => {
     if (!toDelete) return;
@@ -148,6 +154,32 @@ export default function DashboardPage() {
                         />
                         {/* Floating actions: revealed on hover / keyboard focus (always shown on touch). */}
                         <div className="absolute end-3 top-3 z-10 flex gap-2 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                          {draft.isPaid && draft.inviteUrl && (
+                            <button
+                              type="button"
+                              data-fab
+                              aria-label={t.dashboardCopyBtn}
+                              onClick={() => void copyInviteUrl(draft.inviteUrl ?? '')}
+                              className={`${fabClass} bg-white text-purple-700 hover:bg-purple-50 dark:bg-gray-800 dark:text-purple-300 dark:hover:bg-gray-700`}
+                            >
+                              <svg
+                                aria-hidden="true"
+                                viewBox="0 0 24 24"
+                                className={iconClass}
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <rect x="9" y="9" width="13" height="13" rx="2" />
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                              </svg>
+                              <span role="tooltip" className={tooltipClass}>
+                                {t.dashboardCopyBtn}
+                              </span>
+                            </button>
+                          )}
                           <Link
                             href={`/editor/${draft.id}`}
                             data-fab

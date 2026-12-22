@@ -60,6 +60,8 @@ export interface DraftDto {
   templateNo: number;
   metadata: InvitationMetadata;
   isPaid?: boolean;
+  /** Public invite link; only set by the list endpoint for paid, published drafts. */
+  inviteUrl?: string;
   updatedAt: string;
 }
 

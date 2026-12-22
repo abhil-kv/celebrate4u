@@ -62,6 +62,9 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     dashboardEmptyDesc:
       'Pick a celebration, choose a template and share your invitation in minutes.',
     dashboardCreateBtn: 'Create invitation',
+    dashboardCopyBtn: 'Copy invite link',
+    dashboardCopied: 'Invite link copied',
+    dashboardCopyError: 'Unable to copy. Try again.',
     dashboardEditBtn: 'Edit',
     dashboardDeleteBtn: 'Delete',
     dashboardDeleteTitle: 'Delete this invitation?',
@@ -217,6 +220,9 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     dashboardEmptyDesc:
       'उत्सव चुनें, टेम्पलेट पसंद करें और कुछ ही मिनटों में अपना निमंत्रण साझा करें।',
     dashboardCreateBtn: 'निमंत्रण बनाएं',
+    dashboardCopyBtn: 'आमंत्रण लिंक कॉपी करें',
+    dashboardCopied: 'आमंत्रण लिंक कॉपी हो गया',
+    dashboardCopyError: 'कॉपी नहीं हो सका। फिर कोशिश करें।',
     dashboardEditBtn: 'संपादित करें',
     dashboardDeleteBtn: 'हटाएं',
     dashboardDeleteTitle: 'यह निमंत्रण हटाएं?',
@@ -373,6 +379,9 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     dashboardEmptyDesc:
       'Wählen Sie eine Feier, suchen Sie eine Vorlage aus und teilen Sie Ihre Einladung in wenigen Minuten.',
     dashboardCreateBtn: 'Einladung erstellen',
+    dashboardCopyBtn: 'Einladungslink kopieren',
+    dashboardCopied: 'Einladungslink kopiert',
+    dashboardCopyError: 'Kopieren fehlgeschlagen. Bitte erneut versuchen.',
     dashboardEditBtn: 'Bearbeiten',
     dashboardDeleteBtn: 'Löschen',
     dashboardDeleteTitle: 'Diese Einladung löschen?',
@@ -530,6 +539,9 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     dashboardEmptyDesc:
       'Elige una celebración, escoge una plantilla y comparte tu invitación en minutos.',
     dashboardCreateBtn: 'Crear invitación',
+    dashboardCopyBtn: 'Copiar enlace de invitación',
+    dashboardCopied: 'Enlace de invitación copiado',
+    dashboardCopyError: 'No se pudo copiar. Inténtalo de nuevo.',
     dashboardEditBtn: 'Editar',
     dashboardDeleteBtn: 'Eliminar',
     dashboardDeleteTitle: '¿Eliminar esta invitación?',
@@ -684,6 +696,9 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     dashboardEmptyDesc:
       'Scegli una celebrazione, seleziona un modello e condividi il tuo invito in pochi minuti.',
     dashboardCreateBtn: 'Crea invito',
+    dashboardCopyBtn: 'Copia link di invito',
+    dashboardCopied: 'Link di invito copiato',
+    dashboardCopyError: 'Impossibile copiare. Riprova.',
     dashboardEditBtn: 'Modifica',
     dashboardDeleteBtn: 'Elimina',
     dashboardDeleteTitle: 'Eliminare questo invito?',
@@ -839,6 +854,9 @@ export const translations: Record<SupportedLanguage, TranslationDictionary> = {
     dashboardEmptyDesc:
       'اختر مناسبة، وحدد قالباً، وشارك دعوتك الفاخرة خلال دقائق معدودة.',
     dashboardCreateBtn: 'إنشاء دعوة',
+    dashboardCopyBtn: 'نسخ رابط الدعوة',
+    dashboardCopied: 'تم نسخ رابط الدعوة',
+    dashboardCopyError: 'تعذر النسخ. حاول مرة أخرى.',
     dashboardEditBtn: 'تعديل',
     dashboardDeleteBtn: 'حذف',
     dashboardDeleteTitle: 'حذف هذه الدعوة؟',
