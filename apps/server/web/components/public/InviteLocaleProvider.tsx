@@ -21,28 +21,76 @@ import { getLanguageInfo } from '@/lib/i18n/context';
 import type { SupportedLanguage } from '@/lib/i18n/types';
 import type { InviteTheme } from '@/lib/i18n/inviteParams';
 
-interface InviteLocaleValue {
+export interface InviteLocaleValue {
   lang: SupportedLanguage;
   theme: InviteTheme;
   s: InviteStrings;
   format: typeof formatInvite;
+  setLang: (lang: SupportedLanguage) => void;
+  setTheme: (theme: InviteTheme) => void;
+  toggleTheme: () => void;
 }
 
 const InviteLocaleContext = createContext<InviteLocaleValue | null>(null);
 
 export function InviteLocaleProvider({
-  lang,
-  theme,
+  lang: initialLang,
+  theme: initialTheme,
   children,
 }: {
   lang: SupportedLanguage;
   theme: InviteTheme;
   children: ReactNode;
 }) {
+  const [lang, setLangState] = useState<SupportedLanguage>(initialLang);
+  const [theme, setThemeState] = useState<InviteTheme>(initialTheme);
   const dir = getLanguageInfo(lang).dir;
   const [mounted, setMounted] = useState(false);
 
+  useEffect(() => {
+    setLangState(initialLang);
+  }, [initialLang]);
+
+  useEffect(() => {
+    setThemeState(initialTheme);
+  }, [initialTheme]);
+
   useEffect(() => setMounted(true), []);
+
+  const updateUrl = (newLang: SupportedLanguage, newTheme: InviteTheme) => {
+    if (typeof window === 'undefined') return;
+    try {
+      const url = new URL(window.location.href);
+      if (newLang === 'en') {
+        url.searchParams.delete('lang');
+      } else {
+        url.searchParams.set('lang', newLang);
+      }
+      if (newTheme === 'light') {
+        url.searchParams.delete('theme');
+      } else {
+        url.searchParams.set('theme', newTheme);
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch {
+      // ignore
+    }
+  };
+
+  const setLang = (newLang: SupportedLanguage) => {
+    setLangState(newLang);
+    updateUrl(newLang, theme);
+  };
+
+  const setTheme = (newTheme: InviteTheme) => {
+    setThemeState(newTheme);
+    updateUrl(lang, newTheme);
+  };
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+  };
 
   // Runs one render after mount so it lands AFTER the app-wide LanguageProvider and
   // AppThemeProvider effects, which apply the visitor's stored preferences on mount.
@@ -68,7 +116,15 @@ export function InviteLocaleProvider({
   }, [mounted, lang, dir, theme]);
 
   const value = useMemo(
-    () => ({ lang, theme, s: inviteStrings[lang], format: formatInvite }),
+    () => ({
+      lang,
+      theme,
+      s: inviteStrings[lang],
+      format: formatInvite,
+      setLang,
+      setTheme,
+      toggleTheme,
+    }),
     [lang, theme],
   );
 

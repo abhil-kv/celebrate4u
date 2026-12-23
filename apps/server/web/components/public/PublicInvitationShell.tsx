@@ -6,9 +6,11 @@
 // The TemplateRenderer itself is heavy with its font loader, so this is a thin
 // client component that defers to the server-rendered content wherever possible.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Device, InvitationMetadata } from '@lets-celebrate/shared';
 import { TemplateRenderer } from '@/components/template/TemplateRenderer';
+import { TopNav } from './TopNav';
+import { adaptMetadataForTheme } from '@/lib/theme/adaptInviteTheme';
 import { EnvelopeReveal } from './EnvelopeReveal';
 import { MusicPlayer } from './MusicPlayer';
 import { ShareStrip } from './ShareStrip';
@@ -40,7 +42,7 @@ export function PublicInvitationShell({
   hash,
   appBaseUrl,
 }: PublicInvitationShellProps) {
-  const { s } = useInviteLocale();
+  const { s, theme: inviteTheme } = useInviteLocale();
   const [revealed, setRevealed] = useState(false);
   // Start as 'desktop' (SSR-safe); swap to real device after hydration.
   const [device, setDevice] = useState<Device>('desktop');
@@ -60,8 +62,13 @@ export function PublicInvitationShell({
     }).catch(() => undefined);
   }, [hash]);
 
+  const adaptedMetadata = useMemo(
+    () => adaptMetadataForTheme(metadata, inviteTheme),
+    [metadata, inviteTheme],
+  );
+
   const invUrl = `${appBaseUrl}/i/${hash}`;
-  const { eventData, music, meta } = metadata;
+  const { eventData, music, meta } = adaptedMetadata;
 
   const targetIso = eventData.date
     ? zonedDateTimeToIso(eventData.date, eventData.time ?? '00:00', eventData.timezone)
@@ -71,10 +78,13 @@ export function PublicInvitationShell({
     <>
       {!revealed && <EnvelopeReveal onDone={() => setRevealed(true)} />}
 
+      {/* Top Navigation */}
+      {revealed && <TopNav metadata={adaptedMetadata} />}
+
       {/* Main invitation content */}
       <main
         id="invitation-content"
-        className={`transition-opacity duration-700 ${revealed ? 'opacity-100' : 'opacity-0'}`}
+        className={`transition-opacity duration-700 pt-14 md:pt-16 ${revealed ? 'opacity-100' : 'opacity-0'}`}
         aria-label={meta.title || s.invitation}
       >
         {/*
@@ -85,7 +95,7 @@ export function PublicInvitationShell({
          */}
         <div style={{ display: 'contents' }}>
           <TemplateRenderer
-            metadata={metadata}
+            metadata={adaptedMetadata}
             mode="view"
             device={device}
             fitToViewport

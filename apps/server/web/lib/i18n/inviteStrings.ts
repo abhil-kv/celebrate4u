@@ -52,6 +52,15 @@ export interface InviteStrings {
   unavailableTitle: string;
   unavailableBody: string;
   loadError: string;
+  // Navigation & Drawer
+  menu: string;
+  closeMenu: string;
+  language: string;
+  theme: string;
+  themeLight: string;
+  themeDark: string;
+  navigation: string;
+  backToTop: string;
 }
 
 const en: InviteStrings = {
@@ -94,6 +103,14 @@ const en: InviteStrings = {
   unavailableBody:
     'The host may have taken this invitation offline. Contact them directly for details.',
   loadError: 'Something went wrong. Please try again later.',
+  menu: 'Menu',
+  closeMenu: 'Close menu',
+  language: 'Language',
+  theme: 'Theme',
+  themeLight: 'Light',
+  themeDark: 'Dark',
+  navigation: 'Navigation',
+  backToTop: 'Back to top',
 };
 
 const hi: InviteStrings = {
@@ -135,6 +152,14 @@ const hi: InviteStrings = {
   unavailableBody:
     'हो सकता है मेज़बान ने इस निमंत्रण को हटा लिया हो। जानकारी के लिए उनसे सीधे संपर्क करें।',
   loadError: 'कुछ गड़बड़ हो गई। कृपया बाद में फिर कोशिश करें।',
+  menu: 'मेनू',
+  closeMenu: 'मेनू बंद करें',
+  language: 'भाषा',
+  theme: 'थीम',
+  themeLight: 'लाइट',
+  themeDark: 'डार्क',
+  navigation: 'नेविगेशन',
+  backToTop: 'शीर्ष पर वापस जाएँ',
 };
 
 const de: InviteStrings = {
@@ -179,6 +204,14 @@ const de: InviteStrings = {
   unavailableBody:
     'Die Gastgeber haben diese Einladung möglicherweise offline genommen. Wenden Sie sich direkt an sie.',
   loadError: 'Etwas ist schiefgelaufen. Bitte versuchen Sie es später erneut.',
+  menu: 'Menü',
+  closeMenu: 'Menü schließen',
+  language: 'Sprache',
+  theme: 'Design',
+  themeLight: 'Hell',
+  themeDark: 'Dunkel',
+  navigation: 'Navigation',
+  backToTop: 'Nach oben',
 };
 
 const es: InviteStrings = {
@@ -221,6 +254,14 @@ const es: InviteStrings = {
   unavailableBody:
     'Es posible que el anfitrión haya retirado esta invitación. Contáctalo directamente para más detalles.',
   loadError: 'Algo salió mal. Inténtalo de nuevo más tarde.',
+  menu: 'Menú',
+  closeMenu: 'Cerrar menú',
+  language: 'Idioma',
+  theme: 'Tema',
+  themeLight: 'Claro',
+  themeDark: 'Oscuro',
+  navigation: 'Navegación',
+  backToTop: 'Volver arriba',
 };
 
 const it: InviteStrings = {
@@ -263,6 +304,14 @@ const it: InviteStrings = {
   unavailableBody:
     "L'organizzatore potrebbe aver rimosso questo invito. Contattalo direttamente per i dettagli.",
   loadError: 'Qualcosa è andato storto. Riprova più tardi.',
+  menu: 'Menu',
+  closeMenu: 'Chiudi menu',
+  language: 'Lingua',
+  theme: 'Tema',
+  themeLight: 'Chiaro',
+  themeDark: 'Scuro',
+  navigation: 'Navigazione',
+  backToTop: 'Torna in cima',
 };
 
 const ar: InviteStrings = {
@@ -303,6 +352,14 @@ const ar: InviteStrings = {
   unavailableTitle: 'لم تعد هذه الدعوة متاحة',
   unavailableBody: 'ربما أزال المضيف هذه الدعوة. تواصل معه مباشرة للحصول على التفاصيل.',
   loadError: 'حدث خطأ ما. حاول مرة أخرى لاحقًا.',
+  menu: 'القائمة',
+  closeMenu: 'إغلاق القائمة',
+  language: 'اللغة',
+  theme: 'المظهر',
+  themeLight: 'فاتح',
+  themeDark: 'داكن',
+  navigation: 'التنقل',
+  backToTop: 'العودة إلى الأعلى',
 };
 
 export const inviteStrings: Record<SupportedLanguage, InviteStrings> = {
