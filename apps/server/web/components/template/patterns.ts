@@ -75,6 +75,103 @@ const TILES: Record<Exclude<PatternType, 'none'>, Tile> = {
     body: (c) =>
       `<path fill="none" stroke="${c}" stroke-width="0.8" d="M0 3h12M0 6h12M0 9h12M12 15h12M12 18h12M12 21h12M15 0v12M18 0v12M21 0v12M3 12v12M6 12v12M9 12v12"/>`,
   },
+  stripes: {
+    size: 16,
+    body: (c) =>
+      `<path d="M0 16L16 0M-4 4L4 -4M12 20L20 12" stroke="${c}" stroke-width="1.2" fill="none"/>`,
+  },
+  polka: {
+    size: 32,
+    body: (c) =>
+      `<g fill="${c}"><circle cx="8" cy="8" r="3"/><circle cx="24" cy="24" r="3"/></g>`,
+  },
+  chevron: {
+    size: 32,
+    body: (c) =>
+      `<path d="M0 12L16 4L32 12M0 28L16 20L32 28" stroke="${c}" stroke-width="1.4" fill="none"/>`,
+  },
+  waves: {
+    size: 32,
+    body: (c) =>
+      `<path d="M0 8Q8 0 16 8T32 8M0 24Q8 16 16 24T32 24" stroke="${c}" stroke-width="1.4" fill="none"/>`,
+  },
+  scallop: {
+    size: 32,
+    body: (c) =>
+      `<path d="M0 8a8 8 0 0 0 16 0a8 8 0 0 0 16 0M-8 24a8 8 0 0 0 16 0a8 8 0 0 0 16 0a8 8 0 0 0 16 0" stroke="${c}" stroke-width="1.2" fill="none"/>`,
+  },
+  hearts: {
+    size: 48,
+    body: (c) => `<path d="M24 32C10 22 14 12 24 20C34 12 38 22 24 32Z" fill="${c}"/>`,
+  },
+  stars: {
+    size: 48,
+    body: (c) =>
+      `<g fill="${c}"><polygon points="24,17 25.76,21.57 30.66,21.84 26.85,24.93 28.11,29.66 24,27 19.89,29.66 21.15,24.93 17.34,21.84 22.24,21.57"/><circle cx="6" cy="40" r="1.2"/><circle cx="42" cy="8" r="1"/></g>`,
+  },
+  leaves: {
+    size: 60,
+    body: (c) =>
+      `<g fill="none" stroke="${c}" stroke-width="1.2" stroke-linecap="round"><path d="M30 10c8 8 8 18 0 26-8-8-8-18 0-26z"/><path d="M30 36v14"/></g>`,
+  },
+  grid: {
+    size: 32,
+    body: (c) =>
+      `<path d="M0 0H32M0 0V32" stroke="${c}" stroke-width="0.8" fill="none"/>`,
+  },
+  sparkle: {
+    size: 64,
+    body: (c) =>
+      `<g fill="${c}"><path d="M32 20Q33 31 44 32Q33 33 32 44Q31 33 20 32Q31 31 32 20Z"/><path d="M8 4Q8.6 7.4 12 8Q8.6 8.6 8 12Q7.4 8.6 4 8Q7.4 7.4 8 4Z"/><path d="M54 48Q54.6 51.4 58 52Q54.6 52.6 54 56Q53.4 52.6 50 52Q53.4 51.4 54 48Z"/></g>`,
+  },
+  artdeco: {
+    size: 48,
+    body: (c) =>
+      `<g fill="none" stroke="${c}" stroke-width="1">${[
+        [0, 0],
+        [48, 0],
+        [0, 48],
+        [48, 48],
+      ]
+        .map(
+          ([x, y]) =>
+            `<circle cx="${x}" cy="${y}" r="12"/><circle cx="${x}" cy="${y}" r="24"/>`,
+        )
+        .join('')}</g>`,
+  },
+  rings: {
+    size: 40,
+    body: (c) =>
+      `<g fill="none" stroke="${c}" stroke-width="1">${[
+        [0, 0],
+        [40, 0],
+        [0, 40],
+        [40, 40],
+        [20, 20],
+      ]
+        .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="20"/>`)
+        .join('')}</g>`,
+  },
+  quatrefoil: {
+    size: 48,
+    body: (c) =>
+      `<g fill="none" stroke="${c}" stroke-width="1.2"><circle cx="24" cy="16" r="8"/><circle cx="24" cy="32" r="8"/><circle cx="16" cy="24" r="8"/><circle cx="32" cy="24" r="8"/></g>`,
+  },
+  zigzag: {
+    size: 24,
+    body: (c) =>
+      `<path d="M0 6L6 0L12 6L18 0L24 6M0 18L6 12L12 18L18 12L24 18" stroke="${c}" stroke-width="1.2" fill="none"/>`,
+  },
+  bubbles: {
+    size: 72,
+    body: (c) =>
+      `<g fill="none" stroke="${c}" stroke-width="1.2"><circle cx="16" cy="18" r="8"/><circle cx="50" cy="12" r="4"/><circle cx="40" cy="46" r="10"/><circle cx="12" cy="56" r="5"/><circle cx="64" cy="62" r="6"/></g>`,
+  },
+  crosses: {
+    size: 20,
+    body: (c) =>
+      `<path d="M7 7l6 6M13 7l-6 6" stroke="${c}" stroke-width="1.2" stroke-linecap="round" fill="none"/>`,
+  },
 };
 
 /** CSS `background-image` value for the pattern, or undefined for none. */

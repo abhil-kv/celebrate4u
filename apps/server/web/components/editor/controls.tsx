@@ -2,8 +2,9 @@
 
 // Small form controls shared by the editor panels. All are labelled and keyboard operable.
 
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { isHexColor, normHex, toColorInput } from '@/lib/editor/color';
+import { loadFontPreviews } from '@/lib/fonts';
 import { useEditorStrings } from '@/lib/i18n/useEditorStrings';
 
 export const fieldInputClass =
@@ -193,6 +194,182 @@ export function SelectField({
           </option>
         ))}
       </select>
+    </Field>
+  );
+}
+
+const fontStack = (family: string) => `'${family}', sans-serif`;
+
+/**
+ * Font picker whose options are each drawn in their own typeface. A custom listbox rather than a
+ * native <select>, because browsers (Safari in particular) ignore font styling on <option>.
+ */
+export function FontSelectField({
+  label,
+  value,
+  families,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  value: string;
+  families: readonly string[];
+  onChange: (family: string) => void;
+  disabled?: boolean;
+}) {
+  const id = useId();
+  const listId = `${id}-list`;
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(
+    null,
+  );
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  const openList = () => {
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    // Flip above the button when there is little room below.
+    const top =
+      spaceBelow < 260 && rect.top > spaceBelow
+        ? Math.max(8, rect.top - 264)
+        : rect.bottom + 4;
+    setPos({ top, left: rect.left, width: rect.width });
+    setActive(Math.max(0, families.indexOf(value)));
+    setOpen(true);
+    loadFontPreviews(families);
+  };
+  const close = (refocus: boolean) => {
+    setOpen(false);
+    if (refocus) buttonRef.current?.focus();
+  };
+  const choose = (family: string) => {
+    if (family !== value) onChange(family);
+    close(true);
+  };
+
+  // Close on outside click, resize, or scrolling anything but the list itself.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!listRef.current?.contains(t) && !buttonRef.current?.contains(t))
+        setOpen(false);
+    };
+    const onScroll = (e: Event) => {
+      if (!listRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onResize = () => setOpen(false);
+    document.addEventListener('mousedown', onDown);
+    window.addEventListener('scroll', onScroll, true);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [open]);
+
+  // Keep the active option visible.
+  useEffect(() => {
+    if (!open) return;
+    (listRef.current?.children[active] as HTMLElement | undefined)?.scrollIntoView({
+      block: 'nearest',
+    });
+  }, [open, active]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!open) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
+        e.preventDefault();
+        openList();
+      }
+      return;
+    }
+    const last = families.length - 1;
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault();
+        setActive((a) => Math.min(last, a + 1));
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        setActive((a) => Math.max(0, a - 1));
+        break;
+      case 'Home':
+        e.preventDefault();
+        setActive(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        setActive(last);
+        break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        choose(families[active]!);
+        break;
+      case 'Escape':
+        e.preventDefault();
+        close(true);
+        break;
+      case 'Tab':
+        setOpen(false);
+        break;
+    }
+  };
+
+  return (
+    <Field label={label} htmlFor={id}>
+      <button
+        ref={buttonRef}
+        id={id}
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        disabled={disabled}
+        onClick={() => (open ? close(false) : openList())}
+        onKeyDown={onKeyDown}
+        className={`${fieldInputClass} flex items-center justify-between gap-2 text-left`}
+      >
+        <span className="truncate" style={{ fontFamily: fontStack(value) }}>
+          {value}
+        </span>
+        <span aria-hidden="true" className="text-xs text-gray-500">
+          ▾
+        </span>
+      </button>
+      {open && pos ? (
+        <ul
+          ref={listRef}
+          id={listId}
+          role="listbox"
+          aria-label={label}
+          style={{ position: 'fixed', top: pos.top, left: pos.left, width: pos.width }}
+          className="z-50 max-h-64 overflow-auto rounded-md border border-gray-300 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-800"
+        >
+          {families.map((f, i) => (
+            <li
+              key={f}
+              role="option"
+              aria-selected={f === value}
+              onMouseEnter={() => setActive(i)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => choose(f)}
+              style={{ fontFamily: fontStack(f) }}
+              className={`cursor-pointer truncate px-3 py-1.5 text-base text-gray-900 dark:text-gray-100 ${
+                i === active ? 'bg-purple-100 dark:bg-purple-900/40' : ''
+              } border-l-2 ${f === value ? 'border-purple-600' : 'border-transparent'}`}
+            >
+              {f}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </Field>
   );
 }

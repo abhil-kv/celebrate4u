@@ -1,3 +1,5 @@
+import { EXTRA_FONT_FAMILIES } from '@lets-celebrate/shared';
+
 // Curated Google Fonts: which weights each family really ships, and a lazy loader.
 // Requesting a weight a family does not have makes Google Fonts reject the whole stylesheet,
 // so every request is clamped to a weight from this table.
@@ -61,7 +63,71 @@ export const FONT_CATALOG: Readonly<Record<string, readonly number[]>> = {
   'Tiro Devanagari Hindi': [400],
   'Yatra One': [400],
   Yellowtail: [400],
+  // Shared editor fonts (see EXTRA_FONT_FAMILIES). Only weights the family really ships.
+  'Albert Sans': W_100_900,
+  Alegreya: [400, 500, 600, 700, 800, 900],
+  'Alex Brush': [400],
+  Anton: [400],
+  Archivo: W_100_900,
+  Barlow: W_100_900,
+  Birthstone: [400],
+  Bitter: W_100_900,
+  'Bricolage Grotesque': [200, 300, 400, 500, 600, 700, 800],
+  Cabin: W_400_700,
+  Cardo: [400, 700],
+  Comfortaa: [300, 400, 500, 600, 700],
+  Cookie: [400],
+  Cormorant: [300, 400, 500, 600, 700],
+  Courgette: [400],
+  'Crimson Text': [400, 600, 700],
+  'DM Mono': [300, 400, 500],
+  Figtree: [300, 400, 500, 600, 700, 800, 900],
+  Fredoka: [300, 400, 500, 600, 700],
+  'Gilda Display': [400],
+  Gloock: [400],
+  'Indie Flower': [400],
+  Italianno: [400],
+  Italiana: [400],
+  'JetBrains Mono': [100, 200, 300, 400, 500, 600, 700, 800],
+  'Josefin Slab': [100, 200, 300, 400, 500, 600, 700],
+  Karla: [200, 300, 400, 500, 600, 700, 800],
+  'Kaushan Script': [400],
+  Lexend: W_100_900,
+  'Libre Bodoni': W_400_700,
+  'Libre Caslon Text': [400, 700],
+  'Lilita One': [400],
+  'Lobster Two': [400, 700],
+  Manrope: [200, 300, 400, 500, 600, 700, 800],
+  Merriweather: [300, 400, 700, 900],
+  Mulish: W_100_900.slice(1),
+  'Old Standard TT': [400, 700],
+  Outfit: W_100_900,
+  Playball: [400],
+  'Playfair Display SC': [400, 700, 900],
+  'Plus Jakarta Sans': [200, 300, 400, 500, 600, 700, 800],
+  'Poiret One': [400],
+  Prata: [400],
+  Raleway: W_100_900,
+  'Red Hat Display': [300, 400, 500, 600, 700, 800, 900],
+  Roboto: W_100_900,
+  'Roboto Mono': [100, 200, 300, 400, 500, 600, 700],
+  Rufina: [400, 700],
+  'Shadows Into Light': [400],
+  Shrikhand: [400],
+  Spectral: [200, 300, 400, 500, 600, 700, 800],
+  Tangerine: [400, 700],
+  Unbounded: [200, 300, 400, 500, 600, 700, 800, 900],
+  Urbanist: W_100_900,
+  Vollkorn: [400, 500, 600, 700, 800, 900],
+  WindSong: [400, 500],
+  'Work Sans': W_100_900,
+  'Zilla Slab': [300, 400, 500, 600, 700],
 };
+
+/** Template fonts first, then the shared editor fonts the template does not already list. */
+export function editorFontFamilies(allowed: readonly string[]): string[] {
+  return [...allowed, ...EXTRA_FONT_FAMILIES.filter((f) => !allowed.includes(f))];
+}
 
 /** Family names offered in the theme panel, alphabetical. */
 export const THEME_FONT_FAMILIES: readonly string[] = Object.keys(FONT_CATALOG).sort();
@@ -80,6 +146,34 @@ export function nearestWeight(family: string | undefined, weight: number): numbe
 
 /** Families already requested in this page session (avoids duplicate <link> tags). */
 const requested = new Set<string>();
+
+/**
+ * Loads the regular weight of many families for the font picker previews, 20 families per
+ * stylesheet request. Families already requested are skipped.
+ */
+export function loadFontPreviews(families: readonly string[]): void {
+  if (typeof document === 'undefined') return;
+  // Only catalogued families are batched: one unknown family would make Google reject the lot.
+  const batch: string[] = [];
+  for (const f of families) {
+    if (!FONT_CATALOG[f]) loadGoogleFont(f, 400);
+    else if (!requested.has(`${f}:${nearestWeight(f, 400)}`)) {
+      requested.add(`${f}:${nearestWeight(f, 400)}`);
+      batch.push(f);
+    }
+  }
+  batch.sort();
+  for (let i = 0; i < batch.length; i += 20) {
+    const params = batch
+      .slice(i, i + 20)
+      .map((f) => `family=${encodeURIComponent(f)}:wght@${nearestWeight(f, 400)}`)
+      .join('&');
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?${params}&display=swap`;
+    document.head.appendChild(link);
+  }
+}
 
 /** Lazily adds a Google Fonts stylesheet for `family` at (the nearest available) `weight`. */
 export function loadGoogleFont(family: string, weight: number = 400): void {

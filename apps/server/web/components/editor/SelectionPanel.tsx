@@ -22,7 +22,7 @@ import {
   isElementMovable,
   type AlignTarget,
 } from '@/lib/editor/commands';
-import { fontWeights } from '@/lib/fonts';
+import { editorFontFamilies, fontWeights } from '@/lib/fonts';
 import {
   FONT_SIZE_RANGE,
   LETTER_SPACING_RANGE,
@@ -37,6 +37,7 @@ import { resolveLayout } from '../template/SectionRenderer';
 import {
   ColorField,
   Field,
+  FontSelectField,
   Group,
   NumberField,
   SelectField,
@@ -436,9 +437,10 @@ function StyleControls({
   const patch = (p: Parameters<typeof patchStyle>[1]) =>
     dispatch(patchStyle(element.id, p));
 
-  const families = allowedFonts.includes(st.fontFamily)
-    ? allowedFonts
-    : [st.fontFamily, ...allowedFonts];
+  const allFonts = editorFontFamilies(allowedFonts);
+  const families = allFonts.includes(st.fontFamily)
+    ? allFonts
+    : [st.fontFamily, ...allFonts];
   const weights = fontWeights(st.fontFamily);
 
   const aligns = [
@@ -451,11 +453,11 @@ function StyleControls({
   return (
     <>
       <Group title={s.fontFamily}>
-        <SelectField
+        <FontSelectField
           label={s.fontFamily}
           value={st.fontFamily}
           disabled={disabled}
-          options={families.map((f) => ({ value: f, label: f }))}
+          families={families}
           onChange={(v) => patch({ fontFamily: v })}
         />
         <div className="grid grid-cols-2 gap-3">

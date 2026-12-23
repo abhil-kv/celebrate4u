@@ -89,6 +89,87 @@ export const TemplateManifestSchema = z
   });
 export type TemplateManifest = z.infer<typeof TemplateManifestSchema>;
 
+/**
+ * Google Fonts offered in the editor for every template, on top of the template's own
+ * `allowedFonts`. Latin-script faces only; weights live in the web app's font catalog.
+ */
+export const EXTRA_FONT_FAMILIES = [
+  // Serif
+  'Alegreya',
+  'Bitter',
+  'Cardo',
+  'Cormorant',
+  'Crimson Text',
+  'Gilda Display',
+  'Italiana',
+  'Libre Bodoni',
+  'Libre Caslon Text',
+  'Merriweather',
+  'Old Standard TT',
+  'Playfair Display SC',
+  'Prata',
+  'Rufina',
+  'Spectral',
+  'Vollkorn',
+  'Zilla Slab',
+  // Sans
+  'Albert Sans',
+  'Archivo',
+  'Barlow',
+  'Cabin',
+  'Comfortaa',
+  'Figtree',
+  'Fredoka',
+  'Josefin Slab',
+  'Karla',
+  'Lexend',
+  'Manrope',
+  'Mulish',
+  'Outfit',
+  'Plus Jakarta Sans',
+  'Poiret One',
+  'Raleway',
+  'Red Hat Display',
+  'Roboto',
+  'Urbanist',
+  'Work Sans',
+  // Display
+  'Anton',
+  'Bricolage Grotesque',
+  'Gloock',
+  'Lilita One',
+  'Shrikhand',
+  'Unbounded',
+  // Script and handwriting
+  'Alex Brush',
+  'Birthstone',
+  'Cookie',
+  'Courgette',
+  'Indie Flower',
+  'Italianno',
+  'Kaushan Script',
+  'Lobster Two',
+  'Playball',
+  'Shadows Into Light',
+  'Tangerine',
+  'WindSong',
+  // Monospace
+  'DM Mono',
+  'JetBrains Mono',
+  'Roboto Mono',
+] as const;
+
+/** True when the template allows `family` itself or the family is a shared editor font. */
+export function isFontAllowed(
+  manifest: Pick<TemplateManifest, 'allowedFonts'>,
+  family: string,
+): boolean {
+  return (
+    manifest.allowedFonts.includes(family) ||
+    (EXTRA_FONT_FAMILIES as readonly string[]).includes(family)
+  );
+}
+
 export interface ManifestViolation {
   path: (string | number)[];
   message: string;
@@ -114,7 +195,6 @@ export function checkAgainstManifest(
     return violations;
   }
 
-  const allowedFonts = new Set(manifest.allowedFonts);
   const addable = new Set(manifest.addableSections);
   const counts = new Map<string, number>();
 
@@ -166,7 +246,7 @@ export function checkAgainstManifest(
         }
       }
       const family = el.style?.fontFamily;
-      if (family && !allowedFonts.has(family)) {
+      if (family && !isFontAllowed(manifest, family)) {
         add(
           ['sections', si, 'elements', ei, 'style', 'fontFamily'],
           `Font "${family}" is not available in this template`,

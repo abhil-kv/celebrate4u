@@ -133,6 +133,22 @@ export const BACKGROUND_PATTERNS = [
   'stone',
   'linen',
   'weave',
+  'stripes',
+  'polka',
+  'chevron',
+  'waves',
+  'scallop',
+  'hearts',
+  'stars',
+  'leaves',
+  'grid',
+  'sparkle',
+  'artdeco',
+  'rings',
+  'quatrefoil',
+  'zigzag',
+  'bubbles',
+  'crosses',
 ] as const;
 
 export const RSVP_FIELDS = [

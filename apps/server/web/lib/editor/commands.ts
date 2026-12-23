@@ -17,6 +17,7 @@ import type {
   TextStyle,
   Theme,
 } from '@lets-celebrate/shared';
+import { isFontAllowed } from '@lets-celebrate/shared';
 import { nearestWeight } from '../fonts';
 import { GALLERY_LAYOUTS, galleryTopReserve, placeGalleryLayout } from './galleryLayouts';
 import { propagateBindings, reverseBindings } from './bindings';
@@ -149,7 +150,7 @@ export function patchStyle(elementId: string, patch: Partial<TextStyle>): Comman
         }
         if (
           patch.fontFamily !== undefined &&
-          !ctx.manifest.allowedFonts.includes(patch.fontFamily)
+          !isFontAllowed(ctx.manifest, patch.fontFamily)
         ) {
           return 'fontNotAllowed';
         }
@@ -654,7 +655,7 @@ export type FontRole = 'heading' | 'body' | 'script';
 export function setThemeFont(role: FontRole, family: string): Command {
   return {
     run: (m, ctx) => {
-      if (!ctx.manifest.allowedFonts.includes(family)) return fail('fontNotAllowed');
+      if (!isFontAllowed(ctx.manifest, family)) return fail('fontNotAllowed');
       const current = m.theme.fonts[role];
       if (current?.family === family) return ok(m);
 

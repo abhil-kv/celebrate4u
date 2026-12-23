@@ -13,6 +13,7 @@ import {
   type FontRole,
 } from '@/lib/editor/commands';
 import { useRef, useState } from 'react';
+import { editorFontFamilies } from '@/lib/fonts';
 import { useAssetUpload } from '@/lib/upload/useAssetUpload';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
@@ -25,7 +26,7 @@ import {
 } from '@/lib/editor/palettes';
 import { useEditorStrings } from '@/lib/i18n/useEditorStrings';
 import { useEditor } from './EditorContext';
-import { ColorField, Group, NumberField, SelectField } from './controls';
+import { ColorField, FontSelectField, Group, NumberField, SelectField } from './controls';
 
 function samePalette(a: Palette, b: Palette): boolean {
   return PALETTE_KEYS.every((k) => normHex(a[k]) === normHex(b[k]));
@@ -111,10 +112,9 @@ export function ThemePanel() {
   const swatches = Object.values(theme.palette);
   const pattern = theme.backgroundPattern ?? { type: 'none' as const, opacity: 0.4 };
   const fontOptions = (current: string) => {
-    const list = manifest.allowedFonts.includes(current)
-      ? manifest.allowedFonts
-      : [current, ...manifest.allowedFonts];
-    return list.map((f) => ({ value: f, label: f }));
+    const all = editorFontFamilies(manifest.allowedFonts);
+    const list = all.includes(current) ? all : [current, ...all];
+    return list;
   };
 
   const fontRoles: { role: FontRole; label: string; family: string | undefined }[] = [
@@ -150,11 +150,11 @@ export function ThemePanel() {
       <Group title={s.themeFonts}>
         {fontRoles.map(({ role, label, family }) =>
           family ? (
-            <SelectField
+            <FontSelectField
               key={role}
               label={label}
               value={family}
-              options={fontOptions(family)}
+              families={fontOptions(family)}
               onChange={(v) => dispatch(setThemeFont(role, v))}
             />
           ) : null,
