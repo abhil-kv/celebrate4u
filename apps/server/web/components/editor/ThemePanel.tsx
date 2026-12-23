@@ -17,7 +17,12 @@ import { useAssetUpload } from '@/lib/upload/useAssetUpload';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { normHex } from '@/lib/editor/color';
-import { PALETTE_KEYS, PALETTE_PRESETS, PALETTE_PRESET_IDS } from '@/lib/editor/palettes';
+import {
+  EVENT_PALETTES,
+  PALETTE_KEYS,
+  PALETTE_PRESETS,
+  PALETTE_PRESET_IDS,
+} from '@/lib/editor/palettes';
 import { useEditorStrings } from '@/lib/i18n/useEditorStrings';
 import { useEditor } from './EditorContext';
 import { ColorField, Group, NumberField, SelectField } from './controls';
@@ -31,6 +36,7 @@ export function ThemePanel() {
   const theme = useEditor((st) => st.metadata.theme);
   const music = useEditor((st) => st.metadata.music);
   const draftId = useEditor((st) => st.metadata.meta.draftId);
+  const eventType = useEditor((st) => st.metadata.meta.eventType);
   const defaults = useEditor((st) => st.defaults);
   const manifest = useEditor((st) => st.manifest);
   const dispatch = useEditor((st) => st.dispatch);
@@ -72,7 +78,35 @@ export function ThemePanel() {
       name: s.paletteNames[id] ?? id,
       palette: PALETTE_PRESETS[id],
     })),
+    ...(EVENT_PALETTES[eventType] ?? []),
   ];
+
+  const renderPreset = (p: { id: string; name: string; palette: Palette }) => {
+    const active = samePalette(theme.palette, p.palette);
+    return (
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={() => dispatch(applyPalette(p.palette))}
+        className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600 ${
+          active
+            ? 'border-purple-600 bg-purple-50 dark:bg-purple-950/40'
+            : 'border-gray-200 hover:border-purple-400 dark:border-gray-700'
+        }`}
+      >
+        <span className="text-gray-900 dark:text-gray-100">{p.name}</span>
+        <span aria-hidden="true" className="flex">
+          {PALETTE_KEYS.slice(0, 5).map((k) => (
+            <span
+              key={k}
+              className="-ml-1 h-5 w-5 rounded-full border border-white first:ml-0 dark:border-gray-900"
+              style={{ background: p.palette[k] }}
+            />
+          ))}
+        </span>
+      </button>
+    );
+  };
 
   const swatches = Object.values(theme.palette);
   const pattern = theme.backgroundPattern ?? { type: 'none' as const, opacity: 0.4 };
@@ -93,34 +127,9 @@ export function ThemePanel() {
     <div className="space-y-4">
       <Group title={s.palettes}>
         <ul className="grid grid-cols-1 gap-2">
-          {presets.map((p) => {
-            const active = samePalette(theme.palette, p.palette);
-            return (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => dispatch(applyPalette(p.palette))}
-                  className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600 ${
-                    active
-                      ? 'border-purple-600 bg-purple-50 dark:bg-purple-950/40'
-                      : 'border-gray-200 hover:border-purple-400 dark:border-gray-700'
-                  }`}
-                >
-                  <span className="text-gray-900 dark:text-gray-100">{p.name}</span>
-                  <span aria-hidden="true" className="flex">
-                    {PALETTE_KEYS.slice(0, 5).map((k) => (
-                      <span
-                        key={k}
-                        className="-ml-1 h-5 w-5 rounded-full border border-white first:ml-0 dark:border-gray-900"
-                        style={{ background: p.palette[k] }}
-                      />
-                    ))}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
+          {presets.map((p) => (
+            <li key={p.id}>{renderPreset(p)}</li>
+          ))}
         </ul>
       </Group>
 
