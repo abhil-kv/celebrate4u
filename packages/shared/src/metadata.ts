@@ -275,7 +275,18 @@ export function imageAlt(alt?: string | null): string {
 export const ButtonContentSchema = z
   .object({
     label: z.string().max(100),
-    action: z.enum(['link', 'rsvp', 'calendar', 'map']),
+    action: z.enum([
+      'link',
+      'rsvp',
+      'calendar',
+      'calendarGoogle',
+      'map',
+      'mapApple',
+      'shareCopy',
+      'shareWhatsapp',
+      'shareEmail',
+      'shareInstagram',
+    ]),
     /** Only for action "link": http(s), mailto:, tel: or an in-page "#anchor". */
     href: z
       .string()

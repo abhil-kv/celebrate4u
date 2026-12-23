@@ -316,7 +316,8 @@ function ElementProps({ element }: { element: InvitationElement }) {
   const locked = !element.editable.text;
   const canMove = isElementMovable(element);
 
-  const isStyled = element.kind === 'text' || element.kind === 'button';
+  const isStyled =
+    element.kind === 'text' || element.kind === 'button' || element.kind === 'countdown';
 
   return (
     <div className="space-y-4">

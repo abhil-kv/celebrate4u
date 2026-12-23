@@ -10,6 +10,7 @@ import type {
   Section,
   InvitationMetadata,
   EventType,
+  TemplateManifest,
 } from '@lets-celebrate/shared';
 
 // ---------------------------------------------------------------------------
@@ -147,22 +148,32 @@ export function image(
 export function button(
   id: string,
   label: string,
-  action: 'link' | 'rsvp' | 'calendar' | 'map',
+  action: NonNullable<InvitationElement['button']>['action'],
   layout: LayoutTuple,
   opts: {
     href?: string;
     color?: string;
+    fontFamily?: string;
+    fontSize?: number;
+    fontWeight?: number;
     z?: number;
     mobile?: MobileLayout;
     animDelay?: number;
+    move?: boolean;
+    resize?: boolean;
   } = {},
 ): El {
   const [x, y, w, h] = layout;
+  const style: El['style'] = {};
+  if (opts.color) style.color = opts.color;
+  if (opts.fontFamily) style.fontFamily = opts.fontFamily;
+  if (opts.fontSize) style.fontSize = opts.fontSize;
+  if (opts.fontWeight) style.fontWeight = opts.fontWeight;
   return {
     id,
     kind: 'button' as const,
     button: { label, action, ...(opts.href ? { href: opts.href } : {}) },
-    style: opts.color ? { color: opts.color } : {},
+    style,
     layout: {
       x,
       y,
@@ -173,7 +184,12 @@ export function button(
       ...(opts.mobile ? { breakpoints: { mobile: opts.mobile } } : {}),
     },
     animation: { type: 'fadeIn', delay: opts.animDelay ?? 0, duration: 600 },
-    editable: { text: true, move: false, resize: false, delete: false },
+    editable: {
+      text: true,
+      move: opts.move ?? false,
+      resize: opts.resize ?? false,
+      delete: false,
+    },
   };
 }
 
@@ -388,26 +404,314 @@ export function venueSection(
     visible: true,
     locked: false,
     layoutVariant: 'address-map-button',
-    aspectRatio: 0.5,
+    aspectRatio: 2.2,
+    mobileAspectRatio: 1.1,
     background: { type: 'color', value: bgColor, overlayOpacity: 0 },
     elements: [
-      text(`${id}-name`, venueName, [15, 15, 70, 10], {
-        fontFamily: headingFont,
-        fontSize: 22,
-        fontWeight: 600,
-        color: headingColor,
-        textAlign: 'center',
-      }),
-      text(`${id}-addr`, address, [15, 28, 70, 18], {
+      text(
+        `${id}-name`,
+        venueName,
+        [15, 14, 70, 14],
+        {
+          fontFamily: headingFont,
+          fontSize: 22,
+          fontWeight: 600,
+          color: headingColor,
+          textAlign: 'center',
+        },
+        { slot: 'venue.name', key: 'venue.name', mobile: { x: 6, y: 12, w: 88, h: 14 } },
+      ),
+      text(
+        `${id}-addr`,
+        address,
+        [15, 32, 70, 22],
+        {
+          fontFamily: bodyFont,
+          fontSize: 14,
+          color: bodyColor,
+          textAlign: 'center',
+          lineHeight: 1.7,
+        },
+        {
+          slot: 'venue.address',
+          key: 'venue.address',
+          mobile: { x: 6, y: 30, w: 88, h: 24 },
+        },
+      ),
+      button(`${id}-map`, 'Google Maps', 'map', [24, 64, 23, 13], {
+        color: btnColor,
         fontFamily: bodyFont,
-        fontSize: 14,
-        color: bodyColor,
-        textAlign: 'center',
-        lineHeight: 1.7,
+        move: true,
+        resize: true,
+        mobile: { x: 10, y: 66, w: 38, h: 14 },
       }),
-      button(`${id}-map`, 'Open in Maps', 'map', [35, 52, 30, 9], { color: btnColor }),
+      button(`${id}-map-apple`, 'Apple Maps', 'mapApple', [53, 64, 23, 13], {
+        color: btnColor,
+        fontFamily: bodyFont,
+        move: true,
+        resize: true,
+        mobile: { x: 52, y: 66, w: 38, h: 14 },
+      }),
     ],
   };
+}
+
+// ---------------------------------------------------------------------------
+// Template-themed event action sections (Countdown, Venue, & Clubbed Footer)
+// ---------------------------------------------------------------------------
+
+/**
+ * Ensures every template includes:
+ *  - countdown & venue sections (if missing, inserted before footer)
+ *  - Save the Date (Add to Calendar .ics + Google Calendar) and Share this invitation
+ *    (icon-only: Copy link, WhatsApp, Email, Instagram) clubbed together with the
+ *    closing message ("With love, <name>") inside the single `footer` section.
+ */
+export function withEventActionSections(
+  metadata: InvitationMetadata,
+): InvitationMetadata {
+  const { theme, eventData, meta } = metadata;
+  const { palette, fonts } = theme;
+  const prefix = meta.templateId;
+  const headingFont = fonts.heading.family;
+  const bodyFont = fonts.body.family;
+
+  const existingTypes = new Set(metadata.sections.map((s) => s.type));
+  const additions: Section[] = [];
+
+  if (!existingTypes.has('countdown')) {
+    additions.push({
+      id: `${prefix}-countdown`,
+      type: 'countdown',
+      visible: true,
+      locked: false,
+      layoutVariant: 'four-blocks',
+      aspectRatio: 4.0,
+      mobileAspectRatio: 2.0,
+      background: { type: 'color', value: palette.surface, overlayOpacity: 0 },
+      elements: [
+        text(
+          `${prefix}-cd-title`,
+          'Counting down',
+          [20, 14, 60, 18],
+          {
+            fontFamily: headingFont,
+            fontSize: 22,
+            fontWeight: fonts.heading.weight,
+            color: palette.primary,
+            textAlign: 'center',
+            letterSpacing: 0.04,
+          },
+          { mobile: { x: 5, y: 12, w: 90, h: 22 } },
+        ),
+        {
+          ...countdown(`${prefix}-cd-timer`, [15, 42, 70, 30], {
+            color: palette.text,
+            mobile: { x: 2, y: 44, w: 96, h: 30 },
+          }),
+          style: { color: palette.text, fontSize: 22 },
+          editable: { text: false, move: true, resize: true, delete: false },
+        },
+      ],
+    });
+  }
+
+  if (!existingTypes.has('venue')) {
+    additions.push(
+      venueSection(
+        `${prefix}-venue`,
+        palette.surface,
+        eventData.venue?.name || 'Event Venue',
+        eventData.venue?.address || 'Venue Address',
+        headingFont,
+        palette.primary,
+        bodyFont,
+        palette.text,
+        palette.primary,
+      ),
+    );
+  }
+
+  // Club Save the Date (col 1) + Share icon-only (col 2) in a 2-column desktop grid
+  // (stacked vertically on mobile) above the closing message inside the single footer section.
+  const footerActionElements: El[] = [
+    // Column 1: Save the Date
+    text(
+      `${prefix}-std-title`,
+      'Save the Date',
+      [6, 10, 40, 8],
+      {
+        fontFamily: headingFont,
+        fontSize: 18,
+        fontWeight: fonts.heading.weight,
+        color: palette.primary,
+        textAlign: 'center',
+        letterSpacing: 0.08,
+        textTransform: 'uppercase',
+      },
+      { mobile: { x: 6, y: 5, w: 88, h: 6 } },
+    ),
+    button(`${prefix}-std-ics`, 'Add to Calendar', 'calendar', [6, 23, 19, 12], {
+      color: palette.primary,
+      fontFamily: bodyFont,
+      move: true,
+      resize: true,
+      mobile: { x: 6, y: 13, w: 43, h: 9 },
+    }),
+    button(
+      `${prefix}-std-google`,
+      'Google Calendar',
+      'calendarGoogle',
+      [27, 23, 19, 12],
+      {
+        color: palette.primary,
+        fontFamily: bodyFont,
+        move: true,
+        resize: true,
+        mobile: { x: 51, y: 13, w: 43, h: 9 },
+      },
+    ),
+    // Column 2: Share this invitation (icon-only)
+    text(
+      `${prefix}-share-title`,
+      'Share this invitation',
+      [53, 10, 42, 8],
+      {
+        fontFamily: headingFont,
+        fontSize: 18,
+        fontWeight: fonts.heading.weight,
+        color: palette.primary,
+        textAlign: 'center',
+        letterSpacing: 0.08,
+        textTransform: 'uppercase',
+      },
+      { mobile: { x: 6, y: 27, w: 88, h: 6 } },
+    ),
+    button(`${prefix}-share-copy`, 'Copy link', 'shareCopy', [52, 23, 10, 12], {
+      color: palette.primary,
+      fontFamily: bodyFont,
+      move: true,
+      resize: true,
+      mobile: { x: 12, y: 35, w: 16, h: 9 },
+    }),
+    button(`${prefix}-share-wa`, 'WhatsApp', 'shareWhatsapp', [63, 23, 10, 12], {
+      color: palette.primary,
+      fontFamily: bodyFont,
+      move: true,
+      resize: true,
+      mobile: { x: 32, y: 35, w: 16, h: 9 },
+    }),
+    button(`${prefix}-share-email`, 'Email', 'shareEmail', [74, 23, 10, 12], {
+      color: palette.primary,
+      fontFamily: bodyFont,
+      move: true,
+      resize: true,
+      mobile: { x: 52, y: 35, w: 16, h: 9 },
+    }),
+    button(`${prefix}-share-ig`, 'Instagram', 'shareInstagram', [85, 23, 10, 12], {
+      color: palette.primary,
+      fontFamily: bodyFont,
+      move: true,
+      resize: true,
+      mobile: { x: 72, y: 35, w: 16, h: 9 },
+    }),
+    divider(`${prefix}-footer-actions-div`, [15, 44, 70, 1], {
+      color: palette.mutedText,
+      opacity: 0.3,
+      mobile: { x: 10, y: 49, w: 80, h: 1 },
+    }),
+  ];
+
+  const sections = metadata.sections.map((section) => {
+    if (section.type !== 'footer') return section;
+    const rescaled = section.elements.map((el) => {
+      const mobile = el.layout.breakpoints?.mobile;
+      return {
+        ...el,
+        layout: {
+          ...el.layout,
+          y: +(48 + el.layout.y * 0.46).toFixed(1),
+          h: +Math.max(4, el.layout.h * 0.46).toFixed(1),
+          ...(mobile
+            ? {
+                breakpoints: {
+                  mobile: {
+                    ...mobile,
+                    ...(mobile.y !== undefined
+                      ? { y: +(53 + mobile.y * 0.42).toFixed(1) }
+                      : {}),
+                    ...(mobile.h !== undefined
+                      ? { h: +Math.max(4, mobile.h * 0.42).toFixed(1) }
+                      : {}),
+                  },
+                },
+              }
+            : {}),
+        },
+      };
+    });
+    return {
+      ...section,
+      aspectRatio: 2.6,
+      mobileAspectRatio: 0.95,
+      elements: [...footerActionElements, ...rescaled],
+    };
+  });
+
+  if (additions.length > 0) {
+    const footerIdx = sections.findIndex((s) => s.type === 'footer');
+    if (footerIdx >= 0) {
+      sections.splice(footerIdx, 0, ...additions);
+    } else {
+      sections.push(...additions);
+    }
+  }
+
+  return { ...metadata, sections };
+}
+
+/**
+ * Ensures a template manifest declares countdown and venue before footer
+ * so editor and server validation allow them.
+ */
+export function withActionManifestSections(manifest: TemplateManifest): TemplateManifest {
+  const existing = new Set(manifest.sections.map((s) => s.type));
+  const additions: TemplateManifest['sections'] = [];
+
+  if (!existing.has('countdown')) {
+    additions.push({
+      type: 'countdown',
+      defaultVisible: true,
+      locked: false,
+      layoutVariants: ['four-blocks'],
+      lockedSlots: [],
+      maxInstances: 1,
+    });
+  }
+  if (!existing.has('venue')) {
+    additions.push({
+      type: 'venue',
+      defaultVisible: true,
+      locked: false,
+      layoutVariants: ['address-map-button'],
+      lockedSlots: [],
+      maxInstances: 1,
+    });
+  }
+
+  if (additions.length === 0) return manifest;
+
+  const footerIdx = manifest.sections.findIndex((s) => s.type === 'footer');
+  const sections = [...manifest.sections];
+  if (footerIdx >= 0) {
+    sections.splice(footerIdx, 0, ...additions);
+  } else {
+    sections.push(...additions);
+  }
+
+  const addableSections = manifest.addableSections.filter((t) => t !== 'countdown');
+
+  return { ...manifest, sections, addableSections };
 }
 
 // ---------------------------------------------------------------------------

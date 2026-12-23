@@ -78,7 +78,7 @@ const en: InviteStrings = {
   remainingAria:
     '{days} days, {hours} hours, {minutes} minutes, {seconds} seconds remaining',
   eventPassed: 'The event has already taken place.',
-  addToCalendar: 'Add to Calendar (.ics)',
+  addToCalendar: 'Add to Calendar',
   copyLink: 'Copy link',
   copied: 'Copied!',
   email: 'Email',
@@ -127,7 +127,7 @@ const hi: InviteStrings = {
   secs: 'सेकंड',
   remainingAria: '{days} दिन, {hours} घंटे, {minutes} मिनट, {seconds} सेकंड शेष',
   eventPassed: 'कार्यक्रम हो चुका है।',
-  addToCalendar: 'कैलेंडर में जोड़ें (.ics)',
+  addToCalendar: 'कैलेंडर में जोड़ें',
   copyLink: 'लिंक कॉपी करें',
   copied: 'कॉपी हो गया!',
   email: 'ईमेल',
@@ -177,7 +177,7 @@ const de: InviteStrings = {
   remainingAria:
     'Noch {days} Tage, {hours} Stunden, {minutes} Minuten, {seconds} Sekunden',
   eventPassed: 'Die Veranstaltung hat bereits stattgefunden.',
-  addToCalendar: 'Zum Kalender hinzufügen (.ics)',
+  addToCalendar: 'Zum Kalender hinzufügen ',
   copyLink: 'Link kopieren',
   copied: 'Kopiert!',
   email: 'E-Mail',
@@ -229,7 +229,7 @@ const es: InviteStrings = {
   remainingAria:
     'Quedan {days} días, {hours} horas, {minutes} minutos y {seconds} segundos',
   eventPassed: 'El evento ya ha tenido lugar.',
-  addToCalendar: 'Añadir al calendario (.ics)',
+  addToCalendar: 'Añadir al calendario ',
   copyLink: 'Copiar enlace',
   copied: '¡Copiado!',
   email: 'Correo',
@@ -279,7 +279,7 @@ const it: InviteStrings = {
   remainingAria:
     'Mancano {days} giorni, {hours} ore, {minutes} minuti e {seconds} secondi',
   eventPassed: "L'evento si è già svolto.",
-  addToCalendar: 'Aggiungi al calendario (.ics)',
+  addToCalendar: 'Aggiungi al calendario ',
   copyLink: 'Copia link',
   copied: 'Copiato!',
   email: 'E-mail',
@@ -328,7 +328,7 @@ const ar: InviteStrings = {
   secs: 'ثوانٍ',
   remainingAria: 'متبقي {days} أيام و{hours} ساعات و{minutes} دقائق و{seconds} ثوانٍ',
   eventPassed: 'انتهت المناسبة بالفعل.',
-  addToCalendar: 'إضافة إلى التقويم (.ics)',
+  addToCalendar: 'إضافة إلى التقويم ',
   copyLink: 'نسخ الرابط',
   copied: 'تم النسخ!',
   email: 'البريد الإلكتروني',

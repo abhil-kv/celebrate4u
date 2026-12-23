@@ -28,6 +28,7 @@ import { SectionRenderer } from './SectionRenderer';
 import type { SectionRendererProps } from './SectionRenderer';
 import { patternImage, patternSize } from './patterns';
 import { TemplateDnaContext } from './TemplateDnaContext';
+import { TemplateActionContext } from './TemplateActionContext';
 import { PhotoFrameContext } from './PhotoFrameContext';
 import { getPhotoFrames } from '@/templates/_shared/photoFrames';
 import { getWeddingDna, weddingTokenVars } from '@/templates/_shared/dna/weddingTheme';
@@ -57,6 +58,8 @@ export interface TemplateRendererProps {
   className?: string;
   /** View mode: keep each section within one viewport height (full-width views). */
   fitToViewport?: boolean;
+  /** Public invitation URL used by share buttons in view mode. */
+  shareUrl?: string;
   /** Override the inline style applied to the ThemeProvider root (e.g. to clear maxWidth). */
   style?: React.CSSProperties;
 }
@@ -77,6 +80,7 @@ export function TemplateRenderer({
   decors,
   sizeLimits,
   fitToViewport,
+  shareUrl,
   className,
   style: styleProp,
 }: TemplateRendererProps) {
@@ -130,63 +134,69 @@ export function TemplateRenderer({
             : {}
         }
       >
-        <PhotoFrameContext.Provider value={photoFrames}>
-          <div
-            style={{
-              position: 'relative',
-              background: 'var(--t-bg)',
-              color: 'var(--t-text)',
-              fontFamily: 'var(--t-font-body)',
-              overflow: 'hidden',
-            }}
-            data-template-id={metadata.meta.templateId}
-            data-template-mode={mode}
-          >
-            {sections
-              .filter((s) => s.visible)
-              .map((section) => (
-                <SectionRenderer
-                  key={section.id}
-                  section={section}
-                  device={device}
-                  mode={mode}
-                  targetDate={targetDate}
-                  selectedElementId={selectedElementId}
-                  isSelected={selectedSectionId === section.id}
-                  editingElementId={editingElementId}
-                  onSelectElement={onSelectElement}
-                  onSelectSection={onSelectSection}
-                  onEditElement={onEditElement}
-                  onTextChange={onTextChange}
-                  onStopEditing={onStopEditing}
-                  labelFor={labelFor}
-                  sizeLimits={sizeLimits}
-                  fitViewport={fitToViewport}
-                  reveal={dna ? { durationMs: dna.easingMs, ease: dna.ease } : undefined}
-                  DecorOverlay={
-                    templateDecors?.[section.id] ??
-                    templateDecors?.[section.type] ??
-                    templateDecors?.['*']
-                  }
+        <TemplateActionContext.Provider
+          value={{ eventData, title: metadata.meta.title, shareUrl }}
+        >
+          <PhotoFrameContext.Provider value={photoFrames}>
+            <div
+              style={{
+                position: 'relative',
+                background: 'var(--t-bg)',
+                color: 'var(--t-text)',
+                fontFamily: 'var(--t-font-body)',
+                overflow: 'hidden',
+              }}
+              data-template-id={metadata.meta.templateId}
+              data-template-mode={mode}
+            >
+              {sections
+                .filter((s) => s.visible)
+                .map((section) => (
+                  <SectionRenderer
+                    key={section.id}
+                    section={section}
+                    device={device}
+                    mode={mode}
+                    targetDate={targetDate}
+                    selectedElementId={selectedElementId}
+                    isSelected={selectedSectionId === section.id}
+                    editingElementId={editingElementId}
+                    onSelectElement={onSelectElement}
+                    onSelectSection={onSelectSection}
+                    onEditElement={onEditElement}
+                    onTextChange={onTextChange}
+                    onStopEditing={onStopEditing}
+                    labelFor={labelFor}
+                    sizeLimits={sizeLimits}
+                    fitViewport={fitToViewport}
+                    reveal={
+                      dna ? { durationMs: dna.easingMs, ease: dna.ease } : undefined
+                    }
+                    DecorOverlay={
+                      templateDecors?.[section.id] ??
+                      templateDecors?.[section.type] ??
+                      templateDecors?.['*']
+                    }
+                  />
+                ))}
+              {patternUrl && pattern && (
+                <div
+                  aria-hidden="true"
+                  data-theme-pattern={pattern.type}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    pointerEvents: 'none',
+                    zIndex: 1,
+                    backgroundImage: patternUrl,
+                    backgroundSize: `${patternSize(pattern.type)}px`,
+                    opacity: pattern.opacity,
+                  }}
                 />
-              ))}
-            {patternUrl && pattern && (
-              <div
-                aria-hidden="true"
-                data-theme-pattern={pattern.type}
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  pointerEvents: 'none',
-                  zIndex: 1,
-                  backgroundImage: patternUrl,
-                  backgroundSize: `${patternSize(pattern.type)}px`,
-                  opacity: pattern.opacity,
-                }}
-              />
-            )}
-          </div>
-        </PhotoFrameContext.Provider>
+              )}
+            </div>
+          </PhotoFrameContext.Provider>
+        </TemplateActionContext.Provider>
       </TemplateDnaContext.Provider>
     </ThemeProvider>
   );

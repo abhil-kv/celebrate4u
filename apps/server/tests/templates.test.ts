@@ -409,4 +409,42 @@ describe('Template registry', () => {
       expect(listTemplates(type).length).toBe(count);
     }
   });
+
+  it('every registered template clubs Save the Date, Share icons, and closing message into the footer section', () => {
+    for (const entry of listTemplates()) {
+      expect(TemplateManifestSchema.safeParse(entry.manifest).success).toBe(true);
+      const m = entry.createDefaultMetadata(DRAFT_ID);
+      expect(validateMetadata(m).success).toBe(true);
+      expect(collectIds(m)).toEqual([]);
+
+      const types = m.sections.map((s) => s.type);
+      expect(types).toContain('countdown');
+      expect(types).toContain('venue');
+      expect(types).not.toContain('saveTheDate');
+      expect(types).not.toContain('share');
+      expect(types[types.length - 1]).toBe('footer');
+
+      const footer = m.sections[m.sections.length - 1];
+      const actions = footer.elements
+        .filter((e) => e.kind === 'button')
+        .map((e) => e.button?.action);
+      expect(actions).toEqual(
+        expect.arrayContaining([
+          'calendar',
+          'calendarGoogle',
+          'shareCopy',
+          'shareWhatsapp',
+          'shareEmail',
+          'shareInstagram',
+        ]),
+      );
+
+      const violations = checkAgainstManifest(m, entry.manifest);
+      const footerViolations = violations.filter((v) => {
+        const idx = typeof v.path[1] === 'number' ? v.path[1] : -1;
+        return idx === m.sections.length - 1;
+      });
+      expect(footerViolations).toEqual([]);
+    }
+  });
 });

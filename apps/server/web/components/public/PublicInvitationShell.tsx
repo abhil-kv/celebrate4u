@@ -13,11 +13,6 @@ import { TopNav } from './TopNav';
 import { adaptMetadataForTheme } from '@/lib/theme/adaptInviteTheme';
 import { EnvelopeReveal } from './EnvelopeReveal';
 import { MusicPlayer } from './MusicPlayer';
-import { ShareStrip } from './ShareStrip';
-import { Countdown } from './Countdown';
-import { AddToCalendar } from './AddToCalendar';
-import { MapsLinks } from './MapsLinks';
-import { zonedDateTimeToIso } from '@/lib/zonedTime';
 import { useInviteLocale } from './InviteLocaleProvider';
 
 interface PublicInvitationShellProps {
@@ -68,11 +63,7 @@ export function PublicInvitationShell({
   );
 
   const invUrl = `${appBaseUrl}/i/${hash}`;
-  const { eventData, music, meta } = adaptedMetadata;
-
-  const targetIso = eventData.date
-    ? zonedDateTimeToIso(eventData.date, eventData.time ?? '00:00', eventData.timezone)
-    : undefined;
+  const { music, meta } = adaptedMetadata;
 
   return (
     <>
@@ -99,80 +90,10 @@ export function PublicInvitationShell({
             mode="view"
             device={device}
             fitToViewport
+            shareUrl={invUrl}
             style={{ maxWidth: '100%', width: '100%', margin: 0 }}
           />
         </div>
-
-        {/* ── Extras strip ───────────────────────────────────────────────── */}
-        <section
-          aria-label={s.eventActions}
-          className="mx-auto max-w-xl space-y-5 px-4 py-8"
-        >
-          {/* Countdown */}
-          {targetIso && (
-            <div>
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-gray-500">
-                {s.countingDown}
-              </h2>
-              <Countdown targetIso={targetIso} />
-            </div>
-          )}
-
-          {/* Add to Calendar */}
-          {eventData.date && (
-            <div>
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-500">
-                {s.saveTheDate}
-              </h2>
-              <AddToCalendar
-                event={{
-                  title: meta.title || 'Event',
-                  date: eventData.date,
-                  time: eventData.time,
-                  timezone: eventData.timezone,
-                  location: eventData.venue
-                    ? `${eventData.venue.name}, ${eventData.venue.address}`
-                    : undefined,
-                }}
-              />
-            </div>
-          )}
-
-          {/* Venue / Maps */}
-          {eventData.venue && (
-            <div>
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-500">
-                {s.venue}
-              </h2>
-              <p className="mb-2 text-sm text-gray-700 dark:text-gray-300">
-                {eventData.venue.name}
-                {eventData.venue.address && (
-                  <>
-                    <br />
-                    <span className="text-gray-500 dark:text-gray-400">
-                      {eventData.venue.address}
-                    </span>
-                  </>
-                )}
-              </p>
-              <MapsLinks
-                venueName={eventData.venue.name}
-                address={eventData.venue.address}
-                lat={eventData.venue.lat}
-                lng={eventData.venue.lng}
-                mapUrl={eventData.venue.mapUrl}
-              />
-            </div>
-          )}
-
-          {/* Share */}
-          <div>
-            <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-500">
-              {s.shareInvitation}
-            </h2>
-            <ShareStrip url={invUrl} title={meta.title} />
-          </div>
-        </section>
       </main>
 
       {/* Background music (fixed overlay button, never autoplay) */}

@@ -10,6 +10,7 @@
  */
 
 import type { TemplateManifest, InvitationMetadata } from '@lets-celebrate/shared';
+import { withActionManifestSections, withEventActionSections } from './_shared/factory';
 
 // ── Wedding ─────────────────────────────────────────────────────────────────
 import { manifest as wedding01Manifest } from './wedding/wedding-01-royal-mandap/manifest';
@@ -299,12 +300,24 @@ const registry = new Map<string, TemplateEntry>([
   ],
 ]);
 
+function withActionSections(entry: TemplateEntry): TemplateEntry {
+  return {
+    manifest: withActionManifestSections(entry.manifest),
+    createDefaultMetadata: (draftId: string) =>
+      withEventActionSections(entry.createDefaultMetadata(draftId)),
+  };
+}
+
+const wrappedRegistry = new Map<string, TemplateEntry>(
+  Array.from(registry.entries(), ([id, entry]) => [id, withActionSections(entry)]),
+);
+
 /**
  * Returns the template entry for a given templateId.
  * Throws if the templateId is not registered.
  */
 export function getTemplate(templateId: string): TemplateEntry {
-  const entry = registry.get(templateId);
+  const entry = wrappedRegistry.get(templateId);
   if (!entry) {
     throw new Error(`Template "${templateId}" is not registered.`);
   }
@@ -315,8 +328,8 @@ export function getTemplate(templateId: string): TemplateEntry {
  * Returns all registered template entries, optionally filtered by eventType.
  */
 export function listTemplates(eventType?: string): TemplateEntry[] {
-  const all = Array.from(registry.values());
+  const all = Array.from(wrappedRegistry.values());
   return eventType ? all.filter((e) => e.manifest.eventType === eventType) : all;
 }
 
-export { registry as templateRegistry };
+export { wrappedRegistry as templateRegistry };
