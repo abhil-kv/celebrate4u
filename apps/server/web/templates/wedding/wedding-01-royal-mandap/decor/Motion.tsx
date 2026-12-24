@@ -4,7 +4,7 @@
  * wedding-01 Royal Mandap, 3D scene (wedding-3d-animation.md §4).
  * Grand and symmetric: garlands and drapes hang from the top of the hero, a curtain opens on
  * load, gold foil shimmers along the border, diyas glow with contact shadows, rings tumble like
- * a gyroscope, and the function list is a stack of cards that recede as they leave the centre.
+ * a gyroscope, and the timeline cards are drawn by TimelineRail and stay still.
  * Sacred slots (Om motif, shloka) are never transformed (see motionPresets.ts, sacred.ts).
  */
 
@@ -20,7 +20,6 @@ import {
   Foil,
   GlareAll,
   Sway,
-  cardsBySlot,
   useScene,
 } from '../../../_shared/motion';
 import { TemplateScene } from '../../../_shared/TemplateScene';
@@ -137,21 +136,11 @@ export function W01Scene({
   device: 'desktop' | 'tablet' | 'mobile';
 }) {
   const isHero = section.type === 'hero';
-  const cards =
-    section.type === 'schedule'
-      ? cardsBySlot(
-          section,
-          ['timeline.title.', 'timeline.details.'],
-          { panel: 'plain', mode: 'peel', pad: [2.2, 1.6] },
-          'fn',
-        )
-      : [];
   return (
     <TemplateScene
       templateId={ID}
       section={section}
       device={device}
-      cards={cards}
       back={<Baseline colors={COLORS} />}
       front={
         <>

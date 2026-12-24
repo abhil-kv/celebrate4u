@@ -77,7 +77,13 @@ export function sacredFor(templateId: string): SacredRules {
 export const motionPresets: Record<string, EffectConfig[]> = {
   // 01 Royal Mandap: grand and symmetric. M scene, M scroll depth, M pointer, L particles.
   'wedding-01': [
-    { id: 'stage', levels: F, params: { maxDeg: 2.6, perspective: 900 } },
+    // The timeline's card panels are static decor, so its text must not tilt away from them.
+    {
+      id: 'stage',
+      levels: F,
+      params: { maxDeg: 2.6, perspective: 900 },
+      forbiddenOn: ['timeline.'],
+    },
     { id: 'layers', levels: LF, params: { opacity: 0.09 } },
     { id: 'depth', levels: F, params: { z: 26, scale: 0.035 } },
     { id: 'lift', levels: F },

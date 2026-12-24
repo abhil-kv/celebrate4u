@@ -116,6 +116,13 @@ export const manifest: TemplateManifest = {
   slotSizeLimits: {
     'hero.couple': { minW: 20, minH: 20, maxW: 60, maxH: 80 },
     'hero.motif': { minW: 8, minH: 8, maxW: 30, maxH: 30 },
+    // Compact action buttons on each timeline card (one set per event, up to maxItems).
+    ...Object.fromEntries(
+      Array.from({ length: 8 }, (_, i) => i + 1).flatMap((n) => [
+        [`timeline.cal.${n}`, { minW: 5, minH: 2, maxW: 40, maxH: 8 }],
+        [`timeline.map.${n}`, { minW: 5, minH: 2, maxW: 40, maxH: 8 }],
+      ]),
+    ),
   },
   iconChoices: {
     'hero.motif': ['ganesh', 'om', 'kalash', 'lotus', 'cross', 'crescent', 'none'],

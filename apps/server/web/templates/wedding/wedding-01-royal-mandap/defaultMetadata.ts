@@ -41,6 +41,33 @@ const mapsSearch = (place: string) =>
     place.includes('Jaipur') ? place : `${place}, Jaipur`,
   )}`;
 
+/** Google Calendar "add event" link for one celebration (2 hours from its start). */
+const calendarLink = (
+  ev: { title: string; date: Date; t24: string; location: string },
+  wedding: string,
+) => {
+  const [hh, mm] = ev.t24.split(':').map(Number);
+  const start = new Date(
+    Date.UTC(
+      ev.date.getUTCFullYear(),
+      ev.date.getUTCMonth(),
+      ev.date.getUTCDate(),
+      hh,
+      mm,
+    ),
+  );
+  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+  const f = (d: Date) => d.toISOString().slice(0, 19).replace(/[-:]/g, '');
+  const q = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `${ev.title} · ${wedding}`,
+    dates: `${f(start)}/${f(end)}`,
+    ctz: 'Asia/Kolkata',
+    location: ev.location,
+  });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
+};
+
 // ── Dates ───────────────────────────────────────────────────────────────────
 const MONTHS = [
   'January',
@@ -70,20 +97,55 @@ const longDate = (d: Date) =>
   `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 
 // ── Shared text styles ──────────────────────────────────────────────────────
+/** Event title on the card: uppercase with open tracking (the stored text keeps its case). */
 const timelineTitle: TextStyle = {
   fontFamily: 'Cinzel Decorative',
   fontSize: 22,
   fontWeight: 700,
   color: GOLD,
   textAlign: 'left',
+  textTransform: 'uppercase',
+  letterSpacing: 0.14,
+  lineHeight: 1.3,
 };
-const timelineDetail: TextStyle = {
+/** Time on the brass stamp (the stamp itself is drawn by decor/TimelineRail.tsx). */
+const timelineStamp: TextStyle = {
+  fontFamily: 'Cinzel',
+  fontSize: 12,
+  fontWeight: 600,
+  color: GOLD,
+  textAlign: 'center',
+  textTransform: 'uppercase',
+  letterSpacing: 0.14,
+  lineHeight: 2,
+};
+const timelineVenue: TextStyle = {
   fontFamily: 'EB Garamond',
   fontSize: 17,
   fontWeight: 500,
   color: TEXT,
   textAlign: 'left',
-  lineHeight: 1.5,
+  lineHeight: 1.3,
+};
+/** Dress code: a footnote, italic serif after a small gold dot drawn by the decor. */
+const timelineDress: TextStyle = {
+  fontFamily: 'EB Garamond',
+  fontSize: 14,
+  fontWeight: 500,
+  fontStyle: 'italic',
+  color: MUTED,
+  textAlign: 'left',
+  lineHeight: 1.85,
+};
+const timelineDay: TextStyle = {
+  fontFamily: 'Cinzel',
+  fontSize: 12,
+  fontWeight: 600,
+  color: GOLD,
+  textAlign: 'center',
+  textTransform: 'uppercase',
+  letterSpacing: 0.24,
+  lineHeight: 2.7,
 };
 const familyHeading: TextStyle = {
   fontFamily: 'Cinzel Decorative',
@@ -115,6 +177,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
   const events = [
     {
       key: 'mehendi',
+      t24: '16:00',
       title: 'Mehendi',
       date: day(-2),
       time: '4:00 PM',
@@ -123,6 +186,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
     },
     {
       key: 'haldi',
+      t24: '10:00',
       title: 'Haldi',
       date: day(-1),
       time: '10:00 AM',
@@ -131,6 +195,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
     },
     {
       key: 'sangeet',
+      t24: '19:00',
       title: 'Sangeet',
       date: day(-1),
       time: '7:00 PM',
@@ -139,6 +204,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
     },
     {
       key: 'wedding',
+      t24: '09:00',
       title: 'Wedding',
       date: day(0),
       time: '9:00 AM',
@@ -147,6 +213,7 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
     },
     {
       key: 'reception',
+      t24: '19:30',
       title: 'Reception',
       date: day(0),
       time: '7:30 PM',
@@ -403,22 +470,43 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
   };
 
   // ── EVENT TIMELINE (schedule) ──────────────────────────────────────────────
-  // 1200 × 857 desktop, 390 × 780 mobile. Each event is a title (slot timeline.title.N, which the
-  // TimelineRail decor reads to place its diamond nodes) plus a details block below it.
+  // Editorial zig-zag around a central spine. Desktop 1200 × 1143 (aspect 1.05), mobile 390 × 1330.
+  // Layouts are written in px and converted to % of the section box. Each event is a card of
+  // slotted parts (timeline.<part>.N): a time stamp, title, venue (pin), a hairline rule, then a
+  // footer row with the dress code (gold dot) on the left and the Calendar / Maps chips on the
+  // right. decor/TimelineRail.tsx draws the spine, nodes, cards, stamps, rules and frame, and
+  // styles the chips (hairline, icon, gold fill on hover). Elements use z=3, above the decor
+  // (z<=2) and the theme pattern (z=1).
+  const TL_ASPECT = 1.05;
+  const TL_M_ASPECT = 0.293;
+  const dH = 1200 / TL_ASPECT;
+  const mH = 390 / TL_M_ASPECT;
+  const dyp = (px: number) => +((px / dH) * 100).toFixed(2);
+  const mxp = (px: number) => +((px / 390) * 100).toFixed(2);
+  const myp = (px: number) => +((px / mH) * 100).toFixed(2);
+  const dayOf = [1, 2, 2, 3, 3];
+  // Desktop: card inner top (px). Mobile: card inner top (px); the mobile footer chips are 40px tall.
+  const deskT = [232, 484, 574, 826, 916];
+  const mobT = [176, 430, 640, 896, 1106];
+  const deskDayY = [150, 402, 744];
+  const mobDayY = [124, 374, 842];
+  const CW = 36; // desktop card content width, % of the section
+  const Z = 3;
+
   const timeline: Section = {
     id: 'w01-timeline',
     type: 'schedule',
     visible: true,
     locked: false,
     layoutVariant: 'vertical-timeline',
-    aspectRatio: 1.4,
-    mobileAspectRatio: 0.5,
+    aspectRatio: TL_ASPECT,
+    mobileAspectRatio: TL_M_ASPECT,
     background: solid(SURFACE),
     elements: [
       text(
         'w01-timeline-title',
         'Wedding Celebrations',
-        [10, 3.5, 80, 7],
+        [10, dyp(54), 80, dyp(72)],
         {
           fontFamily: 'Cinzel Decorative',
           fontSize: 24,
@@ -427,45 +515,116 @@ export function createDefaultMetadata(draftId: string): InvitationMetadata {
           textAlign: 'center',
           letterSpacing: 0.06,
         },
-        { slot: 'timeline.heading', mobile: { x: 2, y: 5.5, w: 96, h: 9 } },
+        {
+          slot: 'timeline.heading',
+          z: Z,
+          mobile: { x: 2, y: myp(46), w: 96, h: myp(64) },
+        },
       ),
+      ...[1, 2, 3].map((d) => {
+        const ev = events[dayOf.indexOf(d)];
+        return text(
+          `w01-timeline-day-${d}`,
+          `Day 0${d} · ${shortDate(ev.date)}`,
+          [41, dyp(deskDayY[d - 1]), 18, dyp(34)],
+          timelineDay,
+          {
+            slot: `timeline.day.${d}`,
+            z: Z,
+            animDelay: 100 + d * 50,
+            mobile: { x: 16, y: myp(mobDayY[d - 1]), w: 76, h: myp(24) },
+          },
+        );
+      }),
       ...events.flatMap((ev, i) => {
         const n = i + 1;
-        const dy = 15 + i * 16.5; // desktop
-        const my = 17 + i * 16; // mobile
-        return [
-          text(`w01-timeline-${ev.key}-title`, ev.title, [22, dy, 60, 5], timelineTitle, {
-            slot: `timeline.title.${n}`,
-            animDelay: 100 + i * 50,
-            mobile: { x: 17, y: my, w: 78, h: 4.2 },
-          }),
-          text(
-            `w01-timeline-${ev.key}-details`,
-            `${shortDate(ev.date)} · ${ev.time}\n${ev.location}\nDress: ${ev.dress}`,
-            [22, dy + 5, 60, 10.5],
-            timelineDetail,
-            {
-              slot: `timeline.details.${n}`,
-              animDelay: 100 + i * 50,
-              mobile: { x: 17, y: my + 4.2, w: 78, h: 10 },
-            },
-          ),
-          // Revealed when the card is hovered (see decor/TimelineRail.tsx). Vertically centred on
-          // the card (title 5 + details 10.5 desktop, 4.2 + 10 mobile) and flush with its right
-          // edge (82% desktop, 95% mobile).
-          button(
-            `w01-timeline-${ev.key}-map`,
-            'Open in Maps',
+        const left = i % 2 === 0; // zig-zag: odd events on the left of the spine
+        const x0 = left ? 9 : 100 - 9 - CW;
+        const T = deskT[i];
+        const M = mobT[i];
+        const delay = 100 + i * 50;
+        const chip = (
+          part: 'cal' | 'map',
+          label: string,
+          href: string,
+          d: number[],
+          m: number[],
+        ) => ({
+          ...button(
+            `w01-timeline-${ev.key}-${part}`,
+            label,
             'link',
-            [64, dy + 4.6, 18, 4.5],
+            [d[0], dyp(T + 104), d[1], dyp(28)],
             {
-              href: mapsSearch(ev.location),
+              href,
               color: GOLD,
-              z: 2,
-              animDelay: 100 + i * 50,
-              mobile: { x: 65, y: my + 4.2, w: 30, h: 4.6 },
+              fontFamily: 'EB Garamond',
+              fontSize: 12,
+              fontWeight: 500,
+              z: Z,
+              animDelay: delay,
+              mobile: { x: mxp(m[0]), y: myp(M + 130), w: mxp(m[1]), h: myp(40) },
             },
           ),
+          slot: `timeline.${part}.${n}`,
+        });
+        return [
+          text(
+            `w01-timeline-${ev.key}-when`,
+            ev.time,
+            [x0, dyp(T), 9.5, dyp(24)],
+            timelineStamp,
+            {
+              slot: `timeline.when.${n}`,
+              z: Z,
+              animDelay: delay,
+              mobile: { x: 16, y: myp(M), w: mxp(96), h: myp(24) },
+            },
+          ),
+          text(
+            `w01-timeline-${ev.key}-title`,
+            ev.title,
+            [x0, dyp(T + 32), CW, dyp(30)],
+            timelineTitle,
+            {
+              slot: `timeline.title.${n}`,
+              z: Z,
+              animDelay: delay,
+              mobile: { x: 16, y: myp(M + 32), w: 76, h: myp(28) },
+            },
+          ),
+          text(
+            `w01-timeline-${ev.key}-venue`,
+            ev.location,
+            [x0 + 2, dyp(T + 66), CW - 2, dyp(24)],
+            timelineVenue,
+            {
+              slot: `timeline.venue.${n}`,
+              z: Z,
+              animDelay: delay,
+              mobile: { x: 21, y: myp(M + 64), w: 71, h: myp(22) },
+            },
+          ),
+          text(
+            `w01-timeline-${ev.key}-dress`,
+            `Dress · ${ev.dress}`,
+            [x0 + 2, dyp(T + 105), 17.2, dyp(28)],
+            timelineDress,
+            {
+              slot: `timeline.dress.${n}`,
+              z: Z,
+              animDelay: delay,
+              mobile: { x: 21, y: myp(M + 100), w: 71, h: myp(26) },
+            },
+          ),
+          chip(
+            'cal',
+            'Calendar',
+            calendarLink(ev, weddingLong),
+            [x0 + 19.4, 8.4],
+            [151, 122],
+          ),
+          chip('map', 'Maps', mapsSearch(ev.location), [x0 + CW - 7.8, 7.8], [281, 78]),
         ];
       }),
     ],

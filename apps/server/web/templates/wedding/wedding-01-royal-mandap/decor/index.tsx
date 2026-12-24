@@ -10,6 +10,7 @@ import { GoldBorderOverlay } from './GoldBorderOverlay';
 import { GoldDust } from './GoldDust';
 import { MarigoldGarland } from './MarigoldGarland';
 import { TimelineRail } from './TimelineRail';
+import { TimelineMotion } from './TimelineMotion';
 import { GalleryDecor } from './Gallery';
 import { W01Scene } from './Motion';
 
@@ -32,6 +33,7 @@ const Schedule: ComponentType<DecorOverlayProps> = ({ section, device }) => (
   <>
     <MarigoldGarland />
     <TimelineRail section={section} device={device} />
+    <TimelineMotion />
     <W01Scene section={section} device={device} />
   </>
 );
