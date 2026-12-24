@@ -7,8 +7,10 @@
 
 import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
+import mongoose from 'mongoose';
 import { getTemplate } from '@/templates';
 import { TemplateRenderer } from '@/components/template';
+import { TemplateConfig } from '../../../../src/models/TemplateConfig';
 
 export const metadata: Metadata = {
   title: 'Dev — Template Preview',
@@ -35,7 +37,30 @@ export default async function DevTemplatePreviewPage({ searchParams }: PageProps
     notFound();
   }
 
-  const metadata_ = entry.createDefaultMetadata(`dev-draft-${templateId}`);
+  let metadata_ = entry.createDefaultMetadata(`dev-draft-${templateId}`);
+
+  try {
+    if (mongoose.connection.readyState === 1) {
+      const cfg = await TemplateConfig.findOne({ templateId }).lean();
+      if (cfg?.defaultMetadata) {
+        metadata_ = {
+          ...metadata_,
+          ...(cfg.defaultMetadata as Record<string, unknown>),
+          theme:
+            (cfg.defaultTheme as typeof metadata_.theme) ||
+            (cfg.defaultMetadata as typeof metadata_).theme ||
+            metadata_.theme,
+        };
+      } else if (cfg?.defaultTheme) {
+        metadata_ = {
+          ...metadata_,
+          theme: cfg.defaultTheme as typeof metadata_.theme,
+        };
+      }
+    }
+  } catch {
+    // Fall back to code default metadata if DB is not connected
+  }
 
   const containerWidth =
     device === 'mobile' ? '390px' : device === 'tablet' ? '768px' : '1200px';

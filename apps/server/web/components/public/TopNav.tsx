@@ -88,19 +88,20 @@ export function getParticipantMonogram(metadata: InvitationMetadata): {
 
 const SECTION_LABEL_MAP: Record<SectionType, string> = {
   hero: 'Welcome',
+  couple: 'Couple',
   story: 'Our Story',
+  eventDetails: 'Event Details',
+  countdown: 'Countdown',
   schedule: 'Celebrations',
   gallery: 'Moments',
-  countdown: 'Countdown',
   venue: 'Venue',
+  familyList: 'Family',
+  hostMessage: 'Message',
   rsvp: 'RSVP',
-  'dress-code': 'Dress Code',
-  family: 'Family',
-  faq: 'Information',
-  footer: 'Thank You',
-  quote: 'Message',
+  gifts: 'Gifts',
   video: 'Video',
-  wishes: 'Wishes',
+  dressCode: 'Dress Code',
+  footer: 'Thank You',
   custom: 'Details',
 };
 

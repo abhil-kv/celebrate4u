@@ -9,6 +9,12 @@ export function middleware(req: NextRequest) {
   if (hasSession) return NextResponse.next();
 
   const url = req.nextUrl.clone();
+  if (req.nextUrl.pathname.startsWith('/admin')) {
+    url.pathname = '/admin/login';
+    url.search = '';
+    return NextResponse.redirect(url);
+  }
+
   url.pathname = '/login';
   url.search = '';
   url.searchParams.set('returnTo', req.nextUrl.pathname + req.nextUrl.search);
@@ -23,5 +29,7 @@ export const config = {
     '/preview/:path*',
     '/submit/:path*',
     '/payment/:path*',
+    '/admin/dashboard/:path*',
+    '/admin/editor/:path*',
   ],
 };

@@ -5,7 +5,8 @@
 import { Schema, model, type Types } from 'mongoose';
 
 export interface ISession {
-  userId: Types.ObjectId;
+  userId?: Types.ObjectId;
+  adminId?: Types.ObjectId;
   sessionTokenHash: string;
   expiresAt: Date;
   lastUsedAt: Date;
@@ -16,7 +17,8 @@ export interface ISession {
 
 const sessionSchema = new Schema<ISession>(
   {
-    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    userId: { type: Schema.Types.ObjectId, ref: 'User', index: true },
+    adminId: { type: Schema.Types.ObjectId, ref: 'Admin', index: true },
     sessionTokenHash: { type: String, required: true, unique: true },
     expiresAt: { type: Date, required: true },
     lastUsedAt: { type: Date, required: true },

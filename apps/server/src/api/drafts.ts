@@ -23,6 +23,7 @@ import { requireAuth } from '../middleware/requireAuth.js';
 import { validateBody } from '../middleware/validate.js';
 import { Draft, type DraftDoc } from '../models/Draft.js';
 import { Invitation } from '../models/Invitation.js';
+import { TemplateConfig } from '../models/TemplateConfig.js';
 import { invitationUrl } from './invitations.js';
 
 async function toDraftDto(draft: DraftDoc): Promise<DraftResponse> {
@@ -101,7 +102,32 @@ export function createDraftsRouter(): Router {
 
       // The metadata carries its own draftId, so allocate the id before building it.
       const _id = new Types.ObjectId();
-      const metadata = entry.createDefaultMetadata(_id.toHexString());
+      let metadata = entry.createDefaultMetadata(_id.toHexString());
+
+      const cfg = await TemplateConfig.findOne({ templateId: entry.manifest.templateId });
+      if (cfg?.defaultMetadata) {
+        metadata = {
+          ...metadata,
+          ...cfg.defaultMetadata,
+          meta: {
+            ...metadata.meta,
+            draftId: _id.toHexString(),
+            eventType: entry.manifest.eventType,
+            templateId: entry.manifest.templateId,
+            templateNo: entry.manifest.templateNo,
+          },
+          theme:
+            (cfg.defaultTheme as typeof metadata.theme) ||
+            (cfg.defaultMetadata as typeof metadata).theme ||
+            metadata.theme,
+        };
+      } else if (cfg?.defaultTheme) {
+        metadata = {
+          ...metadata,
+          theme: cfg.defaultTheme as typeof metadata.theme,
+        };
+      }
+
       const checked = validateMetadata(metadata);
       if (!checked.success) {
         throw httpError(500, 'Template default metadata is invalid', 'TEMPLATE_INVALID');

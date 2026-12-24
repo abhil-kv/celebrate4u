@@ -23,6 +23,7 @@ import { createUploadsRouter } from './api/uploads.js';
 import { createInvitationsRouter } from './api/invitations.js';
 import { createPaymentsRouter } from './api/payments.js';
 import { createPublicRouter } from './api/public.js';
+import { createAdminRouter } from './api/admin.js';
 
 export interface CreateAppOptions {
   dev: boolean;
@@ -154,6 +155,7 @@ export function createApp({ dev, auth, fallback }: CreateAppOptions): Express {
 
   app.use('/api/health', healthRouter);
   app.use('/api/v1/auth', verifyCsrf, createAuthRouter(auth));
+  app.use('/api/v1/admin', verifyCsrf, createAdminRouter());
   app.use('/api', createCatalogRouter());
   app.use('/api/drafts', verifyCsrf, createDraftsRouter());
   app.use('/api/uploads', verifyCsrf, createUploadsRouter());

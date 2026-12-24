@@ -43,6 +43,9 @@ export interface EventTypesResponse {
 export interface TemplateListing {
   manifest: TemplateManifest;
   metadata: InvitationMetadata;
+  /** Price in the smallest currency unit (paise for INR). */
+  pricePaise: number;
+  currency: string;
 }
 
 export interface TemplatesResponse {

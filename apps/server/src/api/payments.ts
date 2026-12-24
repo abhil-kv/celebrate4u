@@ -23,6 +23,7 @@ import { requireAuth } from '../middleware/requireAuth.js';
 import { validateBody } from '../middleware/validate.js';
 import { Draft } from '../models/Draft.js';
 import { Order } from '../models/Order.js';
+import { TemplateConfig } from '../models/TemplateConfig.js';
 import { sendEmail } from '../services/email/email.service.js';
 import { paymentSuccessTemplate } from '../services/email/templates/payment-success.template.js';
 import { publishDraftToInvitation } from './invitations.js';
@@ -119,7 +120,8 @@ export function createPaymentsRouter(): Router {
         return;
       }
 
-      const amount = env.PLAN_PRICE_PAISE;
+      const templateCfg = await TemplateConfig.findOne({ templateId: draft.templateId });
+      const amount = templateCfg?.pricePaise ?? env.PLAN_PRICE_PAISE;
       const currency = env.PLAN_CURRENCY;
 
       const isPlaceholderKey =

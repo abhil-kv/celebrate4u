@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { Device } from '@lets-celebrate/shared';
 import { TemplateRenderer } from '@/components/template/TemplateRenderer';
 import { getTemplate } from '@/templates';
+import { useAdminTemplate } from '@/lib/adminAuth';
 
 function deviceForWidth(width: number): Device {
   if (width < 768) return 'mobile';
@@ -19,6 +20,7 @@ function deviceForWidth(width: number): Device {
  */
 export function TemplateViewer({ templateId }: { templateId: string }) {
   const [device, setDevice] = useState<Device>('desktop');
+  const { data: adminTemplate } = useAdminTemplate(templateId);
 
   useEffect(() => {
     const update = () => setDevice(deviceForWidth(window.innerWidth));
@@ -52,7 +54,9 @@ export function TemplateViewer({ templateId }: { templateId: string }) {
         ← templates
       </Link>
       <TemplateRenderer
-        metadata={entry.createDefaultMetadata(`dev-${templateId}`)}
+        metadata={
+          adminTemplate?.metadata ?? entry.createDefaultMetadata(`dev-${templateId}`)
+        }
         mode="view"
         device={device}
         fitToViewport

@@ -17,6 +17,14 @@ import { useTranslation } from '@/lib/i18n';
 
 type Device = 'desktop' | 'mobile';
 
+function formatPrice(paise: number, currency: string): string {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: paise % 100 === 0 ? 0 : 2,
+  }).format(paise / 100);
+}
+
 export default function TemplateGalleryPage({
   params,
 }: {
@@ -177,14 +185,21 @@ function Gallery({ eventType }: { eventType: EventType }) {
                             {listing.manifest.description}
                           </p>
                         </div>
-                        <Button
-                          className="mt-auto self-start"
-                          loading={pendingId === listing.manifest.templateId}
-                          disabled={pendingId !== null}
-                          onClick={() => chooseTemplate(listing)}
-                        >
-                          {t.galleryUseTemplateBtn}
-                        </Button>
+                        <div className="mt-auto flex items-center gap-3 self-start justify-between w-full">
+                          <Button
+                            loading={pendingId === listing.manifest.templateId}
+                            disabled={pendingId !== null}
+                            onClick={() => chooseTemplate(listing)}
+                          >
+                            {t.galleryUseTemplateBtn}
+                          </Button>
+                          <span
+                            data-testid={`template-price-${listing.manifest.templateId}`}
+                            className="inline-flex items-center rounded-full bg-purple-100 px-5 py-3 text-sm font-semibold text-purple-800 dark:bg-purple-900/40 dark:text-purple-200"
+                          >
+                            {formatPrice(listing.pricePaise, listing.currency)}
+                          </span>
+                        </div>
                       </div>
                     </li>
                   ))}

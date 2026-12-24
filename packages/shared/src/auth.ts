@@ -113,6 +113,18 @@ export const publicUserSchema = z.object({
 });
 export type PublicUser = z.infer<typeof publicUserSchema>;
 
+export const publicAdminSchema = z.object({
+  id: z.string(),
+  email: z.string().email(),
+  name: z.string(),
+  role: z.string(),
+  permissions: z.array(z.string()),
+  status: z.string(),
+  profilePicture: z.string().nullable().optional(),
+  createdAt: z.string(),
+});
+export type PublicAdmin = z.infer<typeof publicAdminSchema>;
+
 export interface MessageResponse {
   success: true;
   message: string;
@@ -122,10 +134,20 @@ export interface AuthResponse extends MessageResponse {
   user: PublicUser;
 }
 
+export interface AdminAuthResponse extends MessageResponse {
+  admin: PublicAdmin;
+}
+
 export interface MeResponse {
   success: true;
   authenticated: true;
   user: PublicUser;
+}
+
+export interface AdminMeResponse {
+  success: true;
+  authenticated: true;
+  admin: PublicAdmin;
 }
 
 export interface VerifyEmailResponse {
